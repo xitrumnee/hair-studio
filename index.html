@@ -61,10 +61,10 @@
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 340px;
+      grid-template-columns: 1fr 350px;
       gap: 16px;
       padding: 16px;
-      max-width: 1200px;
+      max-width: 1240px;
       width: 100%;
       margin: 0 auto;
     }
@@ -87,7 +87,7 @@
       position: relative;
       width: 100%;
       min-height: 360px;
-      max-height: 70vh;
+      max-height: 72vh;
       background: #0b0d11;
       border: 1px dashed var(--border);
       border-radius: 12px;
@@ -109,7 +109,7 @@
 
     #previewCanvas {
       max-width: 100%;
-      max-height: 70vh;
+      max-height: 72vh;
       width: auto;
       height: auto;
       display: none;
@@ -121,7 +121,7 @@
 
     .btn {
       flex: 1;
-      min-width: 120px;
+      min-width: 110px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -201,9 +201,6 @@
     .hair-item span { font-size: 12px; font-weight: 600; color: var(--text); display: block; }
     .hair-item small { font-size: 11px; color: var(--muted); }
 
-    .advanced-only { display: none; }
-    body.mode-advanced .advanced-only { display: block; }
-
     .control-row { margin-bottom: 10px; }
     .control-row:last-child { margin-bottom: 0; }
     .control-row label {
@@ -215,8 +212,38 @@
     }
     .control-row input[type="range"] { width: 100%; accent-color: var(--accent); }
 
-    .toggle-row { display: flex; gap: 8px; margin-top: 8px; }
+    .nudge-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      max-width: 170px;
+      margin: 10px auto 0;
+    }
+    .nudge-btn {
+      padding: 7px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #202530;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nudge-btn:hover { background: #2d3545; }
+    .nudge-empty { visibility: hidden; }
+
+    .toggle-row { display: flex; gap: 8px; margin-top: 10px; }
     .toggle-row .btn { padding: 8px; font-size: 12px; min-width: 0; }
+
+    .advanced-only { display: none; }
+    body.mode-advanced .advanced-only { display: block; }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 6px;
+    }
   </style>
 </head>
 <body class="mode-simple">
@@ -233,7 +260,7 @@
       <div class="stage-wrap" id="stageWrap">
         <div class="placeholder" id="placeholder">
           Chọn ảnh chân dung chính diện từ thiết bị để bắt đầu thử 8 kiểu tóc.<br />
-          Bạn có thể <strong>kéo trực tiếp</strong> tóc trên ảnh để căn chỉnh.
+          Bạn có thể <strong>kéo trực tiếp</strong> hoặc <strong>lăn chuột</strong> để phóng to/thu nhỏ tóc.
         </div>
         <canvas id="previewCanvas"></canvas>
       </div>
@@ -242,7 +269,7 @@
 
       <div class="actions">
         <label for="fileInput" class="btn primary" id="uploadLabel">Chọn ảnh từ máy</label>
-        <button type="button" class="btn" id="btnReset">Đặt lại vị trí</button>
+        <button type="button" class="btn" id="btnReset">Đặt lại tóc</button>
         <button type="button" class="btn" id="btnDownload">Tải ảnh về</button>
       </div>
 
@@ -253,28 +280,46 @@
     </section>
 
     <aside class="sidebar">
+      <!-- Bảng căn chỉnh & kéo dãn tóc (luôn hiện để dễ dùng) -->
       <div class="card">
-        <h3>Phân tích dáng mặt</h3>
-        <p class="face-status" id="faceStatus">
-          Chưa có ảnh. Hãy chọn ảnh chân dung để hệ thống sẵn sàng phân tích và gợi ý kiểu tóc.
-        </p>
-      </div>
+        <h3>Căn chỉnh & kéo dãn tóc</h3>
 
-      <div class="card">
-        <h3>Bộ 8 kiểu tóc</h3>
-        <div class="hair-grid" id="hairGrid"></div>
-      </div>
-
-      <div class="card advanced-only">
-        <h3>Chỉnh sửa nâng cao</h3>
         <div class="control-row">
-          <label><span>Kích thước</span><span id="valScale">100%</span></label>
-          <input type="range" id="ctrlScale" min="30" max="220" value="100" />
+          <label><span>Kích thước tổng</span><span id="valScale">100%</span></label>
+          <input type="range" id="ctrlScale" min="30" max="240" value="100" />
+        </div>
+        <div class="control-row">
+          <label><span>Kéo dãn ngang (rộng/hẹp)</span><span id="valScaleX">100%</span></label>
+          <input type="range" id="ctrlScaleX" min="50" max="160" value="100" />
+        </div>
+        <div class="control-row">
+          <label><span>Kéo dãn dọc (cao/thấp)</span><span id="valScaleY">100%</span></label>
+          <input type="range" id="ctrlScaleY" min="50" max="160" value="100" />
         </div>
         <div class="control-row">
           <label><span>Xoay góc</span><span id="valRotate">0°</span></label>
           <input type="range" id="ctrlRotate" min="-45" max="45" value="0" />
         </div>
+
+        <div class="toggle-row">
+          <button type="button" class="btn" id="btnFlip">Lật ngang</button>
+          <button type="button" class="btn" id="btnCenter">Căn giữa</button>
+        </div>
+
+        <div class="nudge-pad" aria-label="Dịch chuyển tinh vi">
+          <span class="nudge-empty">.</span>
+          <button type="button" class="nudge-btn" id="nudgeUp">↑</button>
+          <span class="nudge-empty">.</span>
+          <button type="button" class="nudge-btn" id="nudgeLeft">←</button>
+          <button type="button" class="nudge-btn" id="nudgeDown">↓</button>
+          <button type="button" class="nudge-btn" id="nudgeRight">→</button>
+        </div>
+        <p class="hint">Mẹo: kéo tóc trực tiếp trên ảnh hoặc lăn chuột để chỉnh nhanh.</p>
+      </div>
+
+      <!-- Chỉnh nâng cao -->
+      <div class="card advanced-only">
+        <h3>Hòa trộn & khử nền trắng</h3>
         <div class="control-row">
           <label><span>Độ mờ (Opacity)</span><span id="valOpacity">100%</span></label>
           <input type="range" id="ctrlOpacity" min="30" max="100" value="100" />
@@ -284,23 +329,36 @@
           <input type="range" id="ctrlThreshold" min="180" max="254" value="235" />
         </div>
         <div class="toggle-row">
-          <button type="button" class="btn" id="btnFlip">Lật ngang</button>
           <button type="button" class="btn" id="btnBlend">Hòa trộn: Khử nền trắng</button>
         </div>
+      </div>
+
+      <!-- Trạng thái ảnh -->
+      <div class="card">
+        <h3>Phân tích dáng mặt</h3>
+        <p class="face-status" id="faceStatus">
+          Chưa có ảnh. Hãy chọn ảnh chân dung để hệ thống sẵn sàng phân tích và gợi ý kiểu tóc.
+        </p>
+      </div>
+
+      <!-- Bộ 8 kiểu tóc -->
+      <div class="card">
+        <h3>Bộ 8 kiểu tóc</h3>
+        <div class="hair-grid" id="hairGrid"></div>
       </div>
     </aside>
   </main>
 
   <script>
     const HAIRSTYLES = [
-      { id: "voluminous",       name: "Voluminous",        desc: "Phồng, gọn",        base: "assets/voluminous" },
-      { id: "two-block",        name: "Two Block",         desc: "Trẻ trung",         base: "assets/two-block" },
-      { id: "swept-back",       name: "Swept Back",        desc: "Vuốt ngược",        base: "assets/swept-back" },
-      { id: "layer",            name: "Layer",             desc: "Dài vừa, tự nhiên", base: "assets/layer" },
-      { id: "crew-cut",         name: "Crew Cut",          desc: "Ngắn gọn",          base: "assets/crew-cut" },
-      { id: "classic-sidepart", name: "Classic Side Part", desc: "Lịch lãm",          base: "assets/classic-sidepart" },
-      { id: "textured",         name: "Textured Crop",     desc: "Bụi bặm",           base: "assets/textured" },
-      { id: "side-part",        name: "Side Part",         desc: "Cân đối",           base: "assets/side-part" }
+      { id: "voluminous",       name: "Voluminous",        desc: "Phồng, gọn",        src: "assets/voluminous.jpg" },
+      { id: "two-block",        name: "Two Block",         desc: "Trẻ trung",         src: "assets/two-block.jpg" },
+      { id: "swept-back",       name: "Swept Back",        desc: "Vuốt ngược",        src: "assets/swept-back.jpg" },
+      { id: "layer",            name: "Layer",             desc: "Dài vừa, tự nhiên", src: "assets/layer.jpg" },
+      { id: "crew-cut",         name: "Crew Cut",          desc: "Ngắn gọn",          src: "assets/crew-cut.jpg" },
+      { id: "classic-sidepart", name: "Classic Side Part", desc: "Lịch lãm",          src: "assets/classic-sidepart.jpg" },
+      { id: "textured",         name: "Textured Crop",     desc: "Bụi bặm",           src: "assets/textured.jpg" },
+      { id: "side-part",        name: "Side Part",         desc: "Cân đối",           src: "assets/side-part.jpg" }
     ];
 
     const state = {
@@ -311,6 +369,8 @@
       x: 0.5,
       y: 0.28,
       scale: 1.0,
+      scaleX: 1.0,
+      scaleY: 1.0,
       rotate: 0,
       opacity: 1.0,
       flip: false,
@@ -342,33 +402,15 @@
       btnSimple.classList.remove("active");
     });
 
-    // Tự động thử nạp .png trước, nếu lỗi sẽ thử .jpg, cuối cùng là .jpeg
-    const EXTS = [".png", ".jpg", ".jpeg", ".webp"];
-
     HAIRSTYLES.forEach((style) => {
       const item = document.createElement("div");
       item.className = "hair-item" + (style.id === state.selectedId ? " active" : "");
       item.dataset.id = style.id;
-      const img = document.createElement("img");
-      img.alt = style.name;
-      img.loading = "lazy";
-      let extIdx = 0;
-      img.onerror = () => {
-        extIdx++;
-        if (extIdx < EXTS.length) {
-          img.src = style.base + EXTS[extIdx];
-        }
-      };
-      img.src = style.base + EXTS[0];
-
-      const title = document.createElement("span");
-      title.textContent = style.name;
-      const desc = document.createElement("small");
-      desc.textContent = style.desc;
-
-      item.appendChild(img);
-      item.appendChild(title);
-      item.appendChild(desc);
+      item.innerHTML = `
+        <img src="${style.src}" alt="${style.name}" loading="lazy" />
+        <span>${style.name}</span>
+        <small>${style.desc}</small>
+      `;
       item.addEventListener("click", () => selectHair(style));
       hairGrid.appendChild(item);
     });
@@ -378,14 +420,10 @@
       document.querySelectorAll(".hair-item").forEach((el) => {
         el.classList.toggle("active", el.dataset.id === style.id);
       });
-      loadHairImage(style.base);
+      loadHairImage(style.src);
     }
 
-    function loadHairImage(base, extIdx = 0) {
-      if (extIdx >= EXTS.length) {
-        console.error("Không tìm thấy file ảnh tóc:", base);
-        return;
-      }
+    function loadHairImage(src) {
       const img = new Image();
       img.onload = () => {
         state.hairImg = img;
@@ -393,9 +431,9 @@
         render();
       };
       img.onerror = () => {
-        loadHairImage(base, extIdx + 1);
+        console.error("Không tải được ảnh tóc:", src);
       };
-      img.src = base + EXTS[extIdx];
+      img.src = src;
     }
 
     function processHairAlpha() {
@@ -447,7 +485,7 @@
           canvas.height = img.naturalHeight;
           placeholder.style.display = "none";
           canvas.style.display = "block";
-          faceStatus.innerHTML = `Đã nạp ảnh thành công (<strong>${img.naturalWidth} × ${img.naturalHeight}px</strong>). Hãy chọn kiểu tóc bên dưới hoặc kéo trực tiếp để căn chỉnh.`;
+          faceStatus.innerHTML = `Đã nạp ảnh thành công (<strong>${img.naturalWidth} × ${img.naturalHeight}px</strong>). Kéo tóc hoặc dùng thanh kéo dãn để căn vừa đầu.`;
           render();
         };
         img.src = ev.target.result;
@@ -463,8 +501,8 @@
       if (state.processedHairCanvas) {
         const baseWidth = canvas.width * 0.62 * state.scale;
         const aspect = state.processedHairCanvas.height / state.processedHairCanvas.width;
-        const drawW = baseWidth;
-        const drawH = baseWidth * aspect;
+        const drawW = baseWidth * state.scaleX;
+        const drawH = baseWidth * aspect * state.scaleY;
 
         ctx.save();
         ctx.globalAlpha = state.opacity;
@@ -509,14 +547,38 @@
     canvas.addEventListener("pointerup", () => { state.dragging = false; });
     canvas.addEventListener("pointercancel", () => { state.dragging = false; });
 
+    // Lăn chuột để phóng to / thu nhỏ nhanh
     const ctrlScale = document.getElementById("ctrlScale");
+    const ctrlScaleX = document.getElementById("ctrlScaleX");
+    const ctrlScaleY = document.getElementById("ctrlScaleY");
     const ctrlRotate = document.getElementById("ctrlRotate");
     const ctrlOpacity = document.getElementById("ctrlOpacity");
     const ctrlThreshold = document.getElementById("ctrlThreshold");
 
+    canvas.addEventListener("wheel", (e) => {
+      if (!state.userImg) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 5 : -5;
+      const next = Math.min(240, Math.max(30, Number(ctrlScale.value) + delta));
+      ctrlScale.value = next;
+      state.scale = next / 100;
+      document.getElementById("valScale").textContent = next + "%";
+      render();
+    }, { passive: false });
+
     ctrlScale.addEventListener("input", () => {
       state.scale = ctrlScale.value / 100;
       document.getElementById("valScale").textContent = ctrlScale.value + "%";
+      render();
+    });
+    ctrlScaleX.addEventListener("input", () => {
+      state.scaleX = ctrlScaleX.value / 100;
+      document.getElementById("valScaleX").textContent = ctrlScaleX.value + "%";
+      render();
+    });
+    ctrlScaleY.addEventListener("input", () => {
+      state.scaleY = ctrlScaleY.value / 100;
+      document.getElementById("valScaleY").textContent = ctrlScaleY.value + "%";
       render();
     });
     ctrlRotate.addEventListener("input", () => {
@@ -536,8 +598,20 @@
       render();
     });
 
+    // Nút dịch chuyển tinh vi
+    const step = 0.005;
+    document.getElementById("nudgeUp").addEventListener("click", () => { state.y -= step; render(); });
+    document.getElementById("nudgeDown").addEventListener("click", () => { state.y += step; render(); });
+    document.getElementById("nudgeLeft").addEventListener("click", () => { state.x -= step; render(); });
+    document.getElementById("nudgeRight").addEventListener("click", () => { state.x += step; render(); });
+
     document.getElementById("btnFlip").addEventListener("click", () => {
       state.flip = !state.flip;
+      render();
+    });
+
+    document.getElementById("btnCenter").addEventListener("click", () => {
+      state.x = 0.5;
       render();
     });
 
@@ -555,13 +629,19 @@
       state.x = 0.5;
       state.y = 0.28;
       state.scale = 1.0;
+      state.scaleX = 1.0;
+      state.scaleY = 1.0;
       state.rotate = 0;
       state.opacity = 1.0;
       state.flip = false;
       ctrlScale.value = 100;
+      ctrlScaleX.value = 100;
+      ctrlScaleY.value = 100;
       ctrlRotate.value = 0;
       ctrlOpacity.value = 100;
       document.getElementById("valScale").textContent = "100%";
+      document.getElementById("valScaleX").textContent = "100%";
+      document.getElementById("valScaleY").textContent = "100%";
       document.getElementById("valRotate").textContent = "0°";
       document.getElementById("valOpacity").textContent = "100%";
       render();
@@ -575,7 +655,7 @@
       link.click();
     });
 
-    loadHairImage(HAIRSTYLES[0].base);
+    loadHairImage(HAIRSTYLES[0].src);
   </script>
 </body>
 </html>
