@@ -3,45 +3,119 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D Hair Studio — Atelier Hair</title>
+  <title>Atelier Hair — Barbershop & 3D Hair Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f1115;
-      --panel: #171a21;
-      --border: #262b36;
-      --text: #eef1f6;
-      --muted: #98a2b3;
-      --accent: #4f8cff;
-      --accent-hover: #3b76e6;
-      --ok: #22c55e;
+      --bg: #0f0e0c;
+      --bg-glow: #1d1813;
+      --panel: #171512;
+      --panel-elev: #201d18;
+      --border: #312a21;
+      --border-soft: #252019;
+      --text: #f3ede2;
+      --muted: #b0a695;
+      --accent: #c9a25e;
+      --accent-hover: #dbb877;
+      --accent-ink: #14110c;
+      --accent-soft: rgba(201, 162, 94, 0.14);
+      --barber-red: #86312e;
+      --barber-navy: #27415c;
+      --barber-cream: #dfd5c2;
+      --ok: #58a66f;
+      --radius: 14px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse 90% 60% at 25% 0%, var(--bg-glow) 0%, transparent 65%),
+        radial-gradient(ellipse 70% 50% at 90% 100%, #191410 0%, transparent 60%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Viền sọc barber tinh tế trên cùng */
+    .barber-stripe {
+      height: 3px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        -55deg,
+        var(--barber-red) 0 18px,
+        var(--barber-cream) 18px 30px,
+        var(--barber-navy) 30px 48px,
+        var(--barber-cream) 48px 60px
+      );
+      opacity: 0.9;
     }
 
     header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
-      background: var(--panel);
+      padding: 12px 18px;
+      background: rgba(20, 18, 15, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       gap: 12px;
       flex-wrap: wrap;
     }
-    .brand { font-weight: 700; font-size: 16px; letter-spacing: 0.2px; }
-    .brand span { color: var(--accent); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: linear-gradient(145deg, #241f18 0%, #15120e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 240, 205, 0.15);
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .brand-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: 0.4px;
+      color: var(--text);
+    }
+    .brand-title span { color: var(--accent); }
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+    }
 
     .mode-switch {
       display: inline-flex;
-      background: #0d0f13;
+      background: #0e0d0b;
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 3px;
@@ -50,62 +124,140 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 6px 14px;
+      padding: 7px 15px;
       border-radius: 999px;
-      font-size: 13px;
+      font-family: inherit;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.18s, color 0.18s;
     }
-    .mode-btn.active { background: var(--accent); color: #fff; }
+    .mode-btn:hover { color: var(--text); }
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .mode-btn:focus-visible,
+    .btn:focus-visible,
+    .hair-item:focus-visible,
+    .dye-item:focus-visible,
+    .nudge-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
 
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 350px;
+      grid-template-columns: 1fr;
       gap: 16px;
-      padding: 16px;
-      max-width: 1240px;
+      padding: 14px;
+      max-width: 1320px;
       width: 100%;
       margin: 0 auto;
+      align-items: start;
     }
 
-    @media (max-width: 860px) {
-      main { grid-template-columns: 1fr; padding: 12px; }
+    @media (min-width: 920px) {
+      main {
+        grid-template-columns: minmax(0, 1.15fr) 390px;
+        gap: 20px;
+        padding: 20px 24px 32px;
+      }
+      .stage-card {
+        position: sticky;
+        top: 84px;
+      }
     }
 
+    /* Khung gương tiệm cắt tóc */
     .stage-card {
-      background: var(--panel);
+      background: linear-gradient(180deg, #1a1714 0%, #141210 100%);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
+      border-radius: var(--radius);
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 205, 0.05);
+    }
+
+    .mirror-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+    .mirror-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      font-weight: 600;
     }
 
     .stage-wrap {
       position: relative;
       width: 100%;
       min-height: 360px;
-      max-height: 72vh;
-      background: #0b0d11;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
+      max-height: 68vh;
+      background:
+        radial-gradient(circle at center, #1b1814 0%, #0b0a09 82%);
+      border: 1px solid #3c3326;
+      border-radius: 10px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
       touch-action: none;
       margin: 0 auto;
+      box-shadow:
+        inset 0 0 0 1px rgba(201, 162, 94, 0.14),
+        inset 0 12px 36px rgba(0, 0, 0, 0.65);
     }
+
+    /* 4 góc đồng trang trí kiểu gương barber (không chặn thao tác kéo) */
+    .mirror-corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: var(--accent);
+      border-style: solid;
+      border-width: 0;
+      opacity: 0.72;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .mirror-corner.tl { top: 8px; left: 8px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 3px; }
+    .mirror-corner.tr { top: 8px; right: 8px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 3px; }
+    .mirror-corner.bl { bottom: 8px; left: 8px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 3px; }
+    .mirror-corner.br { bottom: 8px; right: 8px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 3px; }
 
     .placeholder {
       text-align: center;
-      padding: 24px;
+      padding: 28px 22px;
       color: var(--muted);
-      font-size: 14px;
-      line-height: 1.5;
+      font-size: 13.5px;
+      line-height: 1.65;
+      max-width: 380px;
     }
+    .placeholder-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-elev);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .placeholder strong { color: var(--text); }
 
     #cameraVideo {
       position: absolute;
@@ -122,7 +274,7 @@
       position: relative;
       z-index: 1;
       max-width: 100%;
-      max-height: 72vh;
+      max-height: 68vh;
       width: auto;
       height: auto;
       display: none;
@@ -130,29 +282,50 @@
     }
     #previewCanvas:active { cursor: grabbing; }
 
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    /* Nhóm nút thao tác cân đối trên mobile & desktop */
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 560px) {
+      .actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
 
     .btn {
-      flex: 1;
-      min-width: 110px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 14px;
-      border-radius: 10px;
+      min-height: 40px;
+      padding: 9px 12px;
+      border-radius: 9px;
       border: 1px solid var(--border);
-      background: #202530;
+      background: var(--panel-elev);
       color: var(--text);
-      font-size: 14px;
+      font-family: inherit;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.08s;
+      text-align: center;
     }
-    .btn:hover { background: #293040; }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn.primary:hover { background: var(--accent-hover); }
-    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn svg { flex-shrink: 0; }
+    .btn:hover { background: #29251f; border-color: #4a3f30; }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary {
+      background: linear-gradient(180deg, #d4af6b 0%, var(--accent) 100%);
+      border-color: #e0be80;
+      color: var(--accent-ink);
+    }
+    .btn.primary:hover {
+      background: linear-gradient(180deg, #e0bd7b 0%, var(--accent-hover) 100%);
+    }
+    .btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
 
     .sr-file-input {
       position: fixed;
@@ -163,91 +336,311 @@
       height: 1px;
     }
 
-    .sidebar { display: flex; flex-direction: column; gap: 12px; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-    }
-    .card h3 { font-size: 14px; margin-bottom: 10px; color: var(--text); }
-
     .privacy-badge {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       font-size: 12px;
+      line-height: 1.45;
       color: var(--muted);
-      background: #12151c;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
+      background: #12100d;
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 9px 11px;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
+    .privacy-badge strong { color: var(--text); }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(88, 166, 111, 0.18);
+      flex-shrink: 0;
+    }
 
-    .face-status { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    /* Cột menu tiệm tóc bên phải */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: linear-gradient(180deg, #191713 0%, #151310 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: inset 0 1px 0 rgba(255, 240, 205, 0.04);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .card h3 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.25px;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card h3 svg { color: var(--accent); flex-shrink: 0; }
+    .card-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(201, 162, 94, 0.3);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+
+    .face-status {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
     .face-status strong { color: var(--text); }
 
-    .hair-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    /* Lưới 8 kiểu tóc */
+    .hair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
     .hair-item {
-      background: #0d0f13;
-      border: 1px solid var(--border);
+      background: #100f0d;
+      border: 1px solid var(--border-soft);
       border-radius: 10px;
-      padding: 6px;
+      padding: 6px 6px 8px;
       cursor: pointer;
       text-align: center;
-      transition: 0.15s;
+      font-family: inherit;
+      color: inherit;
+      width: 100%;
+      transition: border-color 0.16s, background 0.16s, transform 0.08s;
     }
-    .hair-item:hover { border-color: #3c465a; }
+    .hair-item:hover { border-color: #544634; background: #161411; }
     .hair-item.active {
       border-color: var(--accent);
+      background: #1e1913;
       box-shadow: 0 0 0 1px var(--accent) inset;
     }
     .hair-item img {
       width: 100%;
       aspect-ratio: 1 / 1;
       object-fit: contain;
-      border-radius: 6px;
-      background: #ffffff;
+      border-radius: 7px;
+      background: #f5f1e8;
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
-    .hair-item span { font-size: 12px; font-weight: 600; color: var(--text); display: block; }
-    .hair-item small { font-size: 11px; color: var(--muted); }
+    .hair-item span {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      display: block;
+    }
+    .hair-item small {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-top: 1px;
+    }
 
-    .control-row { margin-bottom: 10px; }
+    /* Bảng màu nhuộm tiệm tóc */
+    .dye-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dye-active-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .dye-active-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: #1d1d1f;
+      flex-shrink: 0;
+    }
+
+    .dye-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .dye-item {
+      background: #100f0d;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 4px 7px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      color: inherit;
+      width: 100%;
+      transition: border-color 0.15s, background 0.15s, transform 0.08s;
+    }
+    .dye-item:hover { border-color: #544634; background: #161411; }
+    .dye-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+    .dye-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(244, 239, 230, 0.25);
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.24), inset 0 -3px 6px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.4);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .dye-item[data-dye="natural"] .dye-swatch::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 1px dashed rgba(244, 239, 230, 0.35);
+    }
+    .dye-item span {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .dye-custom-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .dye-picker-label {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 38px;
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-elev);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .dye-picker-label input[type="color"] {
+      width: 28px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .dye-custom-row .btn {
+      min-height: 38px;
+      padding: 7px 12px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    /* Thanh trượt vàng đồng */
+    .control-row { margin-bottom: 11px; }
     .control-row:last-child { margin-bottom: 0; }
     .control-row label {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
-    .control-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .control-row label span:last-child {
+      color: var(--accent);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .control-row input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #2c261f;
+      outline: none;
+      cursor: pointer;
+    }
+    .control-row input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #151310;
+      box-shadow: 0 0 0 1px rgba(201, 162, 94, 0.55);
+      cursor: pointer;
+    }
+    .control-row input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #151310;
+      box-shadow: 0 0 0 1px rgba(201, 162, 94, 0.55);
+      cursor: pointer;
+    }
 
     .nudge-pad {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      max-width: 170px;
-      margin: 10px auto 0;
+      max-width: 168px;
+      margin: 12px auto 0;
     }
     .nudge-btn {
-      padding: 7px 0;
+      padding: 8px 0;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: #202530;
+      background: var(--panel-elev);
       color: var(--text);
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .nudge-btn:hover { background: #2d3545; }
+    .nudge-btn:hover { background: #2a251e; border-color: var(--accent); color: var(--accent); }
     .nudge-empty { visibility: hidden; }
 
     .toggle-row { display: flex; gap: 8px; margin-top: 10px; }
-    .toggle-row .btn { padding: 8px; font-size: 12px; min-width: 0; }
+    .toggle-row .btn { min-height: 36px; padding: 7px 10px; font-size: 12px; min-width: 0; flex: 1; }
 
     .advanced-only { display: none; }
     body.mode-advanced .advanced-only { display: block; }
@@ -256,7 +649,17 @@
       font-size: 11px;
       color: var(--muted);
       text-align: center;
-      margin-top: 6px;
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-soft);
+      padding: 12px 18px;
+      text-align: center;
+      font-size: 11.5px;
+      color: #7c7366;
+      letter-spacing: 0.3px;
     }
   </style>
   <!-- MediaPipe (tải từ CDN, chạy hoàn toàn trên trình duyệt) -->
@@ -264,21 +667,60 @@
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@latest" crossorigin="anonymous"></script>
 </head>
 <body class="mode-simple">
+  <div class="barber-stripe" aria-hidden="true"></div>
+
   <header>
-    <div class="brand">Atelier Hair <span>3D Studio</span></div>
-    <div class="mode-switch">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="6" r="3"></circle>
+          <circle cx="6" cy="18" r="3"></circle>
+          <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+          <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+          <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title">Atelier <span>Hair</span></div>
+        <div class="brand-sub">Barbershop &amp; 3D Studio</div>
+      </div>
+    </div>
+
+    <div class="mode-switch" role="group" aria-label="Chế độ giao diện">
       <button type="button" class="mode-btn active" id="btnSimple">Đơn giản</button>
       <button type="button" class="mode-btn" id="btnAdvanced">Nâng cao</button>
     </div>
   </header>
 
   <main>
-    <section class="stage-card">
+    <!-- Khu vực gương thử tóc -->
+    <section class="stage-card" aria-label="Gương thử tóc trực tiếp">
+      <div class="mirror-top">
+        <span class="mirror-label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"></rect><line x1="7" y1="17" x2="17" y2="7"></line></svg>
+          Gương soi thử kiểu
+        </span>
+        <span>Ghế số 01</span>
+      </div>
+
       <div class="stage-wrap" id="stageWrap">
+        <span class="mirror-corner tl" aria-hidden="true"></span>
+        <span class="mirror-corner tr" aria-hidden="true"></span>
+        <span class="mirror-corner bl" aria-hidden="true"></span>
+        <span class="mirror-corner br" aria-hidden="true"></span>
+
         <video id="cameraVideo" autoplay playsinline muted></video>
         <div class="placeholder" id="placeholder">
-          Chọn ảnh chân dung chính diện từ thiết bị để bắt đầu thử 8 kiểu tóc.<br />
-          Bạn có thể <strong>kéo trực tiếp</strong> hoặc <strong>lăn chuột</strong> để phóng to/thu nhỏ tóc.
+          <div class="placeholder-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </div>
+          <p>
+            Chọn ảnh chân dung chính diện hoặc <strong>bật camera</strong> để ngồi thử 8 kiểu tóc &amp; 12 màu nhuộm tiệm.<br />
+            Bạn có thể <strong>kéo trực tiếp</strong> hoặc <strong>lăn chuột</strong> để căn chỉnh tóc.
+          </p>
         </div>
         <canvas id="previewCanvas"></canvas>
       </div>
@@ -286,47 +728,125 @@
       <input id="fileInput" class="sr-file-input" type="file" accept="image/*" />
 
       <div class="actions">
-        <label for="fileInput" class="btn primary" id="uploadLabel">Chọn ảnh từ máy</label>
-        <button type="button" class="btn" id="btnReset">Đặt lại tóc</button>
-        <button type="button" class="btn" id="btnDownload">Tải ảnh về</button>
-        <button type="button" class="btn" id="btnCamera">Bật camera</button>
+        <label for="fileInput" class="btn primary" id="uploadLabel">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          Chọn ảnh từ máy
+        </label>
+        <button type="button" class="btn" id="btnCamera">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
+          Bật camera
+        </button>
+        <button type="button" class="btn" id="btnDownload">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Tải ảnh về
+        </button>
         <button type="button" class="btn" id="btnAutoTrack">Theo dõi mặt: BẬT</button>
         <button type="button" class="btn" id="btnHairRemoval">Che tóc thật: TẮT</button>
+        <button type="button" class="btn" id="btnReset">Đặt lại tóc</button>
       </div>
 
       <div class="privacy-badge">
-        <span class="dot"></span>
+        <span class="dot" aria-hidden="true"></span>
         <span><strong>Bảo mật tuyệt đối:</strong> Ảnh/video của bạn được xử lý trực tiếp trên trình duyệt (local), không tải lên máy chủ nào.</span>
       </div>
     </section>
 
+    <!-- Cột menu kiểu tóc, màu nhuộm & căn chỉnh -->
     <aside class="sidebar">
-      <!-- Tính năng mới: Tinh chỉnh khớp đầu khi đang dùng filter -->
-      <div class="card" id="filterAdjustCard">
-        <h3>Tinh chỉnh khớp đầu (khi dùng filter)</h3>
+      <!-- Trạng thái khuôn mặt -->
+      <div class="card">
+        <div class="card-head">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path></svg>
+            Phân tích dáng mặt
+          </h3>
+          <span class="card-tag">Tư vấn</span>
+        </div>
+        <p class="face-status" id="faceStatus">
+          Chưa có ảnh. Hãy chọn ảnh chân dung hoặc bật camera để hệ thống phân tích.
+        </p>
+      </div>
+
+      <!-- Tính năng mới: Bảng màu nhuộm tiệm cắt tóc -->
+      <div class="card" id="dyeCard">
+        <div class="card-head">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+            Bảng màu nhuộm
+          </h3>
+          <span class="card-tag">Salon</span>
+        </div>
+
+        <div class="dye-meta">
+          <span>Màu đang dùng:</span>
+          <span class="dye-active-badge">
+            <span class="dye-active-dot" id="dyeActiveDot"></span>
+            <span id="dyeNameLabel">Đen gốc</span>
+          </span>
+        </div>
+
+        <div class="dye-grid" id="dyeGrid" role="group" aria-label="Chọn màu nhuộm tóc"></div>
 
         <div class="control-row">
-          <label><span>Cao / thấp (dịch dọc)</span><span id="valFilterY">0%</span></label>
+          <label for="ctrlDyeStrength"><span>Độ lên màu nhuộm</span><span id="valDyeStrength">85%</span></label>
+          <input type="range" id="ctrlDyeStrength" min="0" max="100" value="85" />
+        </div>
+
+        <div class="dye-custom-row">
+          <label class="dye-picker-label" for="ctrlDyePicker">
+            <span>Tự chọn màu khác</span>
+            <input type="color" id="ctrlDyePicker" value="#6e472b" aria-label="Chọn mã màu nhuộm tùy chỉnh" />
+          </label>
+          <button type="button" class="btn" id="btnDyeReset">Màu gốc</button>
+        </div>
+
+        <p class="hint">Tự động giữ nguyên bóng sáng và thớ tóc; hiệu quả nhất ở chế độ Khử nền trắng.</p>
+      </div>
+
+      <!-- Bộ 8 kiểu tóc -->
+      <div class="card">
+        <div class="card-head">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line><line x1="8.12" y1="8.12" x2="12" y2="12"></line></svg>
+            Bộ 8 kiểu tóc
+          </h3>
+          <span class="card-tag">Lookbook</span>
+        </div>
+        <div class="hair-grid" id="hairGrid"></div>
+      </div>
+
+      <!-- Tinh chỉnh khớp đầu khi đang dùng filter -->
+      <div class="card" id="filterAdjustCard">
+        <div class="card-head">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>
+            Tinh chỉnh khớp đầu
+          </h3>
+          <span class="card-tag">Filter</span>
+        </div>
+
+        <div class="control-row">
+          <label for="ctrlFilterY"><span>Cao / thấp (dịch dọc)</span><span id="valFilterY">0%</span></label>
           <input type="range" id="ctrlFilterY" min="-60" max="60" value="0" />
         </div>
         <div class="control-row">
-          <label><span>Trái / phải (dịch ngang)</span><span id="valFilterX">0%</span></label>
+          <label for="ctrlFilterX"><span>Trái / phải (dịch ngang)</span><span id="valFilterX">0%</span></label>
           <input type="range" id="ctrlFilterX" min="-40" max="40" value="0" />
         </div>
         <div class="control-row">
-          <label><span>To / nhỏ (tổng thể)</span><span id="valFilterScale">100%</span></label>
+          <label for="ctrlFilterScale"><span>To / nhỏ (tổng thể)</span><span id="valFilterScale">100%</span></label>
           <input type="range" id="ctrlFilterScale" min="50" max="160" value="100" />
         </div>
         <div class="control-row">
-          <label><span>Rộng / hẹp (dãn ngang)</span><span id="valFilterScaleX">100%</span></label>
+          <label for="ctrlFilterScaleX"><span>Rộng / hẹp (dãn ngang)</span><span id="valFilterScaleX">100%</span></label>
           <input type="range" id="ctrlFilterScaleX" min="50" max="160" value="100" />
         </div>
         <div class="control-row">
-          <label><span>Dài / ngắn (dãn dọc)</span><span id="valFilterScaleY">100%</span></label>
+          <label for="ctrlFilterScaleY"><span>Dài / ngắn (dãn dọc)</span><span id="valFilterScaleY">100%</span></label>
           <input type="range" id="ctrlFilterScaleY" min="50" max="160" value="100" />
         </div>
         <div class="control-row">
-          <label><span>Xoay nghiêng bù trừ</span><span id="valFilterRotate">0°</span></label>
+          <label for="ctrlFilterRotate"><span>Xoay nghiêng bù trừ</span><span id="valFilterRotate">0°</span></label>
           <input type="range" id="ctrlFilterRotate" min="-30" max="30" value="0" />
         </div>
 
@@ -336,24 +856,29 @@
         <p class="hint">Áp dụng trực tiếp khi bật Camera + Theo dõi mặt (âm = lên/trái, dương = xuống/phải).</p>
       </div>
 
-      <!-- Bảng căn chỉnh & kéo dãn tóc (luôn hiện để dễ dùng) -->
+      <!-- Bảng căn chỉnh & kéo dãn tóc -->
       <div class="card">
-        <h3>Căn chỉnh & kéo dãn tóc</h3>
+        <div class="card-head">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+            Căn chỉnh &amp; kéo dãn tóc
+          </h3>
+        </div>
 
         <div class="control-row">
-          <label><span>Kích thước tổng</span><span id="valScale">100%</span></label>
+          <label for="ctrlScale"><span>Kích thước tổng</span><span id="valScale">100%</span></label>
           <input type="range" id="ctrlScale" min="30" max="240" value="100" />
         </div>
         <div class="control-row">
-          <label><span>Kéo dãn ngang (rộng/hẹp)</span><span id="valScaleX">100%</span></label>
+          <label for="ctrlScaleX"><span>Kéo dãn ngang (rộng/hẹp)</span><span id="valScaleX">100%</span></label>
           <input type="range" id="ctrlScaleX" min="50" max="160" value="100" />
         </div>
         <div class="control-row">
-          <label><span>Kéo dãn dọc (cao/thấp)</span><span id="valScaleY">100%</span></label>
+          <label for="ctrlScaleY"><span>Kéo dãn dọc (cao/thấp)</span><span id="valScaleY">100%</span></label>
           <input type="range" id="ctrlScaleY" min="50" max="160" value="100" />
         </div>
         <div class="control-row">
-          <label><span>Xoay góc</span><span id="valRotate">0°</span></label>
+          <label for="ctrlRotate"><span>Xoay góc</span><span id="valRotate">0°</span></label>
           <input type="range" id="ctrlRotate" min="-45" max="45" value="0" />
         </div>
 
@@ -364,46 +889,42 @@
 
         <div class="nudge-pad" aria-label="Dịch chuyển tinh vi">
           <span class="nudge-empty">.</span>
-          <button type="button" class="nudge-btn" id="nudgeUp">↑</button>
+          <button type="button" class="nudge-btn" id="nudgeUp" aria-label="Dịch lên">↑</button>
           <span class="nudge-empty">.</span>
-          <button type="button" class="nudge-btn" id="nudgeLeft">←</button>
-          <button type="button" class="nudge-btn" id="nudgeDown">↓</button>
-          <button type="button" class="nudge-btn" id="nudgeRight">→</button>
+          <button type="button" class="nudge-btn" id="nudgeLeft" aria-label="Dịch trái">←</button>
+          <button type="button" class="nudge-btn" id="nudgeDown" aria-label="Dịch xuống">↓</button>
+          <button type="button" class="nudge-btn" id="nudgeRight" aria-label="Dịch phải">→</button>
         </div>
         <p class="hint">Mẹo: bật "Theo dõi mặt" để tóc tự động khớp mặt khi xoay đầu. Bật "Che tóc thật" để che tóc gốc trước khi vẽ tóc mới.</p>
       </div>
 
       <!-- Chỉnh nâng cao -->
       <div class="card advanced-only">
-        <h3>Hòa trộn & khử nền trắng</h3>
+        <div class="card-head">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            Hòa trộn &amp; khử nền trắng
+          </h3>
+          <span class="card-tag">Pro</span>
+        </div>
         <div class="control-row">
-          <label><span>Độ mờ (Opacity)</span><span id="valOpacity">100%</span></label>
+          <label for="ctrlOpacity"><span>Độ mờ (Opacity)</span><span id="valOpacity">100%</span></label>
           <input type="range" id="ctrlOpacity" min="30" max="100" value="100" />
         </div>
         <div class="control-row">
-          <label><span>Ngưỡng khử nền trắng</span><span id="valThreshold">205</span></label>
+          <label for="ctrlThreshold"><span>Ngưỡng khử nền trắng</span><span id="valThreshold">205</span></label>
           <input type="range" id="ctrlThreshold" min="180" max="254" value="205" />
         </div>
         <div class="toggle-row">
           <button type="button" class="btn" id="btnBlend">Hòa trộn: Khử nền trắng</button>
         </div>
       </div>
-
-      <!-- Trạng thái ảnh -->
-      <div class="card">
-        <h3>Phân tích dáng mặt</h3>
-        <p class="face-status" id="faceStatus">
-          Chưa có ảnh. Hãy chọn ảnh chân dung hoặc bật camera để hệ thống phân tích.
-        </p>
-      </div>
-
-      <!-- Bộ 8 kiểu tóc -->
-      <div class="card">
-        <h3>Bộ 8 kiểu tóc</h3>
-        <div class="hair-grid" id="hairGrid"></div>
-      </div>
     </aside>
   </main>
+
+  <footer>
+    Atelier Hair Barbershop Studio · Chạy cục bộ 100% trên trình duyệt
+  </footer>
 
   <script>
     const HAIRSTYLES = [
@@ -417,11 +938,31 @@
       { id: "side-part",        name: "Side Part",         desc: "Cân đối",           src: "assets/side-part.jpg" }
     ];
 
+    // Bảng màu nhuộm phổ biến tại các tiệm cắt tóc / salon
+    const DYE_COLORS = [
+      { id: "natural",    name: "Đen gốc",      hex: null,      swatch: "#1c1b1a" },
+      { id: "chestnut",   name: "Nâu hạt dẻ",   hex: "#6e472b", swatch: "#6e472b" },
+      { id: "chocolate",  name: "Nâu socola",   hex: "#4e3123", swatch: "#4e3123" },
+      { id: "cold-brown", name: "Nâu lạnh",     hex: "#5f4d3f", swatch: "#5f4d3f" },
+      { id: "milk-tea",   name: "Nâu trà sữa",  hex: "#a38160", swatch: "#a38160" },
+      { id: "honey-gold", name: "Vàng mật",     hex: "#b3803b", swatch: "#b3803b" },
+      { id: "ash-brown",  name: "Nâu tây khói", hex: "#7b6a5d", swatch: "#7b6a5d" },
+      { id: "ash-grey",   name: "Xám khói",     hex: "#858d99", swatch: "#858d99" },
+      { id: "platinum",   name: "Bạch kim",     hex: "#ddd6c7", swatch: "#ddd6c7" },
+      { id: "blue-black", name: "Xanh đen",     hex: "#214275", swatch: "#214275" },
+      { id: "moss-green", name: "Rêu khói",     hex: "#4f6d4c", swatch: "#4f6d4c" },
+      { id: "burgundy",   name: "Đỏ rượu",      hex: "#822332", swatch: "#822332" }
+    ];
+
     const state = {
       userImg: null,
       hairImg: null,
       processedHairCanvas: null,
       selectedId: HAIRSTYLES[0].id,
+      dyeId: "natural",
+      dyeColor: null,      // hex chuỗi (#rrggbb) hoặc null = màu gốc
+      dyeName: "Đen gốc",
+      dyeStrength: 0.85,
       x: 0.5,
       y: 0.28,
       scale: 1.0,
@@ -440,7 +981,6 @@
       hairRemoval: false,
       faceMesh: null,
       faceMeshLandmarks: null,
-      // Mức tinh chỉnh riêng khi đang dùng filter
       filterOffsetX: 0,
       filterOffsetY: 0,
       filterScaleMul: 1.0,
@@ -456,6 +996,9 @@
     const placeholder = document.getElementById("placeholder");
     const faceStatus = document.getElementById("faceStatus");
     const hairGrid = document.getElementById("hairGrid");
+    const dyeGrid = document.getElementById("dyeGrid");
+    const dyeNameLabel = document.getElementById("dyeNameLabel");
+    const dyeActiveDot = document.getElementById("dyeActiveDot");
     const video = document.getElementById("cameraVideo");
 
     const btnSimple = document.getElementById("btnSimple");
@@ -471,8 +1014,10 @@
       btnSimple.classList.remove("active");
     });
 
+    // Dựng danh sách 8 kiểu tóc
     HAIRSTYLES.forEach((style) => {
-      const item = document.createElement("div");
+      const item = document.createElement("button");
+      item.type = "button";
       item.className = "hair-item" + (style.id === state.selectedId ? " active" : "");
       item.dataset.id = style.id;
       item.innerHTML = `
@@ -483,6 +1028,52 @@
       item.addEventListener("click", () => selectHair(style));
       hairGrid.appendChild(item);
     });
+
+    // Dựng bảng 12 màu nhuộm salon
+    DYE_COLORS.forEach((color) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "dye-item" + (color.id === state.dyeId ? " active" : "");
+      item.dataset.dye = color.id;
+      item.title = color.name;
+      item.innerHTML = `
+        <span class="dye-swatch" style="background:${color.swatch};"></span>
+        <span>${color.name}</span>
+      `;
+      item.addEventListener("click", () => selectDye(color));
+      dyeGrid.appendChild(item);
+    });
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "");
+      const num = parseInt(clean, 16);
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
+    }
+
+    function syncDyeUI() {
+      document.querySelectorAll(".dye-item").forEach((el) => {
+        el.classList.toggle("active", el.dataset.dye === state.dyeId);
+      });
+      dyeNameLabel.textContent = state.dyeName;
+      dyeActiveDot.style.background = state.dyeColor || "#1c1b1a";
+      document.getElementById("valDyeStrength").textContent = Math.round(state.dyeStrength * 100) + "%";
+    }
+
+    function selectDye(color) {
+      state.dyeId = color.id;
+      state.dyeColor = color.hex;
+      state.dyeName = color.name;
+      if (color.hex) {
+        document.getElementById("ctrlDyePicker").value = color.hex;
+      }
+      syncDyeUI();
+      processHairAlpha();
+      render();
+    }
 
     function selectHair(style) {
       state.selectedId = style.id;
@@ -505,6 +1096,7 @@
       img.src = src;
     }
 
+    // Khử nền trắng + áp màu nhuộm giữ nguyên độ bóng và sợi tóc
     function processHairAlpha() {
       if (!state.hairImg) return;
       const off = document.createElement("canvas");
@@ -513,20 +1105,57 @@
       const octx = off.getContext("2d");
       octx.drawImage(state.hairImg, 0, 0);
 
-      if (state.blendMode === "white-keyout") {
+      const needKeyout = state.blendMode === "white-keyout";
+      const needDye = Boolean(state.dyeColor) && state.dyeStrength > 0;
+
+      if (needKeyout || needDye) {
         try {
           const imgData = octx.getImageData(0, 0, off.width, off.height);
           const d = imgData.data;
           const t = state.whiteThreshold;
           const feather = Math.max(0, t - 35);
+          const target = needDye ? hexToRgb(state.dyeColor) : null;
+          const strength = state.dyeStrength;
 
           for (let i = 0; i < d.length; i += 4) {
-            const minChannel = Math.min(d[i], d[i + 1], d[i + 2]);
-            if (minChannel >= t) {
-              d[i + 3] = 0;
-            } else if (minChannel > feather) {
-              const alpha = (t - minChannel) / (t - feather);
-              d[i + 3] = Math.round(d[i + 3] * alpha);
+            const r = d[i];
+            const g = d[i + 1];
+            const b = d[i + 2];
+            const minChannel = Math.min(r, g, b);
+
+            if (needKeyout) {
+              if (minChannel >= t) {
+                d[i + 3] = 0;
+                continue;
+              } else if (minChannel > feather) {
+                const alpha = (t - minChannel) / (t - feather);
+                d[i + 3] = Math.round(d[i + 3] * alpha);
+              }
+            }
+
+            if (target && d[i + 3] > 0) {
+              // Ở chế độ Multiply giữ nền trắng tinh khiết không bị nhuộm dính
+              let dyeWeight = strength;
+              if (!needKeyout) {
+                if (minChannel >= 245) continue;
+                if (minChannel > 215) {
+                  dyeWeight *= (245 - minChannel) / 30;
+                }
+              }
+
+              // Ánh xạ độ sáng từng sợi tóc để giữ độ sâu chân tóc & ánh bóng
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              const n = Math.min(1, lum / 185);
+              const level = 0.28 + Math.pow(n, 0.85) * 1.1;
+              const sheen = Math.pow(n, 2.4) * 0.24;
+
+              const dr = Math.min(255, target.r * level + (255 - target.r) * sheen);
+              const dg = Math.min(255, target.g * level + (255 - target.g) * sheen);
+              const db = Math.min(255, target.b * level + (255 - target.b) * sheen);
+
+              d[i]     = Math.round(r + (dr - r) * dyeWeight);
+              d[i + 1] = Math.round(g + (dg - g) * dyeWeight);
+              d[i + 2] = Math.round(b + (db - b) * dyeWeight);
             }
           }
           octx.putImageData(imgData, 0, 0);
@@ -608,13 +1237,12 @@
       }
 
       const pts = state.faceMeshLandmarks;
-      const foreheadTop = pts[10];   // đỉnh trán
-      const leftTemple  = pts[234];  // thái dương trái
-      const rightTemple = pts[454];  // thái dương phải
+      const foreheadTop = pts[10];
+      const leftTemple  = pts[234];
+      const rightTemple = pts[454];
 
       if (!foreheadTop || !leftTemple || !rightTemple) return;
 
-      // 1. Tính góc nghiêng và chiều rộng mặt
       const faceWidth = Math.hypot(
         rightTemple.x - leftTemple.x,
         rightTemple.y - leftTemple.y
@@ -624,7 +1252,6 @@
         rightTemple.x - leftTemple.x
       );
 
-      // 2. Vị trí gốc + tinh chỉnh cao/thấp, trái/phải theo trục khuôn mặt
       const baseX = (leftTemple.x + rightTemple.x) / 2;
       const baseY = foreheadTop.y + faceWidth * 0.02;
       const cosA = Math.cos(angleRad);
@@ -637,13 +1264,11 @@
       state.x = Math.min(0.98, Math.max(0.02, state.flip ? 1 - finalCx : finalCx));
       state.y = Math.min(0.98, Math.max(0.02, finalCy));
 
-      // 3. Tỉ lệ gốc + tinh chỉnh to/nhỏ, rộng/hẹp, dài/ngắn
       let s = ((faceWidth * 1.48) / 0.62) * state.filterScaleMul;
       state.scale = Math.min(2.4, Math.max(0.3, s));
       state.scaleX = state.filterScaleX;
       state.scaleY = state.filterScaleY;
 
-      // 4. Góc nghiêng mặt + góc xoay bù trừ
       state.rotate = Math.round((((angleRad * 180) / Math.PI) + state.filterRotate) * (state.flip ? -1 : 1));
 
       syncSliders();
@@ -743,7 +1368,10 @@
       state.cameraActive = false;
 
       const btnCamera = document.getElementById("btnCamera");
-      btnCamera.textContent = "Bật camera";
+      btnCamera.innerHTML = `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
+        Bật camera
+      `;
       btnCamera.classList.remove("active");
 
       if (state.userImg) {
@@ -912,6 +1540,32 @@
 
     canvas.addEventListener("pointerup", () => { state.dragging = false; });
     canvas.addEventListener("pointercancel", () => { state.dragging = false; });
+
+    // Sự kiện bảng màu nhuộm
+    const ctrlDyeStrength = document.getElementById("ctrlDyeStrength");
+    const ctrlDyePicker = document.getElementById("ctrlDyePicker");
+
+    ctrlDyeStrength.addEventListener("input", () => {
+      state.dyeStrength = Number(ctrlDyeStrength.value) / 100;
+      document.getElementById("valDyeStrength").textContent = ctrlDyeStrength.value + "%";
+      if (state.dyeColor) {
+        processHairAlpha();
+        render();
+      }
+    });
+
+    ctrlDyePicker.addEventListener("input", () => {
+      state.dyeId = "custom";
+      state.dyeColor = ctrlDyePicker.value;
+      state.dyeName = "Tự chọn (" + ctrlDyePicker.value.toUpperCase() + ")";
+      syncDyeUI();
+      processHairAlpha();
+      render();
+    });
+
+    document.getElementById("btnDyeReset").addEventListener("click", () => {
+      selectDye(DYE_COLORS[0]);
+    });
 
     // Thanh trượt tinh chỉnh riêng khi dùng filter
     const ctrlFilterY = document.getElementById("ctrlFilterY");
@@ -1161,8 +1815,9 @@
 
     document.getElementById("btnDownload").addEventListener("click", () => {
       if (!state.userImg && !state.cameraActive) return;
+      const dyeSuffix = state.dyeId && state.dyeId !== "natural" ? `-${state.dyeId}` : "";
       const link = document.createElement("a");
-      link.download = `atelier-hair-${state.selectedId}.png`;
+      link.download = `atelier-hair-${state.selectedId}${dyeSuffix}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
     });
@@ -1191,6 +1846,7 @@
     setAutoTrackLabel();
     setHairRemovalLabel();
     syncFilterSliders();
+    syncDyeUI();
     loadHairImage(HAIRSTYLES[0].src);
   </script>
 </body>
