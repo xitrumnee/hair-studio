@@ -107,7 +107,20 @@
       line-height: 1.5;
     }
 
+    #cameraVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      display: none;
+      background: #000;
+    }
+
     #previewCanvas {
+      position: relative;
+      z-index: 1;
       max-width: 100%;
       max-height: 72vh;
       width: auto;
@@ -139,6 +152,7 @@
     .btn:hover { background: #293040; }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn.primary:hover { background: var(--accent-hover); }
+    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
     .sr-file-input {
       position: fixed;
@@ -245,6 +259,9 @@
       margin-top: 6px;
     }
   </style>
+  <!-- MediaPipe (tải từ CDN, dùng cho phát hiện khuôn mặt real-time) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@latest" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@latest" crossorigin="anonymous"></script>
 </head>
 <body class="mode-simple">
   <header>
@@ -258,6 +275,7 @@
   <main>
     <section class="stage-card">
       <div class="stage-wrap" id="stageWrap">
+        <video id="cameraVideo" autoplay playsinline muted></video>
         <div class="placeholder" id="placeholder">
           Chọn ảnh chân dung chính diện từ thiết bị để bắt đầu thử 8 kiểu tóc.<br />
           Bạn có thể <strong>kéo trực tiếp</strong> hoặc <strong>lăn chuột</strong> để phóng to/thu nhỏ tóc.
@@ -271,11 +289,13 @@
         <label for="fileInput" class="btn primary" id="uploadLabel">Chọn ảnh từ máy</label>
         <button type="button" class="btn" id="btnReset">Đặt lại tóc</button>
         <button type="button" class="btn" id="btnDownload">Tải ảnh về</button>
+        <button type="button" class="btn" id="btnCamera">Bật camera</button>
+        <button type="button" class="btn" id="btnAutoTrack">Theo dõi mặt: BẬT</button>
       </div>
 
       <div class="privacy-badge">
         <span class="dot"></span>
-        <span><strong>Bảo mật tuyệt đối:</strong> Ảnh của bạn được xử lý trực tiếp trên trình duyệt (local), không tải lên máy chủ nào.</span>
+        <span><strong>Bảo mật tuyệt đối:</strong> Ảnh/video của bạn được xử lý trực tiếp trên trình duyệt (local), không tải lên máy chủ nào.</span>
       </div>
     </section>
 
@@ -314,7 +334,7 @@
           <button type="button" class="nudge-btn" id="nudgeDown">↓</button>
           <button type="button" class="nudge-btn" id="nudgeRight">→</button>
         </div>
-        <p class="hint">Mẹo: kéo tóc trực tiếp trên ảnh hoặc lăn chuột để chỉnh nhanh.</p>
+        <p class="hint">Mẹo: kéo tóc trực tiếp trên ảnh hoặc lăn chuột để chỉnh nhanh. Tắt "Theo dõi mặt" nếu muốn căn tay thoải mái.</p>
       </div>
 
       <!-- Chỉnh nâng cao -->
@@ -349,6 +369,8 @@
     </aside>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@latest" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@latest" crossorigin="anonymous"></script>
   <script>
     const HAIRSTYLES = [
       { id: "voluminous",       name: "Voluminous",        desc: "Phồng, gọn",        src: "assets/voluminous.jpg" },
@@ -378,7 +400,10 @@
       blendMode: "white-keyout",
       dragging: false,
       lastX: 0,
-      lastY: 0
+      lastY: 0,
+      cameraActive: false,
+      autoTrack: true,
+      detection: null
     };
 
     const canvas = document.getElementById("previewCanvas");
@@ -388,6 +413,7 @@
     const placeholder = document.getElementById("placeholder");
     const faceStatus = document.getElementById("faceStatus");
     const hairGrid = document.getElementById("hairGrid");
+    const video = document.getElementById("cameraVideo");
 
     const btnSimple = document.getElementById("btnSimple");
     const btnAdvanced = document.getElementById("btnAdvanced");
@@ -468,6 +494,168 @@
       state.processedHairCanvas = off;
     }
 
+    // ==================== CAMERA & FACE TRACKING ====================
+    let stream = null;
+    let mpCamera = null;
+    let rafId = null;
+
+    function setAutoTrackLabel() {
+      const btn = document.getElementById("btnAutoTrack");
+      btn.textContent = state.autoTrack ? "Theo dõi mặt: BẬT" : "Theo dõi mặt: TẮT";
+      btn.classList.toggle("active", state.autoTrack);
+    }
+
+    function syncSliders() {
+      const ctrlScale = document.getElementById("ctrlScale");
+      const ctrlScaleX = document.getElementById("ctrlScaleX");
+      const ctrlScaleY = document.getElementById("ctrlScaleY");
+      const ctrlRotate = document.getElementById("ctrlRotate");
+      const ctrlOpacity = document.getElementById("ctrlOpacity");
+
+      ctrlScale.value = Math.round(state.scale * 100);
+      ctrlScaleX.value = Math.round(state.scaleX * 100);
+      ctrlScaleY.value = Math.round(state.scaleY * 100);
+      ctrlRotate.value = state.rotate;
+      ctrlOpacity.value = Math.round(state.opacity * 100);
+
+      document.getElementById("valScale").textContent = ctrlScale.value + "%";
+      document.getElementById("valScaleX").textContent = ctrlScaleX.value + "%";
+      document.getElementById("valScaleY").textContent = ctrlScaleY.value + "%";
+      document.getElementById("valRotate").textContent = state.rotate + "°";
+      document.getElementById("valOpacity").textContent = ctrlOpacity.value + "%";
+    }
+
+    function applyFaceTracking() {
+      if (!state.autoTrack || !state.detection) {
+        if (state.cameraActive) {
+          faceStatus.innerHTML = state.detection
+            ? "Đã phát hiện khuôn mặt – tóc hiện theo mặt"
+            : "Đang quét khuôn mặt… hãy nhìn vào camera";
+        }
+        return;
+      }
+
+      const box = state.detection.boundingBox;
+      const fw = box.xMax - box.xMin;
+      const fh = box.yMax - box.yMin;
+      const cx = (box.xMin + box.xMax) / 2;
+
+      state.x = cx;
+      state.y = Math.min(0.92, Math.max(0.02, box.yMin - fh * 0.30));
+
+      let s = (fw * 1.55) / 0.62;
+      s = Math.min(2.4, Math.max(0.3, s));
+      state.scale = s;
+      state.scaleX = 1;
+      state.scaleY = 1;
+
+      syncSliders();
+
+      faceStatus.innerHTML = "Đã phát hiện khuôn mặt – tóc hiện theo mặt (xoay đầu để xem)";
+    }
+
+    async function startCamera() {
+      try {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { width: 1280, height: 720, facingMode: "user" },
+            audio: false
+          });
+        } catch (err) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
+      } catch (err) {
+        alert("Không thể mở camera: " + err.message);
+        return;
+      }
+
+      video.srcObject = stream;
+      await new Promise((resolve) => {
+        video.onloadedmetadata = resolve;
+      });
+
+      canvas.width = video.videoWidth || 1280;
+      canvas.height = video.videoHeight || 720;
+
+      try {
+        await initMediaPipe();
+      } catch (err) {
+        console.warn("MediaPipe không tải được:", err);
+        alert("Tải thư viện quét mặt thất bại. Camera vẫn bật nhưng tóc sẽ không tự động căn theo mặt.");
+      }
+
+      state.cameraActive = true;
+      placeholder.style.display = "none";
+      canvas.style.display = "block";
+      faceStatus.innerHTML = "Camera đang chạy – đang quét khuôn mặt…";
+
+      const btnCamera = document.getElementById("btnCamera");
+      btnCamera.textContent = "Tắt camera";
+      btnCamera.classList.add("active");
+
+      animate();
+    }
+
+    async function initMediaPipe() {
+      if (typeof FaceDetection === "undefined" || typeof Camera === "undefined") {
+        throw new Error("Thư viện MediaPipe chưa sẵn sàng (có thể CDN chưa tải xong)");
+      }
+
+      const detector = new FaceDetection({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@latest/${file}` });
+      detector.setOptions({ model: "short", minDetectionConfidence: 0.5 });
+      detector.onResults((results) => {
+        state.detection = results.detections && results.detections.length > 0 ? results.detections[0] : null;
+      });
+
+      mpCamera = new Camera(video, {
+        onFrame: async () => {
+          await detector.send({ image: video });
+        },
+        width: video.videoWidth,
+        height: video.videoHeight
+      });
+      mpCamera.start();
+    }
+
+    function stopCamera() {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+      if (mpCamera) {
+        try { mpCamera.stop(); } catch (e) {}
+        mpCamera = null;
+      }
+      if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+        stream = null;
+      }
+      video.srcObject = null;
+      state.cameraActive = false;
+      state.detection = null;
+
+      const btnCamera = document.getElementById("btnCamera");
+      btnCamera.textContent = "Bật camera";
+      btnCamera.classList.remove("active");
+
+      if (state.userImg) {
+        canvas.width = state.userImg.naturalWidth;
+        canvas.height = state.userImg.naturalHeight;
+        faceStatus.innerHTML = `Đã nạp ảnh thành công (<strong>${state.userImg.naturalWidth} × ${state.userImg.naturalHeight}px</strong>). Kéo tóc hoặc dùng thanh kéo dãn để căn vừa đầu.`;
+      } else {
+        placeholder.style.display = "block";
+        canvas.style.display = "none";
+        faceStatus.innerHTML = "Chưa có ảnh. Hãy chọn ảnh chân dung hoặc bật camera.";
+      }
+      render();
+    }
+
+    function animate() {
+      if (!state.cameraActive) return;
+      applyFaceTracking();
+      render();
+      rafId = requestAnimationFrame(animate);
+    }
+    // ================================================================
+
     uploadLabel.addEventListener("click", () => {
       fileInput.value = "";
     });
@@ -475,6 +663,10 @@
     fileInput.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+
+      if (state.cameraActive) {
+        stopCamera();
+      }
 
       const reader = new FileReader();
       reader.onload = (ev) => {
@@ -494,9 +686,14 @@
     });
 
     function render() {
-      if (!state.userImg) return;
+      if (!state.cameraActive && !state.userImg) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(state.userImg, 0, 0, canvas.width, canvas.height);
+
+      if (state.cameraActive && video.readyState >= 2) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      } else if (state.userImg) {
+        ctx.drawImage(state.userImg, 0, 0, canvas.width, canvas.height);
+      }
 
       if (state.processedHairCanvas) {
         const baseWidth = canvas.width * 0.62 * state.scale;
@@ -526,7 +723,7 @@
     }
 
     canvas.addEventListener("pointerdown", (e) => {
-      if (!state.userImg) return;
+      if (!state.userImg && !state.cameraActive) return;
       state.dragging = true;
       canvas.setPointerCapture(e.pointerId);
       const pos = getPointerPos(e);
@@ -547,7 +744,6 @@
     canvas.addEventListener("pointerup", () => { state.dragging = false; });
     canvas.addEventListener("pointercancel", () => { state.dragging = false; });
 
-    // Lăn chuột để phóng to / thu nhỏ nhanh
     const ctrlScale = document.getElementById("ctrlScale");
     const ctrlScaleX = document.getElementById("ctrlScaleX");
     const ctrlScaleY = document.getElementById("ctrlScaleY");
@@ -556,7 +752,7 @@
     const ctrlThreshold = document.getElementById("ctrlThreshold");
 
     canvas.addEventListener("wheel", (e) => {
-      if (!state.userImg) return;
+      if (!state.userImg && !state.cameraActive) return;
       e.preventDefault();
       const delta = e.deltaY < 0 ? 5 : -5;
       const next = Math.min(240, Math.max(30, Number(ctrlScale.value) + delta));
@@ -598,7 +794,6 @@
       render();
     });
 
-    // Nút dịch chuyển tinh vi
     const step = 0.005;
     document.getElementById("nudgeUp").addEventListener("click", () => { state.y -= step; render(); });
     document.getElementById("nudgeDown").addEventListener("click", () => { state.y += step; render(); });
@@ -648,13 +843,29 @@
     });
 
     document.getElementById("btnDownload").addEventListener("click", () => {
-      if (!state.userImg) return;
+      if (!state.userImg && !state.cameraActive) return;
       const link = document.createElement("a");
       link.download = `atelier-hair-${state.selectedId}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
     });
 
+    document.getElementById("btnCamera").addEventListener("click", async () => {
+      if (state.cameraActive) {
+        stopCamera();
+        return;
+      }
+      await startCamera();
+    });
+
+    document.getElementById("btnAutoTrack").addEventListener("click", () => {
+      state.autoTrack = !state.autoTrack;
+      setAutoTrackLabel();
+    });
+
+    window.addEventListener("beforeunload", stopCamera);
+
+    setAutoTrackLabel();
     loadHairImage(HAIRSTYLES[0].src);
   </script>
 </body>
