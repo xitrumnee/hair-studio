@@ -346,8 +346,8 @@
           <input type="range" id="ctrlOpacity" min="30" max="100" value="100" />
         </div>
         <div class="control-row">
-          <label><span>Ngưỡng khử nền trắng</span><span id="valThreshold">235</span></label>
-          <input type="range" id="ctrlThreshold" min="180" max="254" value="235" />
+          <label><span>Ngưỡng khử nền trắng</span><span id="valThreshold">205</span></label>
+          <input type="range" id="ctrlThreshold" min="180" max="254" value="205" />
         </div>
         <div class="toggle-row">
           <button type="button" class="btn" id="btnBlend">Hòa trộn: Khử nền trắng</button>
@@ -395,7 +395,7 @@
       rotate: 0,
       opacity: 1.0,
       flip: false,
-      whiteThreshold: 235,
+      whiteThreshold: 205,
       blendMode: "white-keyout",
       dragging: false,
       lastX: 0,
@@ -543,25 +543,35 @@
       }
 
       const pts = state.faceMeshLandmarks;
-      const foreheadTop = pts[10];
-      const leftTemple = pts[234];
-      const rightTemple = pts[454];
+      const foreheadTop = pts[10];   // đỉnh trán
+      const leftTemple  = pts[234];  // thái dương trái
+      const rightTemple = pts[454];  // thái dương phải
 
       if (!foreheadTop || !leftTemple || !rightTemple) return;
 
+      // 1. Căn giữa theo hai thái dương
       const cx = (leftTemple.x + rightTemple.x) / 2;
-      const cy = foreheadTop.y;
-      const effectiveX = state.flip ? 1 - cx : cx;
+      state.x = state.flip ? 1 - cx : cx;
 
-      state.x = effectiveX;
-      state.y = Math.min(0.92, Math.max(0.02, cy - 0.08));
+      // 2. Hạ thấp tóc xuống ôm sát chân trán
+      const faceWidth = Math.hypot(
+        rightTemple.x - leftTemple.x,
+        rightTemple.y - leftTemple.y
+      );
+      state.y = Math.min(0.92, Math.max(0.02, foreheadTop.y + faceWidth * 0.02));
 
-      const fw = Math.abs(rightTemple.x - leftTemple.x);
-      let s = (fw * 1.8) / 0.62;
-      s = Math.min(2.4, Math.max(0.3, s));
-      state.scale = s;
-      state.scaleX = 1;
-      state.scaleY = 1;
+      // 3. Thu nhỏ lại cho vừa khít chiều rộng đầu
+      let s = (faceWidth * 1.48) / 0.62;
+      state.scale = Math.min(2.4, Math.max(0.3, s));
+      state.scaleX = 1.0;
+      state.scaleY = 1.0;
+
+      // 4. Tự động nghiêng tóc theo góc nghiêng của khuôn mặt
+      const angleRad = Math.atan2(
+        rightTemple.y - leftTemple.y,
+        rightTemple.x - leftTemple.x
+      );
+      state.rotate = Math.round((angleRad * 180) / Math.PI * (state.flip ? -1 : 1));
 
       syncSliders();
       faceStatus.innerHTML = "Đã nhận diện khuôn mặt – tóc hiện theo mặt (xoay đầu để xem)";
@@ -584,7 +594,6 @@
 
       video.srcObject = stream;
 
-      // Đợi metadata và bắt buộc gọi video.play() để tránh màn hình đen
       await new Promise((resolve) => {
         if (video.readyState >= 1) return resolve();
         video.onloadedmetadata = resolve;
