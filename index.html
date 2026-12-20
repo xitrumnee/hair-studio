@@ -301,6 +301,41 @@
     </section>
 
     <aside class="sidebar">
+      <!-- Tính năng mới: Tinh chỉnh khớp đầu khi đang dùng filter -->
+      <div class="card" id="filterAdjustCard">
+        <h3>Tinh chỉnh khớp đầu (khi dùng filter)</h3>
+
+        <div class="control-row">
+          <label><span>Cao / thấp (dịch dọc)</span><span id="valFilterY">0%</span></label>
+          <input type="range" id="ctrlFilterY" min="-60" max="60" value="0" />
+        </div>
+        <div class="control-row">
+          <label><span>Trái / phải (dịch ngang)</span><span id="valFilterX">0%</span></label>
+          <input type="range" id="ctrlFilterX" min="-40" max="40" value="0" />
+        </div>
+        <div class="control-row">
+          <label><span>To / nhỏ (tổng thể)</span><span id="valFilterScale">100%</span></label>
+          <input type="range" id="ctrlFilterScale" min="50" max="160" value="100" />
+        </div>
+        <div class="control-row">
+          <label><span>Rộng / hẹp (dãn ngang)</span><span id="valFilterScaleX">100%</span></label>
+          <input type="range" id="ctrlFilterScaleX" min="50" max="160" value="100" />
+        </div>
+        <div class="control-row">
+          <label><span>Dài / ngắn (dãn dọc)</span><span id="valFilterScaleY">100%</span></label>
+          <input type="range" id="ctrlFilterScaleY" min="50" max="160" value="100" />
+        </div>
+        <div class="control-row">
+          <label><span>Xoay nghiêng bù trừ</span><span id="valFilterRotate">0°</span></label>
+          <input type="range" id="ctrlFilterRotate" min="-30" max="30" value="0" />
+        </div>
+
+        <div class="toggle-row">
+          <button type="button" class="btn" id="btnFilterReset">Đặt lại tinh chỉnh filter</button>
+        </div>
+        <p class="hint">Áp dụng trực tiếp khi bật Camera + Theo dõi mặt (âm = lên/trái, dương = xuống/phải).</p>
+      </div>
+
       <!-- Bảng căn chỉnh & kéo dãn tóc (luôn hiện để dễ dùng) -->
       <div class="card">
         <h3>Căn chỉnh & kéo dãn tóc</h3>
@@ -404,7 +439,14 @@
       autoTrack: true,
       hairRemoval: false,
       faceMesh: null,
-      faceMeshLandmarks: null
+      faceMeshLandmarks: null,
+      // Mức tinh chỉnh riêng khi đang dùng filter
+      filterOffsetX: 0,
+      filterOffsetY: 0,
+      filterScaleMul: 1.0,
+      filterScaleX: 1.0,
+      filterScaleY: 1.0,
+      filterRotate: 0
     };
 
     const canvas = document.getElementById("previewCanvas");
@@ -532,6 +574,29 @@
       document.getElementById("valOpacity").textContent = ctrlOpacity.value + "%";
     }
 
+    function syncFilterSliders() {
+      const fY = Math.round(state.filterOffsetY * 100);
+      const fX = Math.round(state.filterOffsetX * 100);
+      const fS = Math.round(state.filterScaleMul * 100);
+      const fSX = Math.round(state.filterScaleX * 100);
+      const fSY = Math.round(state.filterScaleY * 100);
+      const fR = Math.round(state.filterRotate);
+
+      ctrlFilterY.value = fY;
+      ctrlFilterX.value = fX;
+      ctrlFilterScale.value = fS;
+      ctrlFilterScaleX.value = fSX;
+      ctrlFilterScaleY.value = fSY;
+      ctrlFilterRotate.value = fR;
+
+      document.getElementById("valFilterY").textContent = (fY > 0 ? "+" : "") + fY + "%";
+      document.getElementById("valFilterX").textContent = (fX > 0 ? "+" : "") + fX + "%";
+      document.getElementById("valFilterScale").textContent = fS + "%";
+      document.getElementById("valFilterScaleX").textContent = fSX + "%";
+      document.getElementById("valFilterScaleY").textContent = fSY + "%";
+      document.getElementById("valFilterRotate").textContent = (fR > 0 ? "+" : "") + fR + "°";
+    }
+
     function applyFaceMeshTracking() {
       if (!state.autoTrack || !state.faceMeshLandmarks) {
         if (state.cameraActive) {
@@ -549,29 +614,37 @@
 
       if (!foreheadTop || !leftTemple || !rightTemple) return;
 
-      // 1. Căn giữa theo hai thái dương
-      const cx = (leftTemple.x + rightTemple.x) / 2;
-      state.x = state.flip ? 1 - cx : cx;
-
-      // 2. Hạ thấp tóc xuống ôm sát chân trán
+      // 1. Tính góc nghiêng và chiều rộng mặt
       const faceWidth = Math.hypot(
         rightTemple.x - leftTemple.x,
         rightTemple.y - leftTemple.y
       );
-      state.y = Math.min(0.92, Math.max(0.02, foreheadTop.y + faceWidth * 0.02));
-
-      // 3. Thu nhỏ lại cho vừa khít chiều rộng đầu
-      let s = (faceWidth * 1.48) / 0.62;
-      state.scale = Math.min(2.4, Math.max(0.3, s));
-      state.scaleX = 1.0;
-      state.scaleY = 1.0;
-
-      // 4. Tự động nghiêng tóc theo góc nghiêng của khuôn mặt
       const angleRad = Math.atan2(
         rightTemple.y - leftTemple.y,
         rightTemple.x - leftTemple.x
       );
-      state.rotate = Math.round((angleRad * 180) / Math.PI * (state.flip ? -1 : 1));
+
+      // 2. Vị trí gốc + tinh chỉnh cao/thấp, trái/phải theo trục khuôn mặt
+      const baseX = (leftTemple.x + rightTemple.x) / 2;
+      const baseY = foreheadTop.y + faceWidth * 0.02;
+      const cosA = Math.cos(angleRad);
+      const sinA = Math.sin(angleRad);
+      const dx = state.filterOffsetX * faceWidth;
+      const dy = state.filterOffsetY * faceWidth;
+      const finalCx = baseX + dx * cosA - dy * sinA;
+      const finalCy = baseY + dx * sinA + dy * cosA;
+
+      state.x = Math.min(0.98, Math.max(0.02, state.flip ? 1 - finalCx : finalCx));
+      state.y = Math.min(0.98, Math.max(0.02, finalCy));
+
+      // 3. Tỉ lệ gốc + tinh chỉnh to/nhỏ, rộng/hẹp, dài/ngắn
+      let s = ((faceWidth * 1.48) / 0.62) * state.filterScaleMul;
+      state.scale = Math.min(2.4, Math.max(0.3, s));
+      state.scaleX = state.filterScaleX;
+      state.scaleY = state.filterScaleY;
+
+      // 4. Góc nghiêng mặt + góc xoay bù trừ
+      state.rotate = Math.round((((angleRad * 180) / Math.PI) + state.filterRotate) * (state.flip ? -1 : 1));
 
       syncSliders();
       faceStatus.innerHTML = "Đã nhận diện khuôn mặt – tóc hiện theo mặt (xoay đầu để xem)";
@@ -807,8 +880,31 @@
     canvas.addEventListener("pointermove", (e) => {
       if (!state.dragging) return;
       const pos = getPointerPos(e);
-      state.x += pos.x - state.lastX;
-      state.y += pos.y - state.lastY;
+      const dxScreen = pos.x - state.lastX;
+      const dyScreen = pos.y - state.lastY;
+
+      if (state.cameraActive && state.autoTrack && state.faceMeshLandmarks) {
+        const pts = state.faceMeshLandmarks;
+        const leftTemple = pts[234];
+        const rightTemple = pts[454];
+        if (leftTemple && rightTemple) {
+          const fw = Math.hypot(rightTemple.x - leftTemple.x, rightTemple.y - leftTemple.y) || 0.3;
+          const angleRad = Math.atan2(rightTemple.y - leftTemple.y, rightTemple.x - leftTemple.x);
+          const cosA = Math.cos(angleRad);
+          const sinA = Math.sin(angleRad);
+          const effectiveDx = state.flip ? -dxScreen : dxScreen;
+          const localDx = effectiveDx * cosA + dyScreen * sinA;
+          const localDy = -effectiveDx * sinA + dyScreen * cosA;
+          state.filterOffsetX = Math.min(0.4, Math.max(-0.4, state.filterOffsetX + localDx / fw));
+          state.filterOffsetY = Math.min(0.6, Math.max(-0.6, state.filterOffsetY + localDy / fw));
+          syncFilterSliders();
+          applyFaceMeshTracking();
+        }
+      } else {
+        state.x += dxScreen;
+        state.y += dyScreen;
+      }
+
       state.lastX = pos.x;
       state.lastY = pos.y;
       render();
@@ -816,6 +912,63 @@
 
     canvas.addEventListener("pointerup", () => { state.dragging = false; });
     canvas.addEventListener("pointercancel", () => { state.dragging = false; });
+
+    // Thanh trượt tinh chỉnh riêng khi dùng filter
+    const ctrlFilterY = document.getElementById("ctrlFilterY");
+    const ctrlFilterX = document.getElementById("ctrlFilterX");
+    const ctrlFilterScale = document.getElementById("ctrlFilterScale");
+    const ctrlFilterScaleX = document.getElementById("ctrlFilterScaleX");
+    const ctrlFilterScaleY = document.getElementById("ctrlFilterScaleY");
+    const ctrlFilterRotate = document.getElementById("ctrlFilterRotate");
+
+    ctrlFilterY.addEventListener("input", () => {
+      state.filterOffsetY = Number(ctrlFilterY.value) / 100;
+      syncFilterSliders();
+      if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
+      render();
+    });
+    ctrlFilterX.addEventListener("input", () => {
+      state.filterOffsetX = Number(ctrlFilterX.value) / 100;
+      syncFilterSliders();
+      if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
+      render();
+    });
+    ctrlFilterScale.addEventListener("input", () => {
+      state.filterScaleMul = Number(ctrlFilterScale.value) / 100;
+      syncFilterSliders();
+      if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
+      render();
+    });
+    ctrlFilterScaleX.addEventListener("input", () => {
+      state.filterScaleX = Number(ctrlFilterScaleX.value) / 100;
+      syncFilterSliders();
+      if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
+      render();
+    });
+    ctrlFilterScaleY.addEventListener("input", () => {
+      state.filterScaleY = Number(ctrlFilterScaleY.value) / 100;
+      syncFilterSliders();
+      if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
+      render();
+    });
+    ctrlFilterRotate.addEventListener("input", () => {
+      state.filterRotate = Number(ctrlFilterRotate.value);
+      syncFilterSliders();
+      if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
+      render();
+    });
+
+    document.getElementById("btnFilterReset").addEventListener("click", () => {
+      state.filterOffsetX = 0;
+      state.filterOffsetY = 0;
+      state.filterScaleMul = 1.0;
+      state.filterScaleX = 1.0;
+      state.filterScaleY = 1.0;
+      state.filterRotate = 0;
+      syncFilterSliders();
+      if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
+      render();
+    });
 
     const ctrlScale = document.getElementById("ctrlScale");
     const ctrlScaleX = document.getElementById("ctrlScaleX");
@@ -828,29 +981,75 @@
       if (!state.userImg && !state.cameraActive) return;
       e.preventDefault();
       const delta = e.deltaY < 0 ? 5 : -5;
-      const next = Math.min(240, Math.max(30, Number(ctrlScale.value) + delta));
-      ctrlScale.value = next;
-      state.scale = next / 100;
-      document.getElementById("valScale").textContent = next + "%";
+      if (state.cameraActive && state.autoTrack) {
+        const next = Math.min(160, Math.max(50, Math.round(state.filterScaleMul * 100) + delta));
+        state.filterScaleMul = next / 100;
+        syncFilterSliders();
+        applyFaceMeshTracking();
+      } else {
+        const next = Math.min(240, Math.max(30, Number(ctrlScale.value) + delta));
+        ctrlScale.value = next;
+        state.scale = next / 100;
+        document.getElementById("valScale").textContent = next + "%";
+      }
       render();
     }, { passive: false });
 
     ctrlScale.addEventListener("input", () => {
+      if (state.cameraActive && state.autoTrack && state.faceMeshLandmarks) {
+        const leftTemple = state.faceMeshLandmarks[234];
+        const rightTemple = state.faceMeshLandmarks[454];
+        if (leftTemple && rightTemple) {
+          const fw = Math.hypot(rightTemple.x - leftTemple.x, rightTemple.y - leftTemple.y) || 0.3;
+          const baseScale = (fw * 1.48) / 0.62;
+          state.filterScaleMul = Math.min(1.6, Math.max(0.5, (ctrlScale.value / 100) / baseScale));
+          syncFilterSliders();
+          applyFaceMeshTracking();
+          render();
+          return;
+        }
+      }
       state.scale = ctrlScale.value / 100;
       document.getElementById("valScale").textContent = ctrlScale.value + "%";
       render();
     });
     ctrlScaleX.addEventListener("input", () => {
+      if (state.cameraActive && state.autoTrack) {
+        state.filterScaleX = ctrlScaleX.value / 100;
+        syncFilterSliders();
+        applyFaceMeshTracking();
+        render();
+        return;
+      }
       state.scaleX = ctrlScaleX.value / 100;
       document.getElementById("valScaleX").textContent = ctrlScaleX.value + "%";
       render();
     });
     ctrlScaleY.addEventListener("input", () => {
+      if (state.cameraActive && state.autoTrack) {
+        state.filterScaleY = ctrlScaleY.value / 100;
+        syncFilterSliders();
+        applyFaceMeshTracking();
+        render();
+        return;
+      }
       state.scaleY = ctrlScaleY.value / 100;
       document.getElementById("valScaleY").textContent = ctrlScaleY.value + "%";
       render();
     });
     ctrlRotate.addEventListener("input", () => {
+      if (state.cameraActive && state.autoTrack && state.faceMeshLandmarks) {
+        const leftTemple = state.faceMeshLandmarks[234];
+        const rightTemple = state.faceMeshLandmarks[454];
+        if (leftTemple && rightTemple) {
+          const baseAngleDeg = (Math.atan2(rightTemple.y - leftTemple.y, rightTemple.x - leftTemple.x) * 180) / Math.PI;
+          state.filterRotate = Math.min(30, Math.max(-30, Math.round(Number(ctrlRotate.value) * (state.flip ? -1 : 1) - baseAngleDeg)));
+          syncFilterSliders();
+          applyFaceMeshTracking();
+          render();
+          return;
+        }
+      }
       state.rotate = Number(ctrlRotate.value);
       document.getElementById("valRotate").textContent = ctrlRotate.value + "°";
       render();
@@ -868,10 +1067,49 @@
     });
 
     const step = 0.005;
-    document.getElementById("nudgeUp").addEventListener("click", () => { state.y -= step; render(); });
-    document.getElementById("nudgeDown").addEventListener("click", () => { state.y += step; render(); });
-    document.getElementById("nudgeLeft").addEventListener("click", () => { state.x -= step; render(); });
-    document.getElementById("nudgeRight").addEventListener("click", () => { state.x += step; render(); });
+    const filterStep = 0.02;
+    document.getElementById("nudgeUp").addEventListener("click", () => {
+      if (state.cameraActive && state.autoTrack) {
+        state.filterOffsetY = Math.max(-0.6, state.filterOffsetY - filterStep);
+        syncFilterSliders();
+        applyFaceMeshTracking();
+      } else {
+        state.y -= step;
+      }
+      render();
+    });
+    document.getElementById("nudgeDown").addEventListener("click", () => {
+      if (state.cameraActive && state.autoTrack) {
+        state.filterOffsetY = Math.min(0.6, state.filterOffsetY + filterStep);
+        syncFilterSliders();
+        applyFaceMeshTracking();
+      } else {
+        state.y += step;
+      }
+      render();
+    });
+    document.getElementById("nudgeLeft").addEventListener("click", () => {
+      if (state.cameraActive && state.autoTrack) {
+        const delta = state.flip ? filterStep : -filterStep;
+        state.filterOffsetX = Math.min(0.4, Math.max(-0.4, state.filterOffsetX + delta));
+        syncFilterSliders();
+        applyFaceMeshTracking();
+      } else {
+        state.x -= step;
+      }
+      render();
+    });
+    document.getElementById("nudgeRight").addEventListener("click", () => {
+      if (state.cameraActive && state.autoTrack) {
+        const delta = state.flip ? -filterStep : filterStep;
+        state.filterOffsetX = Math.min(0.4, Math.max(-0.4, state.filterOffsetX + delta));
+        syncFilterSliders();
+        applyFaceMeshTracking();
+      } else {
+        state.x += step;
+      }
+      render();
+    });
 
     document.getElementById("btnFlip").addEventListener("click", () => {
       state.flip = !state.flip;
@@ -879,7 +1117,13 @@
     });
 
     document.getElementById("btnCenter").addEventListener("click", () => {
-      state.x = 0.5;
+      if (state.cameraActive && state.autoTrack) {
+        state.filterOffsetX = 0;
+        syncFilterSliders();
+        applyFaceMeshTracking();
+      } else {
+        state.x = 0.5;
+      }
       render();
     });
 
@@ -946,6 +1190,7 @@
 
     setAutoTrackLabel();
     setHairRemovalLabel();
+    syncFilterSliders();
     loadHairImage(HAIRSTYLES[0].src);
   </script>
 </body>
