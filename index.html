@@ -1525,27 +1525,38 @@ Tải ảnh chân dung từ máy, chọn 1 trong 8 kiểu tóc ở trên rồi b
 <div class="ai-field">
 <label for="aiProviderSelect">Chế độ kết nối</label>
 <select id="aiProviderSelect">
-<option value="proxy">Backend Proxy (khuyên dùng cho GitHub Pages)</option>
-<option value="direct-gemini">Gemini API Key trực tiếp (chỉ test cá nhân)</option>
+<option value="proxy">Cloudflare Workers AI qua worker.js (Miễn phí)</option>
+<option value="direct-gemini">Gemini API Key trực tiếp (cần bật Billing)</option>
 </select>
 </div>
 
-<div class="ai-field" id="aiProxyGroup">
-<label for="aiEndpointInput">URL Endpoint Backend Proxy</label>
-<input type="url" class="mono" id="aiEndpointInput" placeholder="https://your-worker.workers.dev/api/hair-tryon" autocomplete="off" spellcheck="false" />
-<small>Dùng file <code>worker.js</code> (Cloudflare Worker) để giấu API key ở phía server khi đăng web công khai.</small>
+<div id="aiProxyGroup">
+<div class="ai-field" style="margin-bottom:10px;">
+<label for="aiEndpointInput">URL Endpoint worker.js (Cloudflare Workers AI)</label>
+<input type="url" class="mono" id="aiEndpointInput" placeholder="https://ten-worker.ten-tai-khoan.workers.dev/api/hair-tryon" autocomplete="off" spellcheck="false" />
+<small>Miễn phí 10.000 Neurons/ngày qua binding <code>AI</code> trong Cloudflare Workers, không cần API key hay thẻ thanh toán. Nếu chỉ dán URL gốc, web tự thêm <code>/api/hair-tryon</code>.</small>
+</div>
+<div class="ai-field">
+<label for="aiCfModelSelect">Model Cloudflare Workers AI</label>
+<select id="aiCfModelSelect">
+<option value="">Mặc định của Worker (flux-2-klein-4b)</option>
+<option value="@cf/black-forest-labs/flux-2-klein-4b">FLUX.2 [klein] 4B — ~75–79 lượt/ngày</option>
+<option value="@cf/black-forest-labs/flux-2-klein-9b">FLUX.2 [klein] 9B — nét hơn, ~6–7 lượt/ngày</option>
+</select>
+<small>Model 4B nhanh và nhiều lượt miễn phí hơn; model 9B bám tham chiếu cao hơn nhưng tiêu tốn nhiều Neurons hơn.</small>
+</div>
 </div>
 
 <div id="aiDirectGroup" class="ai-hidden">
 <div class="ai-field" style="margin-bottom:10px;">
 <label for="aiApiKeyInput">Gemini API Key (chỉ lưu tạm trong phiên)</label>
-<input type="password" id="aiApiKeyInput" placeholder="Dán API key của bạn để test cục bộ..." autocomplete="off" spellcheck="false" />
-<small class="warn">Cảnh báo: Không gắn cứng API key vào mã nguồn khi đưa lên GitHub Pages. Khóa ở ô này chỉ lưu trong sessionStorage và tự xóa khi đóng tab.</small>
+<input type="password" id="aiApiKeyInput" placeholder="Dán API key đã bật Billing..." autocomplete="off" spellcheck="false" />
+<small class="warn">Cảnh báo: Không gắn cứng API key vào mã nguồn trên GitHub Pages. Khóa ở ô này chỉ lưu trong sessionStorage và tự xóa khi đóng tab. Free Tier của Google không có hạn mức ảnh (limit: 0).</small>
 </div>
 <div class="ai-field">
 <label for="aiModelInput">Tên model Gemini chỉnh sửa ảnh</label>
-<input type="text" class="mono" id="aiModelInput" value="gemini-2.5-flash-image" autocomplete="off" spellcheck="false" />
-<small>Kiểm tra tên model hỗ trợ tạo/chỉnh sửa ảnh mới nhất trong tài liệu Google AI Studio nếu API báo không tìm thấy model.</small>
+<input type="text" class="mono" id="aiModelInput" value="" placeholder="Nhập mã model từ Google AI Studio" autocomplete="off" spellcheck="false" />
+<small>Kiểm tra mã model tạo/chỉnh sửa ảnh đang hoạt động trong tài liệu Google AI Studio (<code>gemini-2.5-flash-image</code> đã ngừng từ 02/10/2026).</small>
 </div>
 </div>
 </div>
@@ -1844,7 +1855,7 @@ The hairstyle should look balanced, elegant, youthful, and effortlessly styled. 
 Use natural dark black hair with realistic individual strands, subtle highlights, soft shadows, and natural shine.
 
 IDENTITY PRESERVATION:
-Preserve the exact original person's facial identity. Do NOT change the face, facial proportions, forehead, eyebrows, eyes, nose, lips, ears, skin tone, expression, or head proportions.
+Preserve the exact original person's facial identity. Do NOT change the face, facial proportions, forehead, eyebrows, eyes, nose, lips, ears, skin tone, expression, or head shape.
 
 REALISTIC INTEGRATION:
 Follow the original hairline, skull geometry, camera angle, and lighting. Ensure realistic scalp coverage, natural strand overlap, and seamless transitions around the temples and forehead.
@@ -3526,6 +3537,7 @@ const aiSettingsDetails = document.getElementById("aiSettingsDetails");
 const aiProviderSelect = document.getElementById("aiProviderSelect");
 const aiProxyGroup = document.getElementById("aiProxyGroup");
 const aiEndpointInput = document.getElementById("aiEndpointInput");
+const aiCfModelSelect = document.getElementById("aiCfModelSelect");
 const aiDirectGroup = document.getElementById("aiDirectGroup");
 const aiApiKeyInput = document.getElementById("aiApiKeyInput");
 const aiModelInput = document.getElementById("aiModelInput");
@@ -3553,6 +3565,33 @@ Instead of natural black hair, render the hairstyle in realistic ${state.dyeName
 return basePrompt;
 }
 
+function normalizeProxyEndpoint(raw) {
+const trimmed = (raw || "").trim();
+if (!trimmed) return "";
+try {
+const parsed = new URL(trimmed);
+if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+return trimmed;
+}
+if (parsed.pathname === "/" || parsed.pathname === "") {
+parsed.pathname = "/api/hair-tryon";
+return parsed.toString();
+}
+return parsed.toString();
+} catch (err) {
+return trimmed;
+}
+}
+
+function isValidHttpUrl(raw) {
+try {
+const parsed = new URL(raw);
+return parsed.protocol === "https:" || parsed.protocol === "http:";
+} catch (err) {
+return false;
+}
+}
+
 function setAiStatus(message, tone = "neutral") {
 aiStatus.className = "ai-status" + (tone !== "neutral" ? ` ${tone}` : "");
 aiStatus.textContent = message;
@@ -3566,8 +3605,11 @@ const cfg = JSON.parse(raw);
 if (cfg.provider === "proxy" || cfg.provider === "direct-gemini") {
 aiProviderSelect.value = cfg.provider;
 }
-if (typeof cfg.endpoint === "string") {
-aiEndpointInput.value = cfg.endpoint;
+if (typeof cfg.endpoint === "string" && cfg.endpoint.trim()) {
+aiEndpointInput.value = cfg.endpoint.trim();
+}
+if (typeof cfg.cfModel === "string") {
+aiCfModelSelect.value = cfg.cfModel;
 }
 if (typeof cfg.model === "string" && cfg.model.trim()) {
 aiModelInput.value = cfg.model.trim();
@@ -3584,11 +3626,16 @@ syncAiProviderFields();
 }
 
 function saveAiConfig() {
+const normalized = normalizeProxyEndpoint(aiEndpointInput.value);
+if (normalized && isValidHttpUrl(normalized)) {
+aiEndpointInput.value = normalized;
+}
 try {
 localStorage.setItem(AI_CONFIG_KEY, JSON.stringify({
 provider: aiProviderSelect.value,
 endpoint: aiEndpointInput.value.trim(),
-model: aiModelInput.value.trim() || "gemini-2.5-flash-image"
+cfModel: aiCfModelSelect.value,
+model: aiModelInput.value.trim()
 }));
 } catch (e) {}
 try {
@@ -3733,12 +3780,18 @@ return typeof url === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-
 }
 
 async function requestAiViaProxy(payload, endpoint, signal) {
-const res = await fetch(endpoint, {
+let res;
+try {
+res = await fetch(endpoint, {
 method: "POST",
 headers: { "Content-Type": "application/json" },
 body: JSON.stringify(payload),
 signal
 });
+} catch (err) {
+if (err && err.name === "AbortError") throw err;
+throw new Error("Không kết nối được tới worker.js. Kiểm tra lại URL Endpoint, biến ALLOWED_ORIGIN (CORS) trên Cloudflare và kết nối mạng.");
+}
 
 let data = null;
 try {
@@ -3770,8 +3823,7 @@ throw new Error("Proxy không trả về dữ liệu ảnh hợp lệ (cần ima
 }
 
 async function requestAiDirectGemini(payload, apiKey, model, signal) {
-const safeModel = model.trim() || "gemini-2.5-flash-image";
-const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(safeModel)}:generateContent`;
+const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model.trim())}:generateContent`;
 
 const res = await fetch(url, {
 method: "POST",
@@ -3858,22 +3910,39 @@ return;
 
 saveAiConfig();
 const provider = aiProviderSelect.value;
-const endpoint = aiEndpointInput.value.trim();
+const endpoint = normalizeProxyEndpoint(aiEndpointInput.value);
+const cfModel = aiCfModelSelect.value.trim();
 const apiKey = aiApiKeyInput.value.trim();
-const model = aiModelInput.value.trim() || "gemini-2.5-flash-image";
+const model = aiModelInput.value.trim();
 
-if (provider === "proxy" && !endpoint) {
+if (provider === "proxy") {
+if (!endpoint) {
 aiSettingsDetails.open = true;
 aiEndpointInput.focus();
-setAiStatus("Chưa có URL Backend Proxy. Hãy nhập địa chỉ worker.js, đổi sang chế độ Gemini API Key để test cục bộ, hoặc sao chép prompt thủ công.", "error");
+setAiStatus("Chưa có URL Endpoint worker.js. Mở \"Cài đặt kết nối AI\" bên dưới và dán địa chỉ https://<ten-worker>.workers.dev/api/hair-tryon đã deploy trên Cloudflare (hoặc bấm \"Sao chép prompt\" để dùng thủ công).", "error");
 return;
 }
+if (!isValidHttpUrl(endpoint)) {
+aiSettingsDetails.open = true;
+aiEndpointInput.focus();
+setAiStatus("URL Endpoint worker.js chưa đúng định dạng (phải bắt đầu bằng https:// hoặc http://).", "error");
+return;
+}
+}
 
-if (provider === "direct-gemini" && !apiKey) {
+if (provider === "direct-gemini") {
+if (!apiKey) {
 aiSettingsDetails.open = true;
 aiApiKeyInput.focus();
-setAiStatus("Chưa nhập Gemini API Key để test cục bộ.", "error");
+setAiStatus("Chưa nhập Gemini API Key đã bật Billing.", "error");
 return;
+}
+if (!model) {
+aiSettingsDetails.open = true;
+aiModelInput.focus();
+setAiStatus("Chưa nhập tên model Gemini hỗ trợ chỉnh sửa ảnh (xem trong Google AI Studio).", "error");
+return;
+}
 }
 
 const style = getCurrentStyleObj();
@@ -3889,6 +3958,9 @@ styleId: style.id,
 prompt,
 dyeColor: (aiDyeToggle.checked && state.dyeColor) ? state.dyeColor : null
 };
+if (provider === "proxy" && cfModel) {
+payload.model = cfModel;
+}
 
 const controller = new AbortController();
 state.aiAbortController = controller;
@@ -3897,7 +3969,12 @@ btnAiGenerate.disabled = true;
 btnAiGenerate.classList.add("is-loading");
 btnAiGenerateText.textContent = `Đang ghép ${style.name}...`;
 btnAiCancel.classList.remove("ai-hidden");
-setAiStatus(`Đang gửi ảnh gốc và prompt ${style.name} tới AI (${dyeLabel}). Quá trình có thể mất 10–30 giây...`, "loading");
+setAiStatus(
+provider === "proxy"
+? `Đang gửi ảnh gốc và prompt ${style.name} tới Cloudflare Workers AI (${dyeLabel}). Quá trình thường mất khoảng 7–15 giây...`
+: `Đang gửi ảnh gốc và prompt ${style.name} tới Gemini API (${dyeLabel}). Quá trình có thể mất 10–30 giây...`,
+"loading"
+);
 
 try {
 const result = provider === "proxy"
@@ -3976,6 +4053,7 @@ syncAiProviderFields();
 saveAiConfig();
 });
 aiEndpointInput.addEventListener("change", saveAiConfig);
+aiCfModelSelect.addEventListener("change", saveAiConfig);
 aiApiKeyInput.addEventListener("change", saveAiConfig);
 aiModelInput.addEventListener("change", saveAiConfig);
 
