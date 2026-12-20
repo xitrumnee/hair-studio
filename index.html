@@ -293,14 +293,14 @@
 
   <script>
     const HAIRSTYLES = [
-      { id: "voluminous",       name: "Voluminous",        desc: "Phồng, gọn",        src: "assets/voluminous.jpg" },
-      { id: "two-block",        name: "Two Block",         desc: "Trẻ trung",         src: "assets/two-block.jpg" },
-      { id: "swept-back",       name: "Swept Back",        desc: "Vuốt ngược",        src: "assets/swept-back.jpg" },
-      { id: "layer",            name: "Layer",             desc: "Dài vừa, tự nhiên", src: "assets/layer.jpg" },
-      { id: "crew-cut",         name: "Crew Cut",          desc: "Ngắn gọn",          src: "assets/crew-cut.jpg" },
-      { id: "classic-sidepart", name: "Classic Side Part", desc: "Lịch lãm",          src: "assets/classic-sidepart.jpg" },
-      { id: "textured",         name: "Textured Crop",     desc: "Bụi bặm",           src: "assets/textured.jpg" },
-      { id: "side-part",        name: "Side Part",         desc: "Cân đối",           src: "assets/side-part.jpg" }
+      { id: "voluminous",       name: "Voluminous",        desc: "Phồng, gọn",        base: "assets/voluminous" },
+      { id: "two-block",        name: "Two Block",         desc: "Trẻ trung",         base: "assets/two-block" },
+      { id: "swept-back",       name: "Swept Back",        desc: "Vuốt ngược",        base: "assets/swept-back" },
+      { id: "layer",            name: "Layer",             desc: "Dài vừa, tự nhiên", base: "assets/layer" },
+      { id: "crew-cut",         name: "Crew Cut",          desc: "Ngắn gọn",          base: "assets/crew-cut" },
+      { id: "classic-sidepart", name: "Classic Side Part", desc: "Lịch lãm",          base: "assets/classic-sidepart" },
+      { id: "textured",         name: "Textured Crop",     desc: "Bụi bặm",           base: "assets/textured" },
+      { id: "side-part",        name: "Side Part",         desc: "Cân đối",           base: "assets/side-part" }
     ];
 
     const state = {
@@ -314,8 +314,8 @@
       rotate: 0,
       opacity: 1.0,
       flip: false,
-      whiteThreshold: 235, // Mọi pixel sáng hơn mức này sẽ được xóa thành trong suốt
-      blendMode: "white-keyout", // "white-keyout" hoặc "multiply"
+      whiteThreshold: 235,
+      blendMode: "white-keyout",
       dragging: false,
       lastX: 0,
       lastY: 0
@@ -342,15 +342,33 @@
       btnSimple.classList.remove("active");
     });
 
+    // Tự động thử nạp .png trước, nếu lỗi sẽ thử .jpg, cuối cùng là .jpeg
+    const EXTS = [".png", ".jpg", ".jpeg", ".webp"];
+
     HAIRSTYLES.forEach((style) => {
       const item = document.createElement("div");
       item.className = "hair-item" + (style.id === state.selectedId ? " active" : "");
       item.dataset.id = style.id;
-      item.innerHTML = `
-        <img src="${style.src}" alt="${style.name}" loading="lazy" />
-        <span>${style.name}</span>
-        <small>${style.desc}</small>
-      `;
+      const img = document.createElement("img");
+      img.alt = style.name;
+      img.loading = "lazy";
+      let extIdx = 0;
+      img.onerror = () => {
+        extIdx++;
+        if (extIdx < EXTS.length) {
+          img.src = style.base + EXTS[extIdx];
+        }
+      };
+      img.src = style.base + EXTS[0];
+
+      const title = document.createElement("span");
+      title.textContent = style.name;
+      const desc = document.createElement("small");
+      desc.textContent = style.desc;
+
+      item.appendChild(img);
+      item.appendChild(title);
+      item.appendChild(desc);
       item.addEventListener("click", () => selectHair(style));
       hairGrid.appendChild(item);
     });
@@ -360,10 +378,14 @@
       document.querySelectorAll(".hair-item").forEach((el) => {
         el.classList.toggle("active", el.dataset.id === style.id);
       });
-      loadHairImage(style.src);
+      loadHairImage(style.base);
     }
 
-    function loadHairImage(src) {
+    function loadHairImage(base, extIdx = 0) {
+      if (extIdx >= EXTS.length) {
+        console.error("Không tìm thấy file ảnh tóc:", base);
+        return;
+      }
       const img = new Image();
       img.onload = () => {
         state.hairImg = img;
@@ -371,12 +393,11 @@
         render();
       };
       img.onerror = () => {
-        console.error("Không tải được ảnh tóc:", src);
+        loadHairImage(base, extIdx + 1);
       };
-      img.src = src;
+      img.src = base + EXTS[extIdx];
     }
 
-    // Xóa nền TRẮNG mượt mà, giữ nguyên 100% tóc tối màu
     function processHairAlpha() {
       if (!state.hairImg) return;
       const off = document.createElement("canvas");
@@ -389,16 +410,16 @@
         try {
           const imgData = octx.getImageData(0, 0, off.width, off.height);
           const d = imgData.data;
-          const t = state.whiteThreshold;     // Ví dụ 235
-          const feather = Math.max(0, t - 35); // Vùng chuyển mềm (200 -> 235)
+          const t = state.whiteThreshold;
+          const feather = Math.max(0, t - 35);
 
           for (let i = 0; i < d.length; i += 4) {
             const minChannel = Math.min(d[i], d[i + 1], d[i + 2]);
             if (minChannel >= t) {
-              d[i + 3] = 0; // Xóa hoàn toàn nền trắng
+              d[i + 3] = 0;
             } else if (minChannel > feather) {
               const alpha = (t - minChannel) / (t - feather);
-              d[i + 3] = Math.round(d[i + 3] * alpha); // Làm mềm viền sợi tóc
+              d[i + 3] = Math.round(d[i + 3] * alpha);
             }
           }
           octx.putImageData(imgData, 0, 0);
@@ -554,7 +575,7 @@
       link.click();
     });
 
-    loadHairImage(HAIRSTYLES[0].src);
+    loadHairImage(HAIRSTYLES[0].base);
   </script>
 </body>
 </html>
