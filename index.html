@@ -259,9 +259,10 @@
       margin-top: 6px;
     }
   </style>
-  <!-- MediaPipe (tải từ CDN, dùng cho phát hiện khuôn mặt real-time) -->
+  <!-- MediaPipe (tải từ CDN, dùng cho phát hiện khuôn mặt và Face Mesh real-time) -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@latest" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@latest" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@latest" crossorigin="anonymous"></script>
 </head>
 <body class="mode-simple">
   <header>
@@ -291,6 +292,7 @@
         <button type="button" class="btn" id="btnDownload">Tải ảnh về</button>
         <button type="button" class="btn" id="btnCamera">Bật camera</button>
         <button type="button" class="btn" id="btnAutoTrack">Theo dõi mặt: BẬT</button>
+        <button type="button" class="btn" id="btnHairRemoval">Làm mờ tóc cũ: TẮT</button>
       </div>
 
       <div class="privacy-badge">
@@ -334,7 +336,7 @@
           <button type="button" class="nudge-btn" id="nudgeDown">↓</button>
           <button type="button" class="nudge-btn" id="nudgeRight">→</button>
         </div>
-        <p class="hint">Mẹo: kéo tóc trực tiếp trên ảnh hoặc lăn chuột để chỉnh nhanh. Tắt "Theo dõi mặt" nếu muốn căn tay thoải mái.</p>
+        <p class="hint">Mẹo: bật "Theo dõi mặt" để tóc tự động khớp mặt khi xoay đầu. Bật "Làm mờ tóc cũ" để che tóc thật trước khi vẽ tóc mới.</p>
       </div>
 
       <!-- Chỉnh nâng cao -->
@@ -357,7 +359,7 @@
       <div class="card">
         <h3>Phân tích dáng mặt</h3>
         <p class="face-status" id="faceStatus">
-          Chưa có ảnh. Hãy chọn ảnh chân dung để hệ thống sẵn sàng phân tích và gợi ý kiểu tóc.
+          Chưa có ảnh. Hãy chọn ảnh chân dung hoặc bật camera để hệ thống phân tích.
         </p>
       </div>
 
@@ -371,6 +373,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@latest" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@latest" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@latest" crossorigin="anonymous"></script>
   <script>
     const HAIRSTYLES = [
       { id: "voluminous",       name: "Voluminous",        desc: "Phồng, gọn",        src: "assets/voluminous.jpg" },
@@ -403,7 +406,10 @@
       lastY: 0,
       cameraActive: false,
       autoTrack: true,
-      detection: null
+      hairRemoval: false,
+      detection: null,
+      faceMesh: null,
+      faceMeshLandmarks: null
     };
 
     const canvas = document.getElementById("previewCanvas");
@@ -494,15 +500,20 @@
       state.processedHairCanvas = off;
     }
 
-    // ==================== CAMERA & FACE TRACKING ====================
+    // ==================== CAMERA & AI FACE MESH ====================
     let stream = null;
-    let mpCamera = null;
     let rafId = null;
 
     function setAutoTrackLabel() {
       const btn = document.getElementById("btnAutoTrack");
       btn.textContent = state.autoTrack ? "Theo dõi mặt: BẬT" : "Theo dõi mặt: TẮT";
       btn.classList.toggle("active", state.autoTrack);
+    }
+
+    function setHairRemovalLabel() {
+      const btn = document.getElementById("btnHairRemoval");
+      btn.textContent = state.hairRemoval ? "Làm mờ tóc cũ: BẬT" : "Làm mờ tóc cũ: TẮT";
+      btn.classList.toggle("active", state.hairRemoval);
     }
 
     function syncSliders() {
@@ -525,33 +536,69 @@
       document.getElementById("valOpacity").textContent = ctrlOpacity.value + "%";
     }
 
-    function applyFaceTracking() {
-      if (!state.autoTrack || !state.detection) {
+    function getHairMaskPath(landmarks, width, height) {
+      // MediaPipe Face Mesh landmark indices:
+      // 10: trán trên giữa
+      // 234: thái dương trái (góc trên)
+      // 454: thái dương phải (góc trên)
+      const foreheadTop = landmarks[10];
+      const leftTemple = landmarks[234];
+      const rightTemple = landmarks[454];
+
+      if (!foreheadTop || !leftTemple || !rightTemple) return null;
+
+      const fx = foreheadTop[0] * width;
+      const fy = foreheadTop[1] * height;
+      const lx = leftTemple[0] * width;
+      const ly = leftTemple[1] * height;
+      const rx = rightTemple[0] * width;
+      const ry = rightTemple[1] * height;
+
+      const faceHeight = Math.abs(fy - Math.max(ly, ry)) || 100;
+      const topOffset = faceHeight * 0.30;
+
+      const path = new Path2D();
+      path.moveTo(lx, ly);
+      path.lineTo((lx + rx) / 2, Math.max(0, fy - topOffset));
+      path.lineTo(rx, ry);
+      path.lineTo(rx, Math.min(height, ry + faceHeight * 0.25));
+      path.lineTo(lx, Math.min(height, ly + faceHeight * 0.25));
+      path.closePath();
+      return path;
+    }
+
+    function applyFaceMeshTracking() {
+      if (!state.autoTrack || !state.faceMeshLandmarks) {
         if (state.cameraActive) {
-          faceStatus.innerHTML = state.detection
-            ? "Đã phát hiện khuôn mặt – tóc hiện theo mặt"
+          faceStatus.innerHTML = state.faceMeshLandmarks
+            ? "Đã nhận diện khuôn mặt – tóc hiện theo mặt"
             : "Đang quét khuôn mặt… hãy nhìn vào camera";
         }
         return;
       }
 
-      const box = state.detection.boundingBox;
-      const fw = box.xMax - box.xMin;
-      const fh = box.yMax - box.yMin;
-      const cx = (box.xMin + box.xMax) / 2;
+      const pts = state.faceMeshLandmarks;
+      const foreheadTop = pts[10];
+      const leftTemple = pts[234];
+      const rightTemple = pts[454];
+
+      if (!foreheadTop || !leftTemple || !rightTemple) return;
+
+      const cx = (leftTemple[0] + rightTemple[0]) / 2;
+      const cy = foreheadTop[1];
 
       state.x = cx;
-      state.y = Math.min(0.92, Math.max(0.02, box.yMin - fh * 0.30));
+      state.y = Math.min(0.92, Math.max(0.02, cy - 0.10));
 
-      let s = (fw * 1.55) / 0.62;
+      const fw = Math.abs(rightTemple[0] - leftTemple[0]);
+      let s = (fw * 1.8) / 0.62;
       s = Math.min(2.4, Math.max(0.3, s));
       state.scale = s;
       state.scaleX = 1;
       state.scaleY = 1;
 
       syncSliders();
-
-      faceStatus.innerHTML = "Đã phát hiện khuôn mặt – tóc hiện theo mặt (xoay đầu để xem)";
+      faceStatus.innerHTML = "Đã nhận diện khuôn mặt – tóc hiện theo mặt (xoay đầu để xem)";
     }
 
     async function startCamera() {
@@ -578,16 +625,16 @@
       canvas.height = video.videoHeight || 720;
 
       try {
-        await initMediaPipe();
+        await initFaceMesh();
       } catch (err) {
-        console.warn("MediaPipe không tải được:", err);
-        alert("Tải thư viện quét mặt thất bại. Camera vẫn bật nhưng tóc sẽ không tự động căn theo mặt.");
+        console.warn("Face Mesh không tải được:", err);
+        alert("Tải thư viện nhận diện mặt thất bại. Camera vẫn bật nhưng tóc sẽ không tự động căn theo mặt.");
       }
 
       state.cameraActive = true;
       placeholder.style.display = "none";
       canvas.style.display = "block";
-      faceStatus.innerHTML = "Camera đang chạy – đang quét khuôn mặt…";
+      faceStatus.innerHTML = "Camera đang chạy – đang nhận diện khuôn mặt…";
 
       const btnCamera = document.getElementById("btnCamera");
       btnCamera.textContent = "Tắt camera";
@@ -596,41 +643,43 @@
       animate();
     }
 
-    async function initMediaPipe() {
-      if (typeof FaceDetection === "undefined" || typeof Camera === "undefined") {
-        throw new Error("Thư viện MediaPipe chưa sẵn sàng (có thể CDN chưa tải xong)");
+    async function initFaceMesh() {
+      if (typeof FaceMesh === "undefined") {
+        throw new Error("Thư viện Face Mesh chưa sẵn sàng (có thể CDN chưa tải xong)");
       }
 
-      const detector = new FaceDetection({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@latest/${file}` });
-      detector.setOptions({ model: "short", minDetectionConfidence: 0.5 });
-      detector.onResults((results) => {
-        state.detection = results.detections && results.detections.length > 0 ? results.detections[0] : null;
+      const mesh = new FaceMesh({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@latest/${file}`
       });
-
-      mpCamera = new Camera(video, {
-        onFrame: async () => {
-          await detector.send({ image: video });
-        },
-        width: video.videoWidth,
-        height: video.videoHeight
+      mesh.setOptions({
+        maxNumFaces: 1,
+        refineLandmarks: false,
+        minDetectionConfidence: 0.5,
+        minTrackingConfidence: 0.5
       });
-      mpCamera.start();
+      mesh.onResults((results) => {
+        state.faceMeshLandmarks =
+          results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0
+            ? results.multiFaceLandmarks[0]
+            : null;
+      });
+      state.faceMesh = mesh;
     }
 
     function stopCamera() {
       cancelAnimationFrame(rafId);
       rafId = null;
-      if (mpCamera) {
-        try { mpCamera.stop(); } catch (e) {}
-        mpCamera = null;
+      if (state.faceMesh) {
+        try { state.faceMesh.close(); } catch (e) {}
+        state.faceMesh = null;
       }
+      state.faceMeshLandmarks = null;
       if (stream) {
         stream.getTracks().forEach((track) => track.stop());
         stream = null;
       }
       video.srcObject = null;
       state.cameraActive = false;
-      state.detection = null;
 
       const btnCamera = document.getElementById("btnCamera");
       btnCamera.textContent = "Bật camera";
@@ -650,7 +699,10 @@
 
     function animate() {
       if (!state.cameraActive) return;
-      applyFaceTracking();
+      if (state.faceMesh && video.readyState >= 2) {
+        state.faceMesh.send({ image: video });
+      }
+      applyFaceMeshTracking();
       render();
       rafId = requestAnimationFrame(animate);
     }
@@ -693,6 +745,17 @@
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       } else if (state.userImg) {
         ctx.drawImage(state.userImg, 0, 0, canvas.width, canvas.height);
+      }
+
+      // Làm mờ tóc cũ trước khi vẽ tóc mới
+      if (state.hairRemoval && state.faceMeshLandmarks) {
+        const maskPath = getHairMaskPath(state.faceMeshLandmarks, canvas.width, canvas.height);
+        if (maskPath) {
+          ctx.save();
+          ctx.fillStyle = "rgba(234, 195, 173, 0.72)"; // lớp che màu da
+          ctx.fill(maskPath);
+          ctx.restore();
+        }
       }
 
       if (state.processedHairCanvas) {
@@ -863,9 +926,16 @@
       setAutoTrackLabel();
     });
 
+    document.getElementById("btnHairRemoval").addEventListener("click", () => {
+      state.hairRemoval = !state.hairRemoval;
+      setHairRemovalLabel();
+      render();
+    });
+
     window.addEventListener("beforeunload", stopCamera);
 
     setAutoTrackLabel();
+    setHairRemovalLabel();
     loadHairImage(HAIRSTYLES[0].src);
   </script>
 </body>
