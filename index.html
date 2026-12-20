@@ -1523,17 +1523,8 @@ Tải ảnh chân dung từ máy, chọn 1 trong 8 kiểu tóc ở trên rồi b
 <summary>Cài đặt kết nối AI</summary>
 <div class="ai-details-body">
 <div class="ai-field">
-<label for="aiProviderSelect">Chế độ kết nối</label>
-<select id="aiProviderSelect">
-<option value="proxy">Cloudflare Workers AI qua worker.js (Miễn phí)</option>
-<option value="direct-gemini">Gemini API Key trực tiếp (cần bật Billing)</option>
-</select>
-</div>
-
-<div id="aiProxyGroup">
-<div class="ai-field" style="margin-bottom:10px;">
 <label for="aiEndpointInput">URL Endpoint worker.js (Cloudflare Workers AI)</label>
-<input type="url" class="mono" id="aiEndpointInput" placeholder="https://ten-worker.ten-tai-khoan.workers.dev/api/hair-tryon" autocomplete="off" spellcheck="false" />
+<input type="url" class="mono" id="aiEndpointInput" value="https://atelier-hair-worker.6a1-buiquangminh.workers.dev/" placeholder="https://ten-worker.ten-tai-khoan.workers.dev/api/hair-tryon" autocomplete="off" spellcheck="false" />
 <small>Miễn phí 10.000 Neurons/ngày qua binding <code>AI</code> trong Cloudflare Workers, không cần API key hay thẻ thanh toán. Nếu chỉ dán URL gốc, web tự thêm <code>/api/hair-tryon</code>.</small>
 </div>
 <div class="ai-field">
@@ -1544,20 +1535,6 @@ Tải ảnh chân dung từ máy, chọn 1 trong 8 kiểu tóc ở trên rồi b
 <option value="@cf/black-forest-labs/flux-2-klein-9b">FLUX.2 [klein] 9B — nét hơn, ~6–7 lượt/ngày</option>
 </select>
 <small>Model 4B nhanh và nhiều lượt miễn phí hơn; model 9B bám tham chiếu cao hơn nhưng tiêu tốn nhiều Neurons hơn.</small>
-</div>
-</div>
-
-<div id="aiDirectGroup" class="ai-hidden">
-<div class="ai-field" style="margin-bottom:10px;">
-<label for="aiApiKeyInput">Gemini API Key (chỉ lưu tạm trong phiên)</label>
-<input type="password" id="aiApiKeyInput" placeholder="Dán API key đã bật Billing..." autocomplete="off" spellcheck="false" />
-<small class="warn">Cảnh báo: Không gắn cứng API key vào mã nguồn trên GitHub Pages. Khóa ở ô này chỉ lưu trong sessionStorage và tự xóa khi đóng tab. Free Tier của Google không có hạn mức ảnh (limit: 0).</small>
-</div>
-<div class="ai-field">
-<label for="aiModelInput">Tên model Gemini chỉnh sửa ảnh</label>
-<input type="text" class="mono" id="aiModelInput" value="" placeholder="Nhập mã model từ Google AI Studio" autocomplete="off" spellcheck="false" />
-<small>Kiểm tra mã model tạo/chỉnh sửa ảnh đang hoạt động trong tài liệu Google AI Studio (<code>gemini-2.5-flash-image</code> đã ngừng từ 02/10/2026).</small>
-</div>
 </div>
 </div>
 </details>
@@ -1884,7 +1861,7 @@ const DYE_COLORS = [
 
 const RECENT_DYE_KEY = "atelier-hair-recent-dyes";
 const AI_CONFIG_KEY = "atelier-hair-ai-config";
-const AI_SESSION_KEY = "atelier-hair-ai-session-key";
+const DEFAULT_AI_ENDPOINT = "https://atelier-hair-worker.6a1-buiquangminh.workers.dev/";
 const SAFE_IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
 const state = {
@@ -3534,13 +3511,8 @@ const aiStatus = document.getElementById("aiStatus");
 const aiPromptPreview = document.getElementById("aiPromptPreview");
 const btnAiCopyPrompt = document.getElementById("btnAiCopyPrompt");
 const aiSettingsDetails = document.getElementById("aiSettingsDetails");
-const aiProviderSelect = document.getElementById("aiProviderSelect");
-const aiProxyGroup = document.getElementById("aiProxyGroup");
 const aiEndpointInput = document.getElementById("aiEndpointInput");
 const aiCfModelSelect = document.getElementById("aiCfModelSelect");
-const aiDirectGroup = document.getElementById("aiDirectGroup");
-const aiApiKeyInput = document.getElementById("aiApiKeyInput");
-const aiModelInput = document.getElementById("aiModelInput");
 
 function getCurrentStyleObj() {
 return HAIRSTYLES.find((s) => s.id === state.selectedId) || HAIRSTYLES[0];
@@ -3598,31 +3570,24 @@ aiStatus.textContent = message;
 }
 
 function loadAiConfig() {
+aiEndpointInput.value = DEFAULT_AI_ENDPOINT;
 try {
 const raw = localStorage.getItem(AI_CONFIG_KEY);
 if (raw) {
 const cfg = JSON.parse(raw);
-if (cfg.provider === "proxy" || cfg.provider === "direct-gemini") {
-aiProviderSelect.value = cfg.provider;
-}
 if (typeof cfg.endpoint === "string" && cfg.endpoint.trim()) {
 aiEndpointInput.value = cfg.endpoint.trim();
 }
 if (typeof cfg.cfModel === "string") {
 aiCfModelSelect.value = cfg.cfModel;
 }
-if (typeof cfg.model === "string" && cfg.model.trim()) {
-aiModelInput.value = cfg.model.trim();
-}
 }
 } catch (e) {}
 
+// Xóa khóa Gemini tạm cũ nếu trình duyệt từng lưu trước đó
 try {
-const tempKey = sessionStorage.getItem(AI_SESSION_KEY);
-if (tempKey) aiApiKeyInput.value = tempKey;
+sessionStorage.removeItem("atelier-hair-ai-session-key");
 } catch (e) {}
-
-syncAiProviderFields();
 }
 
 function saveAiConfig() {
@@ -3632,23 +3597,10 @@ aiEndpointInput.value = normalized;
 }
 try {
 localStorage.setItem(AI_CONFIG_KEY, JSON.stringify({
-provider: aiProviderSelect.value,
 endpoint: aiEndpointInput.value.trim(),
-cfModel: aiCfModelSelect.value,
-model: aiModelInput.value.trim()
+cfModel: aiCfModelSelect.value
 }));
 } catch (e) {}
-try {
-const k = aiApiKeyInput.value.trim();
-if (k) sessionStorage.setItem(AI_SESSION_KEY, k);
-else sessionStorage.removeItem(AI_SESSION_KEY);
-} catch (e) {}
-}
-
-function syncAiProviderFields() {
-const isDirect = aiProviderSelect.value === "direct-gemini";
-aiProxyGroup.classList.toggle("ai-hidden", isDirect);
-aiDirectGroup.classList.toggle("ai-hidden", !isDirect);
 }
 
 function layoutAiCompareWrap() {
@@ -3822,84 +3774,6 @@ return { dataUrl, mimeType: mime };
 throw new Error("Proxy không trả về dữ liệu ảnh hợp lệ (cần imageBase64 + mimeType).");
 }
 
-async function requestAiDirectGemini(payload, apiKey, model, signal) {
-const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model.trim())}:generateContent`;
-
-const res = await fetch(url, {
-method: "POST",
-headers: {
-"Content-Type": "application/json",
-"x-goog-api-key": apiKey
-},
-body: JSON.stringify({
-contents: [
-{
-parts: [
-{ text: payload.prompt },
-{
-inline_data: {
-mime_type: payload.mimeType,
-data: payload.imageBase64
-}
-}
-]
-}
-],
-generationConfig: {
-responseModalities: ["TEXT", "IMAGE"]
-}
-}),
-signal
-});
-
-let data = null;
-try {
-data = await res.json();
-} catch (err) {
-data = null;
-}
-
-if (!res.ok) {
-const apiMsg = data && data.error && typeof data.error.message === "string"
-? data.error.message
-: `Mã lỗi HTTP ${res.status}`;
-throw new Error(`Gemini API lỗi (${res.status}): ${apiMsg}`);
-}
-
-const blockReason = data && data.promptFeedback && data.promptFeedback.blockReason;
-if (blockReason) {
-throw new Error(`Yêu cầu bị chặn bởi bộ lọc an toàn (${blockReason}).`);
-}
-
-const candidate = data && Array.isArray(data.candidates) ? data.candidates[0] : null;
-const parts = candidate && candidate.content && Array.isArray(candidate.content.parts)
-? candidate.content.parts
-: [];
-
-for (let i = 0; i < parts.length; i++) {
-const inline = parts[i].inlineData || parts[i].inline_data;
-if (inline && typeof inline.data === "string" && inline.data.length > 0) {
-const mime = inline.mimeType || inline.mime_type || "image/png";
-if (!SAFE_IMAGE_MIMES.has(mime)) {
-throw new Error(`Định dạng ảnh trả về chưa được hỗ trợ (${mime}).`);
-}
-const dataUrl = `data:${mime};base64,${inline.data.replace(/\s+/g, "")}`;
-if (!isValidImageDataUrl(dataUrl)) {
-throw new Error("Dữ liệu ảnh trả về từ Gemini bị lỗi.");
-}
-return { dataUrl, mimeType: mime };
-}
-}
-
-const textReply = parts.map((p) => p.text).filter(Boolean).join(" ").trim();
-const finishReason = candidate && candidate.finishReason ? ` (${candidate.finishReason})` : "";
-throw new Error(
-textReply
-? `AI chỉ trả lời chữ${finishReason}: ${textReply.slice(0, 220)}`
-: `Model không trả về ảnh${finishReason}. Hãy kiểm tra lại tên model có hỗ trợ chỉnh sửa ảnh không.`
-);
-}
-
 async function generateAiHairstyle() {
 if (state.aiGenerating) return;
 
@@ -3909,13 +3783,9 @@ return;
 }
 
 saveAiConfig();
-const provider = aiProviderSelect.value;
 const endpoint = normalizeProxyEndpoint(aiEndpointInput.value);
 const cfModel = aiCfModelSelect.value.trim();
-const apiKey = aiApiKeyInput.value.trim();
-const model = aiModelInput.value.trim();
 
-if (provider === "proxy") {
 if (!endpoint) {
 aiSettingsDetails.open = true;
 aiEndpointInput.focus();
@@ -3927,22 +3797,6 @@ aiSettingsDetails.open = true;
 aiEndpointInput.focus();
 setAiStatus("URL Endpoint worker.js chưa đúng định dạng (phải bắt đầu bằng https:// hoặc http://).", "error");
 return;
-}
-}
-
-if (provider === "direct-gemini") {
-if (!apiKey) {
-aiSettingsDetails.open = true;
-aiApiKeyInput.focus();
-setAiStatus("Chưa nhập Gemini API Key đã bật Billing.", "error");
-return;
-}
-if (!model) {
-aiSettingsDetails.open = true;
-aiModelInput.focus();
-setAiStatus("Chưa nhập tên model Gemini hỗ trợ chỉnh sửa ảnh (xem trong Google AI Studio).", "error");
-return;
-}
 }
 
 const style = getCurrentStyleObj();
@@ -3958,7 +3812,7 @@ styleId: style.id,
 prompt,
 dyeColor: (aiDyeToggle.checked && state.dyeColor) ? state.dyeColor : null
 };
-if (provider === "proxy" && cfModel) {
+if (cfModel) {
 payload.model = cfModel;
 }
 
@@ -3970,16 +3824,12 @@ btnAiGenerate.classList.add("is-loading");
 btnAiGenerateText.textContent = `Đang ghép ${style.name}...`;
 btnAiCancel.classList.remove("ai-hidden");
 setAiStatus(
-provider === "proxy"
-? `Đang gửi ảnh gốc và prompt ${style.name} tới Cloudflare Workers AI (${dyeLabel}). Quá trình thường mất khoảng 7–15 giây...`
-: `Đang gửi ảnh gốc và prompt ${style.name} tới Gemini API (${dyeLabel}). Quá trình có thể mất 10–30 giây...`,
+`Đang gửi ảnh gốc và prompt ${style.name} tới Cloudflare Workers AI (${dyeLabel}). Quá trình thường mất khoảng 7–15 giây...`,
 "loading"
 );
 
 try {
-const result = provider === "proxy"
-? await requestAiViaProxy(payload, endpoint, controller.signal)
-: await requestAiDirectGemini(payload, apiKey, model, controller.signal);
+const result = await requestAiViaProxy(payload, endpoint, controller.signal);
 
 const cacheKey = `${style.id}|${dyeKey}`;
 state.aiResultsByStyle.set(cacheKey, {
@@ -4048,14 +3898,8 @@ setAiViewMode(cached ? state.aiViewMode : "canvas");
 syncAiCardState();
 });
 
-aiProviderSelect.addEventListener("change", () => {
-syncAiProviderFields();
-saveAiConfig();
-});
 aiEndpointInput.addEventListener("change", saveAiConfig);
 aiCfModelSelect.addEventListener("change", saveAiConfig);
-aiApiKeyInput.addEventListener("change", saveAiConfig);
-aiModelInput.addEventListener("change", saveAiConfig);
 
 btnAiCopyPrompt.addEventListener("click", async () => {
 const text = getFinalAiPrompt(state.selectedId);
