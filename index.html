@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Atelier Hair — Barbershop & 3D Hair Studio</title>
+  <title>Atelier Hair — Barbershop & 3D Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
@@ -267,7 +267,9 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      z-index: 0;
+      z-index: -1;
+      opacity: 0;
+      pointer-events: none;
       display: none;
       background: #000;
     }
@@ -372,6 +374,7 @@
       border-radius: var(--radius);
       padding: 15px;
       box-shadow: inset 0 1px 0 rgba(255, 240, 205, 0.04);
+      contain: layout style;
     }
     .card-head {
       display: flex;
@@ -622,6 +625,7 @@
       transform: translate(-50%, -50%);
       pointer-events: none;
       z-index: 2;
+      will-change: left, top;
     }
     .pro-hue-thumb {
       position: absolute;
@@ -634,6 +638,7 @@
       transform: translate(-50%, -50%);
       pointer-events: none;
       z-index: 2;
+      will-change: left;
     }
 
     .pro-hex-bar {
@@ -947,9 +952,8 @@
       letter-spacing: 0.3px;
     }
   </style>
-  <!-- MediaPipe (tải từ CDN, chạy hoàn toàn trên trình duyệt) -->
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@latest" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@latest" crossorigin="anonymous"></script>
+  <!-- MediaPipe Face Mesh (defer để không chặn hiển thị giao diện ban đầu) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@latest" crossorigin="anonymous"></script>
 </head>
 <body class="mode-simple">
   <div class="barber-stripe" aria-hidden="true"></div>
@@ -1313,6 +1317,7 @@
       hairBaseImageData: null,
       hairWorkImageData: null,
       processedHairCanvas: null,
+      processedHairCtx: null,
       selectedId: HAIRSTYLES[0].id,
       dyeId: "natural",
       dyeColor: null,
@@ -1341,6 +1346,7 @@
       hairRemoval: false,
       faceMesh: null,
       faceMeshLandmarks: null,
+      needsRender: false,
       filterOffsetX: 0,
       filterOffsetY: 0,
       filterScaleMul: 1.0,
@@ -1379,6 +1385,7 @@
     });
 
     // Dựng danh sách 8 kiểu tóc
+    const hairFrag = document.createDocumentFragment();
     HAIRSTYLES.forEach((style) => {
       const item = document.createElement("button");
       item.type = "button";
@@ -1390,10 +1397,12 @@
         <small>${style.desc}</small>
       `;
       item.addEventListener("click", () => selectHair(style));
-      hairGrid.appendChild(item);
+      hairFrag.appendChild(item);
     });
+    hairGrid.appendChild(hairFrag);
 
     // Dựng bảng 12 màu tiệm gợi ý nhanh
+    const dyeFrag = document.createDocumentFragment();
     DYE_COLORS.forEach((color) => {
       const item = document.createElement("button");
       item.type = "button";
@@ -1405,8 +1414,12 @@
         <span>${color.name}</span>
       `;
       item.addEventListener("click", () => selectDye(color));
-      dyeGrid.appendChild(item);
+      dyeFrag.appendChild(item);
     });
+    dyeGrid.appendChild(dyeFrag);
+
+    const hairButtons = Array.from(hairGrid.querySelectorAll(".hair-item"));
+    const dyeButtons = Array.from(dyeGrid.querySelectorAll(".dye-item"));
 
     // ==================== TIỆN ÍCH CHUYỂN ĐỔI HỆ MÀU ====================
     function hexToRgb(hex) {
@@ -1581,6 +1594,10 @@
       targetCtx.fillRect(x, y, w, h);
     }
 
+    let lastSvCanvasHue = -1;
+    let lastWheelCanvasHue = -1;
+    let lastChannelMode = null;
+
     function renderProPickers() {
       const { h, s, v } = state.dyeHsv;
       const curRgb = hsvToRgb(h, s, v);
@@ -1588,28 +1605,36 @@
       const hueRgb = hsvToRgb(h, 1, 1);
       const hueCss = `rgb(${hueRgb.r}, ${hueRgb.g}, ${hueRgb.b})`;
 
-      // 1. Vuông SV & thanh Hue
-      fillSvRect(svCtx, 0, 0, svCanvas.width, svCanvas.height, h);
-      svCursor.style.left = (s * 100) + "%";
-      svCursor.style.top = ((1 - v) * 100) + "%";
-      svCursor.style.background = curHex;
+      if (state.pickerView === "square") {
+        // Chỉ vẽ lại ô SV khi Hue thực sự thay đổi
+        if (lastSvCanvasHue !== h) {
+          fillSvRect(svCtx, 0, 0, svCanvas.width, svCanvas.height, h);
+          lastSvCanvasHue = h;
+        }
+        svCursor.style.left = (s * 100) + "%";
+        svCursor.style.top = ((1 - v) * 100) + "%";
+        svCursor.style.background = curHex;
 
-      hueThumb.style.left = ((Math.min(360, Math.max(0, h)) / 360) * 100) + "%";
-      hueThumb.style.background = hueCss;
+        hueThumb.style.left = ((Math.min(360, Math.max(0, h)) / 360) * 100) + "%";
+        hueThumb.style.background = hueCss;
+      } else {
+        // Chỉ vẽ lại vòng màu khi Hue thay đổi
+        if (lastWheelCanvasHue !== h) {
+          wheelCtx.clearRect(0, 0, WHEEL_SIZE, WHEEL_SIZE);
+          wheelCtx.drawImage(wheelRingCanvas, 0, 0);
+          fillSvRect(wheelCtx, WHEEL_SQ_X, WHEEL_SQ_Y, WHEEL_SQ_SIZE, WHEEL_SQ_SIZE, h);
+          lastWheelCanvasHue = h;
+        }
 
-      // 2. Vòng tròn màu HSV
-      wheelCtx.clearRect(0, 0, WHEEL_SIZE, WHEEL_SIZE);
-      wheelCtx.drawImage(wheelRingCanvas, 0, 0);
-      fillSvRect(wheelCtx, WHEEL_SQ_X, WHEEL_SQ_Y, WHEEL_SQ_SIZE, WHEEL_SQ_SIZE, h);
+        const rad = (h * Math.PI) / 180;
+        wheelRingCursor.style.left = ((WHEEL_CX + Math.cos(rad) * WHEEL_MID_R) / WHEEL_SIZE * 100) + "%";
+        wheelRingCursor.style.top = ((WHEEL_CY + Math.sin(rad) * WHEEL_MID_R) / WHEEL_SIZE * 100) + "%";
+        wheelRingCursor.style.background = hueCss;
 
-      const rad = (h * Math.PI) / 180;
-      wheelRingCursor.style.left = ((WHEEL_CX + Math.cos(rad) * WHEEL_MID_R) / WHEEL_SIZE * 100) + "%";
-      wheelRingCursor.style.top = ((WHEEL_CY + Math.sin(rad) * WHEEL_MID_R) / WHEEL_SIZE * 100) + "%";
-      wheelRingCursor.style.background = hueCss;
-
-      wheelSvCursor.style.left = ((WHEEL_SQ_X + s * WHEEL_SQ_SIZE) / WHEEL_SIZE * 100) + "%";
-      wheelSvCursor.style.top = ((WHEEL_SQ_Y + (1 - v) * WHEEL_SQ_SIZE) / WHEEL_SIZE * 100) + "%";
-      wheelSvCursor.style.background = curHex;
+        wheelSvCursor.style.left = ((WHEEL_SQ_X + s * WHEEL_SQ_SIZE) / WHEEL_SIZE * 100) + "%";
+        wheelSvCursor.style.top = ((WHEEL_SQ_Y + (1 - v) * WHEEL_SQ_SIZE) / WHEEL_SIZE * 100) + "%";
+        wheelSvCursor.style.background = curHex;
+      }
 
       // 3. Mã HEX & 3 thanh trượt HSB/RGB
       if (document.activeElement !== dyeHexInput) {
@@ -1621,13 +1646,17 @@
         const satEnd = hsvToRgb(h, 1, v);
         const valEnd = hsvToRgb(h, s, 1);
 
-        chanLabels[0].textContent = "H";
-        chanLabels[1].textContent = "S";
-        chanLabels[2].textContent = "B";
+        if (lastChannelMode !== "hsb") {
+          chanLabels[0].textContent = "H";
+          chanLabels[1].textContent = "S";
+          chanLabels[2].textContent = "B";
 
-        chanRanges[0].max = 360; chanNums[0].max = 360;
-        chanRanges[1].max = 100; chanNums[1].max = 100;
-        chanRanges[2].max = 100; chanNums[2].max = 100;
+          chanRanges[0].max = 360; chanNums[0].max = 360;
+          chanRanges[1].max = 100; chanNums[1].max = 100;
+          chanRanges[2].max = 100; chanNums[2].max = 100;
+          chanRanges[0].style.background = "linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)";
+          lastChannelMode = "hsb";
+        }
 
         const hv = Math.round(h);
         const sv = Math.round(s * 100);
@@ -1640,17 +1669,19 @@
         if (document.activeElement !== chanNums[1]) chanNums[1].value = sv;
         if (document.activeElement !== chanNums[2]) chanNums[2].value = vv;
 
-        chanRanges[0].style.background = "linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)";
         chanRanges[1].style.background = `linear-gradient(to right, rgb(${satStart.r},${satStart.g},${satStart.b}), rgb(${satEnd.r},${satEnd.g},${satEnd.b}))`;
         chanRanges[2].style.background = `linear-gradient(to right, #000000, rgb(${valEnd.r},${valEnd.g},${valEnd.b}))`;
       } else {
-        chanLabels[0].textContent = "R";
-        chanLabels[1].textContent = "G";
-        chanLabels[2].textContent = "B";
+        if (lastChannelMode !== "rgb") {
+          chanLabels[0].textContent = "R";
+          chanLabels[1].textContent = "G";
+          chanLabels[2].textContent = "B";
 
-        chanRanges[0].max = 255; chanNums[0].max = 255;
-        chanRanges[1].max = 255; chanNums[1].max = 255;
-        chanRanges[2].max = 255; chanNums[2].max = 255;
+          chanRanges[0].max = 255; chanNums[0].max = 255;
+          chanRanges[1].max = 255; chanNums[1].max = 255;
+          chanRanges[2].max = 255; chanNums[2].max = 255;
+          lastChannelMode = "rgb";
+        }
 
         chanRanges[0].value = curRgb.r;
         chanRanges[1].value = curRgb.g;
@@ -1695,10 +1726,12 @@
       dyeRecentRow.innerHTML = "";
       dyeRecentWrap.classList.toggle("has-items", state.recentDyes.length > 0);
       const activeNorm = state.dyeColor ? state.dyeColor.toLowerCase() : null;
+      const frag = document.createDocumentFragment();
       state.recentDyes.forEach((hex) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "pro-recent-swatch" + (activeNorm === hex ? " active" : "");
+        btn.dataset.hex = hex;
         btn.style.background = hex;
         btn.title = hex.toUpperCase();
         btn.setAttribute("aria-label", "Chọn màu vừa dùng " + hex.toUpperCase());
@@ -1706,8 +1739,17 @@
           applyHexColor(hex, "custom", hex.toUpperCase(), false);
           pushRecentDye(hex);
         });
-        dyeRecentRow.appendChild(btn);
+        frag.appendChild(btn);
       });
+      dyeRecentRow.appendChild(frag);
+    }
+
+    function updateRecentDyeActive() {
+      const activeNorm = state.dyeColor ? state.dyeColor.toLowerCase() : null;
+      const children = dyeRecentRow.children;
+      for (let i = 0; i < children.length; i++) {
+        children[i].classList.toggle("active", children[i].dataset.hex === activeNorm);
+      }
     }
 
     let dyeUpdatePending = false;
@@ -1717,21 +1759,23 @@
       requestAnimationFrame(() => {
         dyeUpdatePending = false;
         processHairAlpha();
-        render();
+        if (state.cameraActive) state.needsRender = true;
+        else render();
       });
     }
 
+    const valDyeStrengthEl = document.getElementById("valDyeStrength");
     function syncDyeUI() {
-      document.querySelectorAll(".dye-item").forEach((el) => {
-        el.classList.toggle("active", el.dataset.dye === state.dyeId);
-      });
+      for (let i = 0; i < dyeButtons.length; i++) {
+        dyeButtons[i].classList.toggle("active", dyeButtons[i].dataset.dye === state.dyeId);
+      }
       dyeNameLabel.textContent = state.dyeName;
       const shownColor = state.dyeColor || "#1c1b1a";
       dyeActiveDot.style.background = shownColor;
       dyePreviewCurrent.style.background = shownColor;
-      document.getElementById("valDyeStrength").textContent = Math.round(state.dyeStrength * 100) + "%";
+      valDyeStrengthEl.textContent = Math.round(state.dyeStrength * 100) + "%";
       renderProPickers();
-      renderRecentDyes();
+      updateRecentDyeActive();
     }
 
     function applyHsvColor(commitRecent) {
@@ -1813,10 +1857,11 @@
       renderProPickers();
     });
 
-    // Tương tác kéo trên ô SV
+    // Tương tác kéo trên ô SV (cache rect khi pointerdown)
     let svDragging = false;
+    let svRect = null;
     function updateSvFromPointer(e) {
-      const rect = svCanvas.getBoundingClientRect();
+      const rect = svRect || svCanvas.getBoundingClientRect();
       const s = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
       const v = Math.min(1, Math.max(0, 1 - (e.clientY - rect.top) / rect.height));
       state.dyeHsv.s = s;
@@ -1826,6 +1871,7 @@
     svWrap.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       svDragging = true;
+      svRect = svCanvas.getBoundingClientRect();
       svWrap.setPointerCapture(e.pointerId);
       updateSvFromPointer(e);
     });
@@ -1836,6 +1882,7 @@
     function endSvDrag() {
       if (!svDragging) return;
       svDragging = false;
+      svRect = null;
       pushRecentDye(state.dyeColor);
     }
     svWrap.addEventListener("pointerup", endSvDrag);
@@ -1843,8 +1890,9 @@
 
     // Tương tác kéo trên thanh Hue
     let hueDragging = false;
+    let hueRect = null;
     function updateHueFromPointer(e) {
-      const rect = hueCanvas.getBoundingClientRect();
+      const rect = hueRect || hueCanvas.getBoundingClientRect();
       const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
       state.dyeHsv.h = ratio >= 1 ? 359.99 : ratio * 360;
       applyHsvColor(false);
@@ -1852,6 +1900,7 @@
     hueWrap.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       hueDragging = true;
+      hueRect = hueCanvas.getBoundingClientRect();
       hueWrap.setPointerCapture(e.pointerId);
       updateHueFromPointer(e);
     });
@@ -1862,6 +1911,7 @@
     function endHueDrag() {
       if (!hueDragging) return;
       hueDragging = false;
+      hueRect = null;
       pushRecentDye(state.dyeColor);
     }
     hueWrap.addEventListener("pointerup", endHueDrag);
@@ -1869,8 +1919,9 @@
 
     // Tương tác kéo trên Vòng tròn màu (khóa mục tiêu vòng hoặc ô vuông khi chạm)
     let wheelDragTarget = null;
+    let wheelRect = null;
     function getWheelCoords(e) {
-      const rect = wheelCanvas.getBoundingClientRect();
+      const rect = wheelRect || wheelCanvas.getBoundingClientRect();
       return {
         x: ((e.clientX - rect.left) / rect.width) * WHEEL_SIZE,
         y: ((e.clientY - rect.top) / rect.height) * WHEEL_SIZE
@@ -1891,6 +1942,7 @@
       }
     }
     wheelWrap.addEventListener("pointerdown", (e) => {
+      wheelRect = wheelCanvas.getBoundingClientRect();
       const { x, y } = getWheelCoords(e);
       const inSquare =
         x >= WHEEL_SQ_X - 2 && x <= WHEEL_SQ_X + WHEEL_SQ_SIZE + 2 &&
@@ -1900,7 +1952,10 @@
 
       if (inSquare) wheelDragTarget = "square";
       else if (inRing) wheelDragTarget = "ring";
-      else return;
+      else {
+        wheelRect = null;
+        return;
+      }
 
       e.preventDefault();
       wheelWrap.setPointerCapture(e.pointerId);
@@ -1913,6 +1968,7 @@
     function endWheelDrag() {
       if (!wheelDragTarget) return;
       wheelDragTarget = null;
+      wheelRect = null;
       pushRecentDye(state.dyeColor);
     }
     wheelWrap.addEventListener("pointerup", endWheelDrag);
@@ -1983,29 +2039,43 @@
       });
     });
 
+    // Cache kiểu tóc đã tải để chuyển qua lại tức thì
+    const hairCache = new Map();
+
     function selectHair(style) {
       state.selectedId = style.id;
-      document.querySelectorAll(".hair-item").forEach((el) => {
-        el.classList.toggle("active", el.dataset.id === style.id);
-      });
+      for (let i = 0; i < hairButtons.length; i++) {
+        hairButtons[i].classList.toggle("active", hairButtons[i].dataset.id === style.id);
+      }
       loadHairImage(style.src);
     }
 
     function loadHairImage(src) {
+      const cached = hairCache.get(src);
+      if (cached) {
+        state.hairImg = cached.img;
+        state.hairBaseImageData = cached.baseImageData;
+        processHairAlpha();
+        render();
+        return;
+      }
+
       const img = new Image();
       img.onload = () => {
-        state.hairImg = img;
-        state.hairBaseImageData = null;
+        let baseImageData = null;
         try {
           const base = document.createElement("canvas");
           base.width = img.naturalWidth;
           base.height = img.naturalHeight;
-          const bctx = base.getContext("2d");
+          const bctx = base.getContext("2d", { willReadFrequently: true });
           bctx.drawImage(img, 0, 0);
-          state.hairBaseImageData = bctx.getImageData(0, 0, base.width, base.height);
+          baseImageData = bctx.getImageData(0, 0, base.width, base.height);
         } catch (err) {
-          state.hairBaseImageData = null;
+          baseImageData = null;
         }
+        hairCache.set(src, { img, baseImageData });
+        state.hairImg = img;
+        state.hairBaseImageData = baseImageData;
         processHairAlpha();
         render();
       };
@@ -2015,30 +2085,65 @@
       img.src = src;
     }
 
+    // Bảng tra cứu tính sẵn 1 lần để loại bỏ Math.pow khỏi vòng lặp pixel
+    const LEVEL_LUT = new Float32Array(256);
+    const SHEEN_LUT = new Float32Array(256);
+    for (let i = 0; i < 256; i++) {
+      const n = Math.min(1, i / 185);
+      LEVEL_LUT[i] = 0.28 + Math.pow(n, 0.85) * 1.1;
+      SHEEN_LUT[i] = Math.pow(n, 2.4) * 0.24;
+    }
+    const drLut = new Uint8Array(256);
+    const dgLut = new Uint8Array(256);
+    const dbLut = new Uint8Array(256);
+    const alphaLut = new Float32Array(256);
+
     function applyHairPixelEffects(d, needKeyout, needDye) {
       const t = state.whiteThreshold;
       const feather = Math.max(0, t - 35);
-      const target = needDye ? hexToRgb(state.dyeColor) : null;
       const strength = state.dyeStrength;
 
+      if (needKeyout) {
+        const span = Math.max(1, t - feather);
+        for (let k = 0; k < 256; k++) {
+          alphaLut[k] = k >= t ? 0 : (k > feather ? (t - k) / span : 1);
+        }
+      }
+
+      if (needDye) {
+        const target = hexToRgb(state.dyeColor);
+        const invR = 255 - target.r;
+        const invG = 255 - target.g;
+        const invB = 255 - target.b;
+        for (let k = 0; k < 256; k++) {
+          const level = LEVEL_LUT[k];
+          const sheen = SHEEN_LUT[k];
+          drLut[k] = Math.min(255, Math.round(target.r * level + invR * sheen));
+          dgLut[k] = Math.min(255, Math.round(target.g * level + invG * sheen));
+          dbLut[k] = Math.min(255, Math.round(target.b * level + invB * sheen));
+        }
+      }
+
       for (let i = 0; i < d.length; i += 4) {
+        const a = d[i + 3];
+        if (a === 0) continue;
+
         const r = d[i];
         const g = d[i + 1];
         const b = d[i + 2];
-        const minChannel = Math.min(r, g, b);
+        const minChannel = r < g ? (r < b ? r : b) : (g < b ? g : b);
 
         if (needKeyout) {
           if (minChannel >= t) {
             d[i + 3] = 0;
             continue;
-          } else if (minChannel > feather) {
-            const alpha = (t - minChannel) / (t - feather);
-            d[i + 3] = Math.round(d[i + 3] * alpha);
+          }
+          if (minChannel > feather) {
+            d[i + 3] = (a * alphaLut[minChannel] + 0.5) | 0;
           }
         }
 
-        if (target && d[i + 3] > 0) {
-          // Ở chế độ Multiply giữ nền trắng tinh khiết không bị nhuộm dính
+        if (needDye) {
           let dyeWeight = strength;
           if (!needKeyout) {
             if (minChannel >= 245) continue;
@@ -2047,19 +2152,11 @@
             }
           }
 
-          // Ánh xạ độ sáng từng sợi tóc để giữ độ sâu chân tóc & ánh bóng
-          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-          const n = Math.min(1, lum / 185);
-          const level = 0.28 + Math.pow(n, 0.85) * 1.1;
-          const sheen = Math.pow(n, 2.4) * 0.24;
-
-          const dr = Math.min(255, target.r * level + (255 - target.r) * sheen);
-          const dg = Math.min(255, target.g * level + (255 - target.g) * sheen);
-          const db = Math.min(255, target.b * level + (255 - target.b) * sheen);
-
-          d[i]     = Math.round(r + (dr - r) * dyeWeight);
-          d[i + 1] = Math.round(g + (dg - g) * dyeWeight);
-          d[i + 2] = Math.round(b + (db - b) * dyeWeight);
+          // Độ sáng xấp xỉ 0.299R + 0.587G + 0.114B bằng phép dịch bit nguyên
+          const lum = (r * 77 + g * 150 + b * 29) >> 8;
+          d[i]     = (r + (drLut[lum] - r) * dyeWeight + 0.5) | 0;
+          d[i + 1] = (g + (dgLut[lum] - g) * dyeWeight + 0.5) | 0;
+          d[i + 2] = (b + (dbLut[lum] - b) * dyeWeight + 0.5) | 0;
         }
       }
     }
@@ -2075,8 +2172,9 @@
         off.width = w;
         off.height = h;
         state.processedHairCanvas = off;
+        state.processedHairCtx = off.getContext("2d", { willReadFrequently: true });
       }
-      const octx = off.getContext("2d");
+      const octx = state.processedHairCtx;
 
       const needKeyout = state.blendMode === "white-keyout";
       const needDye = Boolean(state.dyeColor) && state.dyeStrength > 0;
@@ -2113,6 +2211,14 @@
     let stream = null;
     let rafId = null;
     let isSendingFrame = false;
+    let lastVideoTime = -1;
+    let lastFaceStatusText = "";
+
+    function setFaceStatus(html) {
+      if (html === lastFaceStatusText) return;
+      lastFaceStatusText = html;
+      faceStatus.innerHTML = html;
+    }
 
     function setAutoTrackLabel() {
       const btn = document.getElementById("btnAutoTrack");
@@ -2126,24 +2232,45 @@
       btn.classList.toggle("active", state.hairRemoval);
     }
 
+    const valScaleEl = document.getElementById("valScale");
+    const valScaleXEl = document.getElementById("valScaleX");
+    const valScaleYEl = document.getElementById("valScaleY");
+    const valRotateEl = document.getElementById("valRotate");
+    const valOpacityEl = document.getElementById("valOpacity");
+
+    let lastSliderCache = { s: "", sx: "", sy: "", r: "", o: "" };
     function syncSliders() {
-      const ctrlScale = document.getElementById("ctrlScale");
-      const ctrlScaleX = document.getElementById("ctrlScaleX");
-      const ctrlScaleY = document.getElementById("ctrlScaleY");
-      const ctrlRotate = document.getElementById("ctrlRotate");
-      const ctrlOpacity = document.getElementById("ctrlOpacity");
+      const s = String(Math.round(state.scale * 100));
+      const sx = String(Math.round(state.scaleX * 100));
+      const sy = String(Math.round(state.scaleY * 100));
+      const r = String(state.rotate);
+      const o = String(Math.round(state.opacity * 100));
 
-      ctrlScale.value = Math.round(state.scale * 100);
-      ctrlScaleX.value = Math.round(state.scaleX * 100);
-      ctrlScaleY.value = Math.round(state.scaleY * 100);
-      ctrlRotate.value = state.rotate;
-      ctrlOpacity.value = Math.round(state.opacity * 100);
-
-      document.getElementById("valScale").textContent = ctrlScale.value + "%";
-      document.getElementById("valScaleX").textContent = ctrlScaleX.value + "%";
-      document.getElementById("valScaleY").textContent = ctrlScaleY.value + "%";
-      document.getElementById("valRotate").textContent = state.rotate + "°";
-      document.getElementById("valOpacity").textContent = ctrlOpacity.value + "%";
+      if (lastSliderCache.s !== s) {
+        lastSliderCache.s = s;
+        ctrlScale.value = s;
+        valScaleEl.textContent = s + "%";
+      }
+      if (lastSliderCache.sx !== sx) {
+        lastSliderCache.sx = sx;
+        ctrlScaleX.value = sx;
+        valScaleXEl.textContent = sx + "%";
+      }
+      if (lastSliderCache.sy !== sy) {
+        lastSliderCache.sy = sy;
+        ctrlScaleY.value = sy;
+        valScaleYEl.textContent = sy + "%";
+      }
+      if (lastSliderCache.r !== r) {
+        lastSliderCache.r = r;
+        ctrlRotate.value = r;
+        valRotateEl.textContent = r + "°";
+      }
+      if (lastSliderCache.o !== o) {
+        lastSliderCache.o = o;
+        ctrlOpacity.value = o;
+        valOpacityEl.textContent = o + "%";
+      }
     }
 
     function syncFilterSliders() {
@@ -2172,9 +2299,9 @@
     function applyFaceMeshTracking() {
       if (!state.autoTrack || !state.faceMeshLandmarks) {
         if (state.cameraActive) {
-          faceStatus.innerHTML = state.faceMeshLandmarks
+          setFaceStatus(state.faceMeshLandmarks
             ? "Đã nhận diện khuôn mặt – tóc hiện theo mặt"
-            : "Đang quét khuôn mặt… hãy nhìn vào camera";
+            : "Đang quét khuôn mặt… hãy nhìn vào camera");
         }
         return;
       }
@@ -2215,7 +2342,7 @@
       state.rotate = Math.round((((angleRad * 180) / Math.PI) + state.filterRotate) * (state.flip ? -1 : 1));
 
       syncSliders();
-      faceStatus.innerHTML = "Đã nhận diện khuôn mặt – tóc hiện theo mặt (xoay đầu để xem)";
+      setFaceStatus("Đã nhận diện khuôn mặt – tóc hiện theo mặt (xoay đầu để xem)");
     }
 
     async function startCamera() {
@@ -2260,8 +2387,10 @@
         alert("Tải thư viện nhận diện mặt thất bại. Camera vẫn bật nhưng tóc sẽ không tự động căn theo mặt.");
       }
 
+      lastVideoTime = -1;
       state.cameraActive = true;
-      faceStatus.innerHTML = "Camera đang chạy – đang nhận diện khuôn mặt…";
+      state.needsRender = true;
+      setFaceStatus("Camera đang chạy – đang nhận diện khuôn mặt…");
 
       const btnCamera = document.getElementById("btnCamera");
       btnCamera.textContent = "Tắt camera";
@@ -2289,6 +2418,10 @@
           results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0
             ? results.multiFaceLandmarks[0]
             : null;
+        if (state.cameraActive) {
+          applyFaceMeshTracking();
+          state.needsRender = true;
+        }
       });
       state.faceMesh = mesh;
     }
@@ -2297,6 +2430,7 @@
       cancelAnimationFrame(rafId);
       rafId = null;
       isSendingFrame = false;
+      lastVideoTime = -1;
       if (state.faceMesh) {
         try { state.faceMesh.close(); } catch (e) {}
         state.faceMesh = null;
@@ -2320,25 +2454,33 @@
       if (state.userImg) {
         canvas.width = state.userImg.naturalWidth;
         canvas.height = state.userImg.naturalHeight;
-        faceStatus.innerHTML = `Đã nạp ảnh thành công (<strong>${state.userImg.naturalWidth} × ${state.userImg.naturalHeight}px</strong>). Kéo tóc hoặc dùng thanh kéo dãn để căn vừa đầu.`;
+        setFaceStatus(`Đã nạp ảnh thành công (<strong>${state.userImg.naturalWidth} × ${state.userImg.naturalHeight}px</strong>). Kéo tóc hoặc dùng thanh kéo dãn để căn vừa đầu.`);
       } else {
         placeholder.style.display = "block";
         canvas.style.display = "none";
-        faceStatus.innerHTML = "Chưa có ảnh. Hãy chọn ảnh chân dung hoặc bật camera.";
+        setFaceStatus("Chưa có ảnh. Hãy chọn ảnh chân dung hoặc bật camera.");
       }
       render();
     }
 
     function animate() {
       if (!state.cameraActive) return;
-      if (state.faceMesh && video.readyState >= 2 && !isSendingFrame) {
-        isSendingFrame = true;
-        state.faceMesh.send({ image: video })
-          .catch(() => {})
-          .finally(() => { isSendingFrame = false; });
+      const hasNewFrame = video.readyState >= 2 && video.currentTime !== lastVideoTime;
+      if (hasNewFrame) {
+        lastVideoTime = video.currentTime;
+        if (state.faceMesh && !isSendingFrame) {
+          isSendingFrame = true;
+          state.faceMesh.send({ image: video })
+            .catch(() => {})
+            .finally(() => { isSendingFrame = false; });
+        }
+        applyFaceMeshTracking();
+        state.needsRender = false;
+        render();
+      } else if (state.needsRender) {
+        state.needsRender = false;
+        render();
       }
-      applyFaceMeshTracking();
-      render();
       rafId = requestAnimationFrame(animate);
     }
     // ================================================================
@@ -2364,7 +2506,7 @@
           canvas.height = img.naturalHeight;
           placeholder.style.display = "none";
           canvas.style.display = "block";
-          faceStatus.innerHTML = `Đã nạp ảnh thành công (<strong>${img.naturalWidth} × ${img.naturalHeight}px</strong>). Kéo tóc hoặc dùng thanh kéo dãn để căn vừa đầu.`;
+          setFaceStatus(`Đã nạp ảnh thành công (<strong>${img.naturalWidth} × ${img.naturalHeight}px</strong>). Kéo tóc hoặc dùng thanh kéo dãn để căn vừa đầu.`);
           render();
         };
         img.src = ev.target.result;
@@ -2431,8 +2573,9 @@
       }
     }
 
+    let canvasRect = null;
     function getPointerPos(e) {
-      const rect = canvas.getBoundingClientRect();
+      const rect = canvasRect || canvas.getBoundingClientRect();
       return {
         x: (e.clientX - rect.left) / rect.width,
         y: (e.clientY - rect.top) / rect.height
@@ -2442,6 +2585,7 @@
     canvas.addEventListener("pointerdown", (e) => {
       if (!state.userImg && !state.cameraActive) return;
       state.dragging = true;
+      canvasRect = canvas.getBoundingClientRect();
       canvas.setPointerCapture(e.pointerId);
       const pos = getPointerPos(e);
       state.lastX = pos.x;
@@ -2481,14 +2625,18 @@
       render();
     });
 
-    canvas.addEventListener("pointerup", () => { state.dragging = false; });
-    canvas.addEventListener("pointercancel", () => { state.dragging = false; });
+    function endCanvasDrag() {
+      state.dragging = false;
+      canvasRect = null;
+    }
+    canvas.addEventListener("pointerup", endCanvasDrag);
+    canvas.addEventListener("pointercancel", endCanvasDrag);
 
     // Sự kiện độ lên màu & nút Màu gốc
     const ctrlDyeStrength = document.getElementById("ctrlDyeStrength");
     ctrlDyeStrength.addEventListener("input", () => {
       state.dyeStrength = Number(ctrlDyeStrength.value) / 100;
-      document.getElementById("valDyeStrength").textContent = ctrlDyeStrength.value + "%";
+      valDyeStrengthEl.textContent = ctrlDyeStrength.value + "%";
       if (state.dyeColor) {
         scheduleDyeUpdate();
       }
@@ -2575,7 +2723,8 @@
         const next = Math.min(240, Math.max(30, Number(ctrlScale.value) + delta));
         ctrlScale.value = next;
         state.scale = next / 100;
-        document.getElementById("valScale").textContent = next + "%";
+        lastSliderCache.s = String(next);
+        valScaleEl.textContent = next + "%";
       }
       render();
     }, { passive: false });
@@ -2595,7 +2744,8 @@
         }
       }
       state.scale = ctrlScale.value / 100;
-      document.getElementById("valScale").textContent = ctrlScale.value + "%";
+      lastSliderCache.s = ctrlScale.value;
+      valScaleEl.textContent = ctrlScale.value + "%";
       render();
     });
     ctrlScaleX.addEventListener("input", () => {
@@ -2607,7 +2757,8 @@
         return;
       }
       state.scaleX = ctrlScaleX.value / 100;
-      document.getElementById("valScaleX").textContent = ctrlScaleX.value + "%";
+      lastSliderCache.sx = ctrlScaleX.value;
+      valScaleXEl.textContent = ctrlScaleX.value + "%";
       render();
     });
     ctrlScaleY.addEventListener("input", () => {
@@ -2619,7 +2770,8 @@
         return;
       }
       state.scaleY = ctrlScaleY.value / 100;
-      document.getElementById("valScaleY").textContent = ctrlScaleY.value + "%";
+      lastSliderCache.sy = ctrlScaleY.value;
+      valScaleYEl.textContent = ctrlScaleY.value + "%";
       render();
     });
     ctrlRotate.addEventListener("input", () => {
@@ -2636,19 +2788,27 @@
         }
       }
       state.rotate = Number(ctrlRotate.value);
-      document.getElementById("valRotate").textContent = ctrlRotate.value + "°";
+      lastSliderCache.r = ctrlRotate.value;
+      valRotateEl.textContent = ctrlRotate.value + "°";
       render();
     });
     ctrlOpacity.addEventListener("input", () => {
       state.opacity = ctrlOpacity.value / 100;
-      document.getElementById("valOpacity").textContent = ctrlOpacity.value + "%";
+      lastSliderCache.o = ctrlOpacity.value;
+      valOpacityEl.textContent = ctrlOpacity.value + "%";
       render();
     });
+    let thresholdPending = false;
     ctrlThreshold.addEventListener("input", () => {
       state.whiteThreshold = Number(ctrlThreshold.value);
       document.getElementById("valThreshold").textContent = ctrlThreshold.value;
-      processHairAlpha();
-      render();
+      if (thresholdPending) return;
+      thresholdPending = true;
+      requestAnimationFrame(() => {
+        thresholdPending = false;
+        processHairAlpha();
+        render();
+      });
     });
 
     const step = 0.005;
@@ -2731,16 +2891,7 @@
       state.rotate = 0;
       state.opacity = 1.0;
       state.flip = false;
-      ctrlScale.value = 100;
-      ctrlScaleX.value = 100;
-      ctrlScaleY.value = 100;
-      ctrlRotate.value = 0;
-      ctrlOpacity.value = 100;
-      document.getElementById("valScale").textContent = "100%";
-      document.getElementById("valScaleX").textContent = "100%";
-      document.getElementById("valScaleY").textContent = "100%";
-      document.getElementById("valRotate").textContent = "0°";
-      document.getElementById("valOpacity").textContent = "100%";
+      syncSliders();
       render();
     });
 
@@ -2777,6 +2928,7 @@
     window.addEventListener("beforeunload", stopCamera);
 
     loadRecentDyes();
+    renderRecentDyes();
     setAutoTrackLabel();
     setHairRemovalLabel();
     syncFilterSliders();
