@@ -370,8 +370,6 @@
     </aside>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@latest" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@latest" crossorigin="anonymous"></script>
   <script>
     const HAIRSTYLES = [
       { id: "voluminous",       name: "Voluminous",        desc: "Phồng, gọn",        src: "assets/voluminous.jpg" },
@@ -500,6 +498,7 @@
     // ==================== CAMERA & AI FACE MESH ====================
     let stream = null;
     let rafId = null;
+    let isSendingFrame = false;
 
     function setAutoTrackLabel() {
       const btn = document.getElementById("btnAutoTrack");
@@ -550,18 +549,14 @@
 
       if (!foreheadTop || !leftTemple || !rightTemple) return;
 
-      // Tọa độ trung tâm giữa hai thái dương và vị trí trán
-      const cx = (leftTemple[0] + rightTemple[0]) / 2;
-      const cy = foreheadTop[1];
-
-      // Khi video selfie bị mirror, ta lật x để tóc không bị ngược lại so với mặt
+      const cx = (leftTemple.x + rightTemple.x) / 2;
+      const cy = foreheadTop.y;
       const effectiveX = state.flip ? 1 - cx : cx;
 
       state.x = effectiveX;
       state.y = Math.min(0.92, Math.max(0.02, cy - 0.08));
 
-      // Kích thước tóc tỉ lệ theo chiều rộng mặt (khoảng cách hai thái dương)
-      const fw = Math.abs(rightTemple[0] - leftTemple[0]);
+      const fw = Math.abs(rightTemple.x - leftTemple.x);
       let s = (fw * 1.8) / 0.62;
       s = Math.min(2.4, Math.max(0.3, s));
       state.scale = s;
@@ -576,7 +571,7 @@
       try {
         try {
           stream = await navigator.mediaDevices.getUserMedia({
-            video: { width: 1280, height: 720, facingMode: "user" },
+            video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
             audio: false
           });
         } catch (err) {
@@ -588,12 +583,25 @@
       }
 
       video.srcObject = stream;
+
+      // Đợi metadata và bắt buộc gọi video.play() để tránh màn hình đen
       await new Promise((resolve) => {
+        if (video.readyState >= 1) return resolve();
         video.onloadedmetadata = resolve;
       });
 
+      try {
+        await video.play();
+      } catch (err) {
+        console.warn("Không thể tự động play video:", err);
+      }
+
       canvas.width = video.videoWidth || 1280;
       canvas.height = video.videoHeight || 720;
+
+      video.style.display = "block";
+      placeholder.style.display = "none";
+      canvas.style.display = "block";
 
       try {
         await initFaceMesh();
@@ -603,8 +611,6 @@
       }
 
       state.cameraActive = true;
-      placeholder.style.display = "none";
-      canvas.style.display = "block";
       faceStatus.innerHTML = "Camera đang chạy – đang nhận diện khuôn mặt…";
 
       const btnCamera = document.getElementById("btnCamera");
@@ -640,6 +646,7 @@
     function stopCamera() {
       cancelAnimationFrame(rafId);
       rafId = null;
+      isSendingFrame = false;
       if (state.faceMesh) {
         try { state.faceMesh.close(); } catch (e) {}
         state.faceMesh = null;
@@ -650,6 +657,7 @@
         stream = null;
       }
       video.srcObject = null;
+      video.style.display = "none";
       state.cameraActive = false;
 
       const btnCamera = document.getElementById("btnCamera");
@@ -670,8 +678,11 @@
 
     function animate() {
       if (!state.cameraActive) return;
-      if (state.faceMesh && video.readyState >= 2) {
-        state.faceMesh.send({ image: video });
+      if (state.faceMesh && video.readyState >= 2 && !isSendingFrame) {
+        isSendingFrame = true;
+        state.faceMesh.send({ image: video })
+          .catch(() => {})
+          .finally(() => { isSendingFrame = false; });
       }
       applyFaceMeshTracking();
       render();
@@ -718,7 +729,6 @@
         ctx.drawImage(state.userImg, 0, 0, canvas.width, canvas.height);
       }
 
-      // Che tóc thật trước khi vẽ tóc mới (giống hiệu ứng thay thế tóc)
       if (state.hairRemoval && state.faceMeshLandmarks) {
         const pts = state.faceMeshLandmarks;
         const foreheadTop = pts[10];
@@ -728,16 +738,15 @@
         if (foreheadTop && leftTemple && rightTemple) {
           const w = canvas.width;
           const h = canvas.height;
-          const lx = leftTemple[0] * w;
-          const ly = leftTemple[1] * h;
-          const rx = rightTemple[0] * w;
-          const ry = rightTemple[1] * h;
-          const fx = foreheadTop[0] * w;
-          const fy = foreheadTop[1] * h;
+          const lx = leftTemple.x * w;
+          const ly = leftTemple.y * h;
+          const rx = rightTemple.x * w;
+          const ry = rightTemple.y * h;
+          const fy = foreheadTop.y * h;
           const faceHeight = Math.abs(fy - Math.max(ly, ry)) || 100;
 
           ctx.save();
-          ctx.fillStyle = "rgba(234, 195, 173, 0.75)"; // lớp che màu da (có thể thay đổi màu cho hợp da người dùng)
+          ctx.fillStyle = "rgba(234, 195, 173, 0.75)";
           ctx.beginPath();
           ctx.moveTo(lx, ly);
           ctx.lineTo((lx + rx) / 2, Math.max(0, fy - faceHeight * 0.30));
