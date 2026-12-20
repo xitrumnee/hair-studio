@@ -80,7 +80,7 @@
       main { grid-template-columns: 1fr; padding: 12px; }
     }
 
-    /* Vùng hiển thị ảnh + tóc */
+    /* Vùng hiển thị ảnh + tóc (đã sửa giữ nguyên tỉ lệ gốc) */
     .stage-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -94,7 +94,7 @@
     .stage-wrap {
       position: relative;
       width: 100%;
-      aspect-ratio: 3 / 4;
+      min-height: 360px;
       max-height: 70vh;
       background: #0b0d11;
       border: 1px dashed var(--border);
@@ -117,12 +117,11 @@
 
     #previewCanvas {
       max-width: 100%;
-      max-height: 100%;
+      max-height: 70vh;
       width: auto;
       height: auto;
       display: none;
       cursor: grab;
-    }
     }
     #previewCanvas:active { cursor: grabbing; }
 
@@ -157,7 +156,6 @@
     }
     .btn.primary:hover { background: var(--accent-hover); }
 
-    /* Input file ẩn đúng chuẩn (không dùng display:none để tránh lỗi một số trình duyệt mobile) */
     .sr-file-input {
       position: fixed;
       top: -9999px;
@@ -167,7 +165,6 @@
       height: 1px;
     }
 
-    /* Bảng điều khiển bên phải */
     .sidebar {
       display: flex;
       flex-direction: column;
@@ -291,7 +288,6 @@
   </header>
 
   <main>
-    <!-- Khu vực ảnh chính -->
     <section class="stage-card">
       <div class="stage-wrap" id="stageWrap">
         <div class="placeholder" id="placeholder">
@@ -301,7 +297,6 @@
         <canvas id="previewCanvas"></canvas>
       </div>
 
-      <!-- Input file sửa lỗi không chọn được ảnh -->
       <input
         id="fileInput"
         class="sr-file-input"
@@ -321,9 +316,7 @@
       </div>
     </section>
 
-    <!-- Cột bên phải -->
     <aside class="sidebar">
-      <!-- Trạng thái phân tích dáng mặt (chỉ hiện sau khi có ảnh) -->
       <div class="card">
         <h3>Phân tích dáng mặt</h3>
         <p class="face-status" id="faceStatus">
@@ -331,13 +324,11 @@
         </p>
       </div>
 
-      <!-- Bộ 8 kiểu tóc -->
       <div class="card">
         <h3>Bộ 8 kiểu tóc</h3>
         <div class="hair-grid" id="hairGrid"></div>
       </div>
 
-      <!-- Chỉnh sửa nâng cao -->
       <div class="card advanced-only">
         <h3>Chỉnh sửa nâng cao</h3>
         <div class="control-row">
@@ -365,16 +356,15 @@
   </main>
 
   <script>
-    // Danh sách 8 kiểu tóc đúng theo file bạn gửi
     const HAIRSTYLES = [
-      { id: "voluminous",       name: "Voluminous",       desc: "Phồng, gọn",      src: "assets/voluminous.jpg" },
-      { id: "two-block",        name: "Two Block",        desc: "Trẻ trung",       src: "assets/two-block.jpg" },
-      { id: "swept-back",       name: "Swept Back",       desc: "Vuốt ngược",      src: "assets/swept-back.jpg" },
-      { id: "layer",            name: "Layer",            desc: "Dài vừa, tự nhiên", src: "assets/layer.jpg" },
-      { id: "crew-cut",         name: "Crew Cut",         desc: "Ngắn gọn",        src: "assets/crew-cut.jpg" },
-      { id: "classic-sidepart", name: "Classic Side Part",desc: "Lịch lãm",        src: "assets/classic-sidepart.jpg" },
-      { id: "textured",         name: "Textured Crop",    desc: "Bụi bặm",         src: "assets/textured.jpg" },
-      { id: "side-part",        name: "Side Part",        desc: "Cân đối",         src: "assets/side-part.jpg" }
+      { id: "voluminous",       name: "Voluminous",        desc: "Phồng, gọn",       src: "assets/voluminous.jpg" },
+      { id: "two-block",        name: "Two Block",         desc: "Trẻ trung",        src: "assets/two-block.jpg" },
+      { id: "swept-back",       name: "Swept Back",        desc: "Vuốt ngược",       src: "assets/swept-back.jpg" },
+      { id: "layer",            name: "Layer",             desc: "Dài vừa, tự nhiên", src: "assets/layer.jpg" },
+      { id: "crew-cut",         name: "Crew Cut",          desc: "Ngắn gọn",         src: "assets/crew-cut.jpg" },
+      { id: "classic-sidepart", name: "Classic Side Part", desc: "Lịch lãm",         src: "assets/classic-sidepart.jpg" },
+      { id: "textured",         name: "Textured Crop",     desc: "Bụi bặm",          src: "assets/textured.jpg" },
+      { id: "side-part",        name: "Side Part",         desc: "Cân đối",          src: "assets/side-part.jpg" }
     ];
 
     const state = {
@@ -382,14 +372,14 @@
       hairImg: null,
       processedHairCanvas: null,
       selectedId: HAIRSTYLES[0].id,
-      x: 0.5,        // tỉ lệ theo chiều rộng canvas
-      y: 0.28,       // tỉ lệ theo chiều cao canvas
+      x: 0.5,
+      y: 0.28,
       scale: 1.0,
       rotate: 0,
       opacity: 1.0,
       flip: false,
       threshold: 24,
-      useKeyout: true, // true = tự xóa nền đen cho JPG, false = giữ nguyên alpha của PNG
+      useKeyout: true,
       dragging: false,
       lastX: 0,
       lastY: 0
@@ -403,7 +393,6 @@
     const faceStatus = document.getElementById("faceStatus");
     const hairGrid = document.getElementById("hairGrid");
 
-    // Chuyển chế độ Đơn giản / Nâng cao
     const btnSimple = document.getElementById("btnSimple");
     const btnAdvanced = document.getElementById("btnAdvanced");
     btnSimple.addEventListener("click", () => {
@@ -417,7 +406,6 @@
       btnSimple.classList.remove("active");
     });
 
-    // Dựng lưới 8 kiểu tóc
     HAIRSTYLES.forEach((style) => {
       const item = document.createElement("div");
       item.className = "hair-item" + (style.id === state.selectedId ? " active" : "");
@@ -441,19 +429,17 @@
 
     function loadHairImage(src) {
       const img = new Image();
-      img.crossOrigin = "anonymous";
       img.onload = () => {
         state.hairImg = img;
         processHairAlpha();
         render();
       };
       img.onerror = () => {
-        console.warn("Không tìm thấy file ảnh tóc:", src);
+        console.error("Không tải được ảnh tóc:", src);
       };
       img.src = src;
     }
 
-    // Tự động khử nền đen cho ảnh .jpg (không ảnh hưởng nếu bạn đổi sang .png trong suốt)
     function processHairAlpha() {
       if (!state.hairImg) return;
       const off = document.createElement("canvas");
@@ -463,28 +449,28 @@
       octx.drawImage(state.hairImg, 0, 0);
 
       if (state.useKeyout && state.threshold > 0) {
-        const imgData = octx.getImageData(0, 0, off.width, off.height);
-        const d = imgData.data;
-        const t = state.threshold;
-        const feather = t + 28;
+        try {
+          const imgData = octx.getImageData(0, 0, off.width, off.height);
+          const d = imgData.data;
+          const t = state.threshold;
+          const feather = t + 28;
 
-        for (let i = 0; i < d.length; i += 4) {
-          const r = d[i], g = d[i + 1], b = d[i + 2];
-          const lum = Math.max(r, g, b);
-          if (lum <= t) {
-            d[i + 3] = 0;
-          } else if (lum < feather) {
-            const alpha = (lum - t) / (feather - t);
-            d[i + 3] = Math.round(d[i + 3] * alpha);
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = Math.max(d[i], d[i + 1], d[i + 2]);
+            if (lum <= t) {
+              d[i + 3] = 0;
+            } else if (lum < feather) {
+              d[i + 3] = Math.round(d[i + 3] * ((lum - t) / (feather - t)));
+            }
           }
+          octx.putImageData(imgData, 0, 0);
+        } catch (err) {
+          console.warn("Không khử nền được bằng canvas, hiển thị ảnh gốc:", err);
         }
-        octx.putImageData(imgData, 0, 0);
       }
-
       state.processedHairCanvas = off;
     }
 
-    // Sửa lỗi chọn ảnh: reset value trước khi mở hộp thoại để chọn lại cùng 1 ảnh vẫn kích hoạt change
     uploadLabel.addEventListener("click", () => {
       fileInput.value = "";
     });
@@ -503,7 +489,6 @@
           placeholder.style.display = "none";
           canvas.style.display = "block";
 
-          // Chỉ cập nhật trạng thái sau khi đã có ảnh thật
           faceStatus.innerHTML = `Đã nạp ảnh thành công (<strong>${img.naturalWidth} × ${img.naturalHeight}px</strong>). Hãy chọn kiểu tóc bên dưới hoặc kéo trực tiếp để căn chỉnh.`;
           render();
         };
@@ -533,7 +518,6 @@
       }
     }
 
-    // Kéo thả tóc trực tiếp trên canvas (hỗ trợ cả chuột & cảm ứng điện thoại)
     function getPointerPos(e) {
       const rect = canvas.getBoundingClientRect();
       return {
@@ -564,7 +548,6 @@
     canvas.addEventListener("pointerup", () => { state.dragging = false; });
     canvas.addEventListener("pointercancel", () => { state.dragging = false; });
 
-    // Thanh trượt Nâng cao
     const ctrlScale = document.getElementById("ctrlScale");
     const ctrlRotate = document.getElementById("ctrlRotate");
     const ctrlOpacity = document.getElementById("ctrlOpacity");
@@ -631,7 +614,6 @@
       link.click();
     });
 
-    // Nạp sẵn kiểu tóc đầu tiên
     loadHairImage(HAIRSTYLES[0].src);
   </script>
 </body>
