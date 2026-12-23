@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./auth/account.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <div id="app"></div>
@@ -120,6 +121,15 @@
         window.location.hash = hash;
       }
 
+      async function createNoncePair() {
+        const raw = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+        const hashed = Array.from(new Uint8Array(buf))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+        return { raw, hashed };
+      }
+
       async function loadUserData() {
         if (!sb || !state.session?.user) return;
         const uid = state.session.user.id;
@@ -198,7 +208,7 @@
                 <button type="submit" class="btn btn-primary btn-full" id="login-submit">Đăng nhập</button>
               </form>
               <div class="divider-text">hoặc</div>
-              <button type="button" class="btn btn-secondary btn-full" id="google-btn">Tiếp tục với Google</button>
+              <div id="google-btn-wrap" style="display:flex;justify-content:center;min-height:44px;"></div>
               <p style="margin:18px 0 0;text-align:center;font-size:0.88rem;color:var(--text-muted);">
                 Chưa có tài khoản? <a href="#register">Đăng ký ngay</a>
               </p>
@@ -207,13 +217,48 @@
 
         bindPasswordToggles();
 
-        document.getElementById("google-btn").onclick = async () => {
-          const { error } = await sb.auth.signInWithOAuth({
-            provider: "google",
-            options: { redirectTo: `${window.location.origin}${window.location.pathname}#dashboard` },
+        async function mountGoogleButton() {
+          const wrap = document.getElementById("google-btn-wrap");
+          if (!wrap) return;
+          if (!cfg.GOOGLE_CLIENT_ID || cfg.GOOGLE_CLIENT_ID.includes("YOUR_GOOGLE_CLIENT_ID")) {
+            wrap.innerHTML = `<span style="font-size:0.84rem;color:var(--text-muted);">Chưa điền GOOGLE_CLIENT_ID trong auth/config.js</span>`;
+            return;
+          }
+          if (!window.google?.accounts?.id) {
+            setTimeout(mountGoogleButton, 150);
+            return;
+          }
+
+          const { raw, hashed } = await createNoncePair();
+          window.google.accounts.id.initialize({
+            client_id: cfg.GOOGLE_CLIENT_ID,
+            nonce: hashed,
+            callback: async (response) => {
+              const { data, error } = await sb.auth.signInWithIdToken({
+                provider: "google",
+                token: response.credential,
+                nonce: raw,
+              });
+              if (error) {
+                showAlert("auth-alert", error.message);
+                return;
+              }
+              state.session = data.session;
+              await loadUserData();
+              navigate("#dashboard");
+            },
           });
-          if (error) showAlert("auth-alert", error.message);
-        };
+
+          window.google.accounts.id.renderButton(wrap, {
+            theme: "filled_black",
+            size: "large",
+            text: "continue_with",
+            shape: "rectangular",
+            width: Math.min(360, Math.max(240, wrap.clientWidth || 360)),
+          });
+        }
+
+        mountGoogleButton();
 
         document.getElementById("login-form").onsubmit = async (e) => {
           e.preventDefault();
