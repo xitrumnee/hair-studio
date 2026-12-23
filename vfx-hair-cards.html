@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff6ee" />
+  <title>Atelier Hair — 3D Hair Cards & Kajiya-Kay VFX</title>
+  <style>
+    :root {
+      --bg: #fff8f2;
+      --accent: #f0600e;
+      --accent-text: #c2410c;
+      --glass: rgba(255, 255, 255, 0.76);
+      --glass-border: rgba(255, 255, 255, 0.88);
+      --text: #1c1410;
+      --muted: #6f5a4f;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      font-family: var(--font);
+      background:
+        radial-gradient(65% 50% at 15% 12%, rgba(255, 146, 60, 0.28) 0%, rgba(255, 146, 60, 0) 70%),
+        radial-gradient(55% 45% at 88% 85%, rgba(255, 178, 110, 0.30) 0%, rgba(255, 178, 110, 0) 72%),
+        linear-gradient(155deg, #fffaf5 0%, #fff0e2 100%);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    #webcam {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: none;
+      z-index: 1;
+    }
+    #three-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      touch-action: none;
+    }
+    #three-canvas.mirror {
+      transform: scaleX(-1);
+      pointer-events: none;
+    }
+    .grain {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0.03;
+      background-image: radial-gradient(rgba(28, 20, 16, 0.7) 0.5px, transparent 0.5px);
+      background-size: 4px 4px;
+    }
+    .hud-top {
+      position: absolute;
+      top: calc(12px + env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .glass-pill {
+      pointer-events: auto;
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(185%);
+      -webkit-backdrop-filter: blur(18px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 30px -16px rgba(178, 70, 0, 0.25), inset 0 1px 0 #fff;
+      border-radius: 18px;
+      padding: 8px 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .brand-title { font-weight: 700; font-size: 13px; letter-spacing: -0.01em; }
+    .brand-title span { color: var(--accent); }
+    .telemetry {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-bottom {
+      position: absolute;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: min(96vw, 760px);
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(195%);
+      -webkit-backdrop-filter: blur(22px) saturate(195%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 18px 40px -20px rgba(178, 70, 0, 0.28), inset 0 1.5px 0 #fff;
+      border-radius: 24px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .style-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .style-strip::-webkit-scrollbar { display: none; }
+    .style-btn {
+      flex: 0 0 auto;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 160ms ease;
+    }
+    .style-btn.active {
+      background: linear-gradient(180deg, #ff852e 0%, #ef5907 100%);
+      border-color: rgba(255, 212, 178, 0.7);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 6px 16px -6px rgba(234, 88, 12, 0.45);
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn {
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 3px 10px -4px rgba(178, 70, 0, 0.16);
+      transition: 160ms ease;
+    }
+    .btn.primary {
+      background: linear-gradient(180deg, #ff852e 0%, #ef5907 100%);
+      color: #fff;
+      font-weight: 600;
+      border-color: rgba(255, 212, 178, 0.65);
+    }
+    .btn.active {
+      background: rgba(255, 122, 26, 0.18);
+      border-color: rgba(240, 96, 14, 0.55);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+    .color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      padding: 4px 10px 4px 6px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .color-chip input[type="color"] {
+      width: 20px;
+      height: 20px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-radius: 50%;
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <video id="webcam" autoplay playsinline muted></video>
+    <canvas id="three-canvas"></canvas>
+    <div class="grain"></div>
+
+    <div class="hud-top">
+      <div class="glass-pill">
+        <div class="brand-title">Atelier <span>Hair</span> · 3D VFX</div>
+        <div id="status" style="color:var(--muted);font-size:11px;">Chế độ xem 3D · Kéo để xoay đầu thử</div>
+      </div>
+      <div class="glass-pill telemetry" id="telemetry">
+        Shader: Kajiya-Kay<br />
+        Light: 100% · Trung tính
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="style-strip" id="styleStrip" role="tablist" aria-label="8 kiểu tóc 3D"></div>
+      <div class="controls-row">
+        <div class="btn-group">
+          <button type="button" id="btnCamera" class="btn primary">Bật Camera AR</button>
+          <button type="button" id="btnOccluder" class="btn active">Che đầu: BẬT</button>
+          <button type="button" id="btnDebug" class="btn">Lưới debug</button>
+        </div>
+        <div class="btn-group">
+          <label class="color-chip">
+            <input type="color" id="hairColor" value="#241c17" />
+            <span>Màu tóc</span>
+          </label>
+          <label class="color-chip">
+            <input type="range" id="sheenRange" min="0" max="100" value="65" style="width:68px;accent-color:#f0600e;" />
+            <span>Độ bóng</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="light-sample" width="32" height="24" style="display:none;"></canvas>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { FilesetResolver, FaceLandmarker } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.17/vision_bundle.mjs';
+
+    const HAIRSTYLES = [
+      { id: 'voluminous', name: 'Voluminous', layers: 42, len: 1.05, lift: 0.28, spread: 1.05, part: 0.0, swept: -0.35, messy: 0.14 },
+      { id: 'two-block', name: 'Two Block', layers: 46, len: 1.25, lift: 0.12, spread: 1.02, part: 0.12, swept: 0.22, messy: 0.26 },
+      { id: 'swept-back', name: 'Swept Back', layers: 40, len: 1.15, lift: 0.30, spread: 0.96, part: 0.0, swept: -0.95, messy: 0.08 },
+      { id: 'layer', name: 'Layer', layers: 50, len: 1.48, lift: 0.14, spread: 1.10, part: 0.05, swept: 0.15, messy: 0.22 },
+      { id: 'crew-cut', name: 'Crew Cut', layers: 36, len: 0.56, lift: 0.08, spread: 0.92, part: 0.0, swept: -0.15, messy: 0.10 },
+      { id: 'classic-sidepart', name: 'Classic Side Part', layers: 42, len: 1.10, lift: 0.22, spread: 0.98, part: -0.58, swept: -0.45, messy: 0.07 },
+      { id: 'textured', name: 'Textured Crop', layers: 48, len: 0.88, lift: 0.10, spread: 1.00, part: 0.0, swept: 0.38, messy: 0.34 },
+      { id: 'side-part', name: 'Side Part', layers: 44, len: 1.22, lift: 0.18, spread: 1.04, part: 0.48, swept: -0.20, messy: 0.15 }
+    ];
+
+    const video = document.getElementById('webcam');
+    const canvas = document.getElementById('three-canvas');
+    const statusEl = document.getElementById('status');
+    const telemetryEl = document.getElementById('telemetry');
+    const lightCanvas = document.getElementById('light-sample');
+    const lightCtx = lightCanvas.getContext('2d', { willReadFrequently: true });
+
+    // 1. Renderer, Scene, Camera
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 1.5, 36);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.minDistance = 20;
+    controls.maxDistance = 60;
+    controls.target.set(0, 1.2, 0);
+
+    // 2. Tạo Texture sợi tóc thủ tục (Alpha + Variation Map) trên CanvasTexture
+    function createHairCardTexture() {
+      const w = 256, h = 512;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+
+      // Tạo ~150 sợi tóc mảnh với độ dày, cong và sắc độ hơi lệch nhau
+      for (let i = 0; i < 150; i++) {
+        const startX = (i / 150) * w + (Math.random() - 0.5) * 6;
+        const sway = (Math.random() - 0.5) * 18;
+        const endX = startX + sway;
+        const tipY = h * (0.76 + Math.random() * 0.24);
+        const lum = Math.round(180 + Math.random() * 75);
+        const width = 1.1 + Math.random() * 2.2;
+
+        const grad = ctx.createLinearGradient(startX, 0, endX, tipY);
+        grad.addColorStop(0.0, `rgba(${lum},${lum},${lum},0.0)`);
+        grad.addColorStop(0.10, `rgba(${lum},${lum},${lum},0.92)`);
+        grad.addColorStop(0.75, `rgba(${lum},${lum},${lum},0.88)`);
+        grad.addColorStop(1.0, `rgba(${lum},${lum},${lum},0.0)`);
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(startX, 0);
+        ctx.quadraticCurveTo(startX + sway * 0.35, tipY * 0.5, endX, tipY);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    const hairTexture = createHairCardTexture();
+
+    // 3. GLSL Kajiya-Kay Anisotropic Hair Shader
+    const hairUniforms = {
+      uMap: { value: hairTexture },
+      uBaseColor: { value: new THREE.Color('#241c17') },
+      uSpecColor1: { value: new THREE.Color('#fff5ea') },
+      uSpecColor2: { value: new THREE.Color('#9a7352') },
+      uLightDir: { value: new THREE.Vector3(0.45, 0.72, 0.65).normalize() },
+      uLightColor: { value: new THREE.Color('#ffffff') },
+      uAmbient: { value: 0.42 },
+      uSheen: { value: 0.65 },
+      uTime: { value: 0.0 },
+      uSway: { value: 0.0 }
+    };
+
+    const hairMaterial = new THREE.ShaderMaterial({
+      uniforms: hairUniforms,
+      vertexShader: /* glsl */`
+        uniform float uTime;
+        uniform float uSway;
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vTangent;
+        varying vec3 vViewPos;
+
+        void main() {
+          vUv = uv;
+          vec3 pos = position;
+
+          // Ngọn tóc (uv.y nhỏ ở tip) chuyển động mềm theo quán tính & gió nhẹ
+          float tipWeight = pow(1.0 - uv.y, 1.8);
+          float breeze = sin(uTime * 1.9 + position.x * 0.45 + position.z * 0.3) * 0.08;
+          pos.x += (breeze + uSway * 1.2) * tipWeight;
+          pos.z += (breeze * 0.6 + abs(uSway) * 0.45) * tipWeight;
+
+          vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+          vViewPos = -mvPos.xyz;
+          vNormal = normalize(normalMatrix * normal);
+          // Hướng sợi tóc dọc theo trục V của Hair Card
+          vTangent = normalize(normalMatrix * vec3(0.0, -1.0, 0.0));
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: /* glsl */`
+        uniform sampler2D uMap;
+        uniform vec3 uBaseColor;
+        uniform vec3 uSpecColor1;
+        uniform vec3 uSpecColor2;
+        uniform vec3 uLightDir;
+        uniform vec3 uLightColor;
+        uniform float uAmbient;
+        uniform float uSheen;
+
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vTangent;
+        varying vec3 vViewPos;
+
+        vec3 shiftTangent(vec3 T, vec3 N, float shift) {
+          return normalize(T + shift * N);
+        }
+
+        float strandSpecular(vec3 T, vec3 V, vec3 L, float exponent) {
+          vec3 H = normalize(L + V);
+          float dotTH = dot(T, H);
+          float sinTH = sqrt(max(0.0, 1.0 - dotTH * dotTH));
+          float dirAtten = smoothstep(-1.0, 0.0, dotTH);
+          return dirAtten * pow(sinTH, exponent);
+        }
+
+        void main() {
+          vec4 tex = texture2D(uMap, vUv);
+          if (tex.a < 0.22) discard;
+
+          vec3 N = normalize(gl_FrontFacing ? vNormal : -vNormal);
+          vec3 V = normalize(vViewPos);
+          vec3 L = normalize(uLightDir);
+          vec3 T = normalize(vTangent);
+
+          // Đậm dần ở chân tóc (Ambient Occlusion tự nhiên)
+          float rootAO = mix(0.45, 1.0, smoothstep(1.0, 0.15, vUv.y));
+          float diff = clamp(mix(0.28, 1.0, dot(N, L) * 0.5 + 0.5), 0.25, 1.0);
+
+          // Kajiya-Kay Dual Specular Highlights
+          float shiftNoise = (tex.r - 0.5) * 0.22;
+          vec3 t1 = shiftTangent(T, N, -0.18 + shiftNoise);
+          vec3 t2 = shiftTangent(T, N, 0.24 + shiftNoise);
+          float spec1 = strandSpecular(t1, V, L, 72.0) * 0.55 * uSheen;
+          float spec2 = strandSpecular(t2, V, L, 22.0) * 0.38 * uSheen;
+
+          // Biến thiên sắc độ giữa từng sợi tóc
+          vec3 albedo = uBaseColor * mix(0.75, 1.18, tex.r) * rootAO;
+          vec3 color = albedo * (uAmbient + diff * uLightColor * 0.78);
+          color += uSpecColor1 * spec1 * uLightColor;
+          color += uSpecColor2 * spec2 * uLightColor;
+
+          // Fresnel viền ánh sáng nhẹ cho cảm giác độ dày 3D
+          float fresnel = pow(1.0 - max(0.0, dot(N, V)), 3.0) * 0.16 * uSheen;
+          color += uLightColor * fresnel;
+
+          gl_FragColor = vec4(color, tex.a);
+        }
+      `,
+      side: THREE.DoubleSide,
+      transparent: false,
+      depthWrite: true,
+      alphaTest: 0.22
+    });
+
+    // 4. Head Anchor, Occluder & Contact Shadow
+    const headAnchor = new THREE.Group();
+    scene.add(headAnchor);
+
+    // Ở chế độ Preview 3D, vẽ mô hình đầu trung tính màu da mờ để test góc xoay
+    const previewHeadGeo = new THREE.SphereGeometry(7.8, 32, 24);
+    previewHeadGeo.scale(0.84, 1.08, 0.94);
+    const previewHeadMat = new THREE.MeshStandardMaterial({
+      color: 0xe6c7b4,
+      roughness: 0.78,
+      metalness: 0.0
+    });
+    const previewHead = new THREE.Mesh(previewHeadGeo, previewHeadMat);
+    previewHead.position.set(0, 0.2, -0.8);
+    headAnchor.add(previewHead);
+
+    // Invisible Head Occluder cho chế độ AR
+    const occluderGeo = new THREE.SphereGeometry(7.9, 32, 24);
+    occluderGeo.scale(0.85, 1.10, 0.95);
+    const occluderMat = new THREE.MeshBasicMaterial({
+      color: 0x00ff88,
+      colorWrite: false,
+      depthWrite: true,
+      wireframe: false
+    });
+    const headOccluder = new THREE.Mesh(occluderGeo, occluderMat);
+    headOccluder.position.set(0, 0.2, -0.8);
+    headOccluder.renderOrder = 0;
+    headAnchor.add(headOccluder);
+
+    const previewLight = new THREE.HemisphereLight(0xfffaf2, 0xd8c2b0, 1.1);
+    const dirLight = new THREE.DirectionalLight(0xfff3e4, 1.1);
+    dirLight.position.set(12, 18, 22);
+    scene.add(previewLight, dirLight);
+
+    const hairGroup = new THREE.Group();
+    headAnchor.add(hairGroup);
+
+    // Soft Contact Shadow ở chân tóc
+    const shadowCanvas = document.createElement('canvas');
+    shadowCanvas.width = 128; shadowCanvas.height = 64;
+    const sctx = shadowCanvas.getContext('2d');
+    const sg = sctx.createLinearGradient(0, 0, 0, 64);
+    sg.addColorStop(0, 'rgba(20, 12, 8, 0.42)');
+    sg.addColorStop(1, 'rgba(20, 12, 8, 0.0)');
+    sctx.fillStyle = sg;
+    sctx.fillRect(0, 0, 128, 64);
+    const contactShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(11.6, 2.8),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false })
+    );
+    contactShadow.position.set(0, 4.9, 5.4);
+    contactShadow.rotation.x = -0.22;
+    contactShadow.renderOrder = 1;
+    headAnchor.add(contactShadow);
+
+    // 5. Bộ tạo 8 kiểu tóc 3D bằng Hair Cards cong
+    function createCurvedCard(width, length, curl) {
+      const geo = new THREE.PlaneGeometry(width, length, 2, 7);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i); // +len/2 (root) -> -len/2 (tip)
+        const t = 1 - (y + length * 0.5) / length; // 0 ở gốc, 1 ở ngọn
+        const z = -Math.pow(t, 1.7) * curl - Math.abs(x) * 0.14;
+        pos.setY(i, y - length * 0.5);
+        pos.setZ(i, z);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function buildHairstyle(preset) {
+      hairGroup.clear();
+      // Deterministic pseudo-random theo từng kiểu để không bị nhảy mỗi lần chọn lại
+      let seed = preset.id.split('').reduce((a, ch) => a + ch.charCodeAt(0) * 13, 7);
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+
+      const count = preset.layers;
+      for (let i = 0; i < count; i++) {
+        const u = i / (count - 1);
+        const angle = (u - 0.5) * Math.PI * 1.42; // phủ từ thái dương trái qua đỉnh sang phải
+        const isFringe = i < count * 0.34;
+        const isCrown = !isFringe && i < count * 0.72;
+
+        const w = (isFringe ? 2.4 : 3.2) * (0.85 + rand() * 0.35);
+        const l = (isFringe ? 4.8 : isCrown ? 6.2 : 6.8) * preset.len * (0.88 + rand() * 0.25);
+        const curl = (isFringe ? 1.5 : 2.8) + preset.swept * 1.4;
+
+        const mesh = new THREE.Mesh(createCurvedCard(w, l, curl), hairMaterial);
+        const rX = 6.9 * preset.spread;
+        const rZ = 7.4;
+
+        const bias = (angle > preset.part ? 1 : -1) * 0.22;
+        const liftY = preset.lift * 4.5;
+
+        if (isFringe) {
+          mesh.position.set(
+            Math.sin(angle * 0.75) * rX * 0.78,
+            6.5 + liftY * 0.7 + rand() * 0.9,
+            Math.cos(angle * 0.75) * rZ * 0.76 + 0.6
+          );
+          mesh.rotation.order = 'YXZ';
+          mesh.rotation.y = angle * 0.65 + bias;
+          mesh.rotation.x = -0.35 - preset.swept * 0.65 + (rand() - 0.5) * preset.messy;
+          mesh.rotation.z = (rand() - 0.5) * preset.messy * 0.9;
+        } else if (isCrown) {
+          mesh.position.set(
+            Math.sin(angle) * rX * 0.85,
+            8.3 + liftY + rand() * 0.8,
+            Math.cos(angle) * rZ * 0.45 - 0.6
+          );
+          mesh.rotation.order = 'YXZ';
+          mesh.rotation.y = angle * 0.9 + bias;
+          mesh.rotation.x = -1.15 - preset.swept * 0.55 + (rand() - 0.5) * preset.messy;
+          mesh.rotation.z = (rand() - 0.5) * preset.messy;
+        } else {
+          mesh.position.set(
+            Math.sin(angle * 1.05) * rX * 0.92,
+            6.4 + rand() * 1.4,
+            -Math.abs(Math.cos(angle)) * rZ * 0.58 - 2.6
+          );
+          mesh.rotation.order = 'YXZ';
+          mesh.rotation.y = Math.PI + angle * 0.75;
+          mesh.rotation.x = -0.18 + (rand() - 0.5) * preset.messy;
+        }
+        mesh.renderOrder = isFringe ? 3 : 2;
+        hairGroup.add(mesh);
+      }
+      // Tinh chỉnh vị trí theo hướng ngược lại nếu đang dùng AR camera
+      hairGroup.position.set(0, -1.2, -1.2);
+    }
+
+    // Tạo dải nút chọn 8 kiểu tóc
+    const styleStrip = document.getElementById('styleStrip');
+    let activeStyle = HAIRSTYLES[0];
+    HAIRSTYLES.forEach((p, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'style-btn' + (idx === 0 ? ' active' : '');
+      btn.textContent = p.name;
+      btn.addEventListener('click', () => {
+        activeStyle = p;
+        styleStrip.querySelectorAll('.style-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        buildHairstyle(p);
+        statusEl.textContent = arActive ? `AR Live · ${p.name}` : `Xem 3D · ${p.name} (kéo để xoay)`;
+      });
+      styleStrip.appendChild(btn);
+    });
+    buildHairstyle(activeStyle);
+
+    // 6. Đổi màu & độ bóng shader
+    document.getElementById('hairColor').addEventListener('input', (e) => {
+      const c = new THREE.Color(e.target.value);
+      hairUniforms.uBaseColor.value.copy(c);
+      hairUniforms.uSpecColor2.value.copy(c).offsetHSL(0, -0.05, 0.28);
+    });
+    document.getElementById('sheenRange').addEventListener('input', (e) => {
+      hairUniforms.uSheen.value = Number(e.target.value) / 100;
+    });
+
+    // 7. Chế độ Camera AR (MediaPipe 6DoF + AI Environment Light)
+    let faceLandmarker = null;
+    let arActive = false;
+    let stream = null;
+    let lastVideoTime = -1;
+    let frameCount = 0;
+    let lightInfo = { lum: 100, warmth: 'Trung tính' };
+
+    const targetMatrix = new THREE.Matrix4();
+    const smoothPos = new THREE.Vector3();
+    const smoothQuat = new THREE.Quaternion();
+    const smoothScale = new THREE.Vector3(1, 1, 1);
+    const prevQuat = new THREE.Quaternion();
+    const tmpPos = new THREE.Vector3();
+    const tmpQuat = new THREE.Quaternion();
+    const tmpScale = new THREE.Vector3();
+
+    function sampleRoomLight() {
+      if (!video.videoWidth) return lightInfo;
+      lightCtx.drawImage(video, 0, 0, lightCanvas.width, lightCanvas.height);
+      const d = lightCtx.getImageData(0, 0, lightCanvas.width, lightCanvas.height).data;
+      let r = 0, g = 0, b = 0, n = d.length / 4;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+      r /= n; g /= n; b /= n;
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+      hairUniforms.uAmbient.value = THREE.MathUtils.clamp(0.28 + lum * 0.45, 0.28, 0.72);
+      hairUniforms.uLightColor.value.setRGB(
+        THREE.MathUtils.lerp(1, r / 255, 0.35),
+        THREE.MathUtils.lerp(1, g / 255, 0.35),
+        THREE.MathUtils.lerp(1, b / 255, 0.35)
+      );
+      const warmth = r > b + 12 ? 'Ấm (Vàng)' : b > r + 12 ? 'Lạnh (Xanh)' : 'Trung tính';
+      return { lum: Math.round(lum * 100), warmth };
+    }
+
+    async function toggleAR() {
+      const btn = document.getElementById('btnCamera');
+      if (arActive) {
+        arActive = false;
+        if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+        video.style.display = 'none';
+        canvas.classList.remove('mirror');
+        previewHead.visible = true;
+        headAnchor.matrixAutoUpdate = true;
+        headAnchor.position.set(0, 0, 0);
+        headAnchor.rotation.set(0, 0, 0);
+        headAnchor.scale.set(1, 1, 1);
+        headAnchor.visible = true;
+        camera.position.set(0, 1.5, 36);
+        controls.enabled = true;
+        btn.textContent = 'Bật Camera AR';
+        btn.classList.add('primary');
+        statusEl.textContent = `Xem 3D · ${activeStyle.name} (kéo để xoay)`;
+        return;
+      }
+
+      try {
+        statusEl.textContent = 'Đang tải MediaPipe Face Landmarker...';
+        if (!faceLandmarker) {
+          const vision = await FilesetResolver.forVisionTasks(
+            'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.17/wasm'
+          );
+          faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+              delegate: 'GPU'
+            },
+            runningMode: 'VIDEO',
+            numFaces: 1,
+            outputFacialTransformationMatrixes: true
+          });
+        }
+        statusEl.textContent = 'Đang mở camera...';
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        video.srcObject = stream;
+        await video.play();
+        video.style.display = 'block';
+        canvas.classList.add('mirror');
+        previewHead.visible = false;
+        controls.enabled = false;
+        camera.position.set(0, 0, 0);
+        camera.rotation.set(0, 0, 0);
+        headAnchor.matrixAutoUpdate = false;
+        arActive = true;
+        btn.textContent = 'Tắt Camera AR';
+        btn.classList.remove('primary');
+        statusEl.textContent = `AR Live · ${activeStyle.name}`;
+      } catch (err) {
+        statusEl.textContent = 'Lỗi camera: ' + err.message;
+      }
+    }
+
+    document.getElementById('btnCamera').addEventListener('click', toggleAR);
+
+    let occluderOn = true;
+    document.getElementById('btnOccluder').addEventListener('click', (e) => {
+      occluderOn = !occluderOn;
+      headOccluder.visible = occluderOn;
+      e.target.textContent = `Che đầu: ${occluderOn ? 'BẬT' : 'TẮT'}`;
+      e.target.classList.toggle('active', occluderOn);
+    });
+
+    let debugOn = false;
+    document.getElementById('btnDebug').addEventListener('click', (e) => {
+      debugOn = !debugOn;
+      occluderMat.colorWrite = debugOn;
+      occluderMat.wireframe = debugOn;
+      e.target.classList.toggle('active', debugOn);
+    });
+
+    function resize() {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const euler = new THREE.Euler();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      hairUniforms.uTime.value = now * 0.001;
+
+      if (arActive && faceLandmarker && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+        lastVideoTime = video.currentTime;
+        const res = faceLandmarker.detectForVideo(video, now);
+        if (res.facialTransformationMatrixes && res.facialTransformationMatrixes.length > 0) {
+          headAnchor.visible = true;
+          targetMatrix.fromArray(res.facialTransformationMatrixes[0].data);
+          targetMatrix.decompose(tmpPos, tmpQuat, tmpScale);
+          smoothPos.lerp(tmpPos, 0.35);
+          smoothQuat.slerp(tmpQuat, 0.32);
+          smoothScale.lerp(tmpScale, 0.35);
+          headAnchor.matrix.compose(smoothPos, smoothQuat, smoothScale);
+
+          const da = smoothQuat.angleTo(prevQuat);
+          hairUniforms.uSway.value = THREE.MathUtils.lerp(hairUniforms.uSway.value, Math.min(0.9, da * 5.0), 0.16);
+          prevQuat.copy(smoothQuat);
+
+          if (frameCount++ % 15 === 0) lightInfo = sampleRoomLight();
+          euler.setFromQuaternion(smoothQuat, 'YXZ');
+          telemetryEl.innerHTML =
+            `Light: ${lightInfo.lum}% · ${lightInfo.warmth}<br>` +
+            `Y:${Math.round(THREE.MathUtils.radToDeg(euler.y))}° P:${Math.round(THREE.MathUtils.radToDeg(euler.x))}°`;
+        } else {
+          headAnchor.visible = false;
+        }
+      } else if (!arActive) {
+        controls.update();
+        hairUniforms.uSway.value = THREE.MathUtils.lerp(hairUniforms.uSway.value, 0, 0.08);
+      }
+
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
