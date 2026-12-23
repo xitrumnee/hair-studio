@@ -7,9 +7,6 @@
 <link rel="icon" type="image/png" href="assets/logo.png?v=2" />
 <link rel="shortcut icon" type="image/png" href="assets/logo.png?v=2" />
 <link rel="apple-touch-icon" href="assets/logo.png?v=2" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
 <style>
 :root {
 --bg: #111110;
@@ -32,6 +29,7 @@
 --err-bg: rgba(134, 49, 46, 0.18);
 --err-border: rgba(196, 94, 89, 0.45);
 --err-text: #f0b8b4;
+--font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 --ease: cubic-bezier(0.2, 0, 0, 1);
 --dur: 150ms;
 }
@@ -40,7 +38,7 @@
 
 
 body {
-font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+font-family: var(--font-sans);
 background: var(--bg);
 color: var(--text);
 min-height: 100vh;
@@ -48,6 +46,7 @@ display: flex;
 flex-direction: column;
 font-weight: 400;
 -webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
 }
 
 /* Signature: viền sọc barber 3px ở mép trên */
@@ -110,9 +109,10 @@ gap: 2px;
 line-height: 1.2;
 }
 .brand-title {
-font-family: "Playfair Display", Georgia, serif;
+font-family: var(--font-sans);
 font-weight: 600;
 font-size: 18px;
+letter-spacing: -0.02em;
 color: var(--text);
 }
 .brand-title span { color: var(--accent); }
@@ -122,34 +122,6 @@ font-weight: 400;
 color: var(--muted);
 }
 
-.mode-switch {
-display: inline-flex;
-background: var(--surface);
-border: 1px solid var(--border);
-border-radius: 8px;
-padding: 4px;
-gap: 4px;
-}
-.mode-btn {
-border: none;
-background: transparent;
-color: var(--muted);
-padding: 4px 12px;
-height: 28px;
-border-radius: 6px;
-font-family: inherit;
-font-size: 12px;
-font-weight: 500;
-cursor: pointer;
-transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-.mode-btn:hover { color: var(--text); }
-.mode-btn.active {
-background: var(--surface-elev);
-color: var(--text);
-box-shadow: inset 0 0 0 1px var(--border-strong);
-}
-.mode-btn:focus-visible,
 .btn:focus-visible,
 .hair-item:focus-visible,
 .dye-item:focus-visible,
@@ -499,9 +471,10 @@ padding-bottom: 8px;
 border-bottom: 1px solid var(--border);
 }
 .card h3 {
-font-family: "Playfair Display", Georgia, serif;
+font-family: var(--font-sans);
 font-size: 16px;
-font-weight: 500;
+font-weight: 600;
+letter-spacing: -0.015em;
 color: var(--text);
 }
 .card-meta {
@@ -1235,9 +1208,6 @@ transition: background var(--dur) var(--ease), border-color var(--dur) var(--eas
 .toggle-row { display: flex; gap: 8px; margin-top: 12px; }
 .toggle-row .btn { min-height: 36px; padding: 8px 12px; font-size: 12px; min-width: 0; flex: 1; }
 
-.advanced-only { display: none; }
-body.mode-advanced .advanced-only { display: block; }
-
 .hint {
 font-size: 11px;
 color: var(--muted);
@@ -1257,7 +1227,7 @@ color: var(--muted);
 <!-- MediaPipe Face Mesh (defer để không chặn hiển thị giao diện ban đầu) -->
 <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@latest" crossorigin="anonymous"></script>
 </head>
-<body class="mode-simple">
+<body>
 <div class="barber-stripe" aria-hidden="true"></div>
 
 <header>
@@ -1269,11 +1239,6 @@ color: var(--muted);
 <div class="brand-title">Atelier <span>Hair</span></div>
 <div class="brand-sub">Barbershop &amp; 3D Studio</div>
 </div>
-</div>
-
-<div class="mode-switch" role="group" aria-label="Chế độ giao diện">
-<button type="button" class="mode-btn active" id="btnSimple">Đơn giản</button>
-<button type="button" class="mode-btn" id="btnAdvanced">Nâng cao</button>
 </div>
 </header>
 
@@ -1628,8 +1593,8 @@ Lưu ý: Chỉ khi bạn bấm <strong>Ghép tóc bằng AI</strong>, ảnh châ
 <p class="hint">Bật Theo dõi mặt để khớp theo đầu, bật Che tóc thật để che tóc gốc trước khi vẽ</p>
 </div>
 
-<!-- Chỉnh nâng cao -->
-<div class="card advanced-only">
+<!-- Hòa trộn & khử nền trắng -->
+<div class="card">
 <div class="card-head">
 <h3>Hòa trộn &amp; khử nền trắng</h3>
 </div>
@@ -1929,19 +1894,6 @@ const dyeHexInput = document.getElementById("dyeHexInput");
 const dyeRecentWrap = document.getElementById("dyeRecentWrap");
 const dyeRecentRow = document.getElementById("dyeRecentRow");
 const video = document.getElementById("cameraVideo");
-
-const btnSimple = document.getElementById("btnSimple");
-const btnAdvanced = document.getElementById("btnAdvanced");
-btnSimple.addEventListener("click", () => {
-document.body.className = "mode-simple";
-btnSimple.classList.add("active");
-btnAdvanced.classList.remove("active");
-});
-btnAdvanced.addEventListener("click", () => {
-document.body.className = "mode-advanced";
-btnAdvanced.classList.add("active");
-btnSimple.classList.remove("active");
-});
 
 // Dựng danh sách 8 kiểu tóc
 const hairFrag = document.createDocumentFragment();
