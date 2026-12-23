@@ -3,7 +3,7 @@ window.ATELIER_CONFIG = {
   // Lấy tại: Supabase Dashboard -> Project Settings -> API
   SUPABASE_URL: "https://votciitgsvncslixtznu.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_MadPHvDy3jgD8jTvjTsckg_HNiwznml",
-  GOOGLE_CLIENT_ID: "433047498401-4iu9rtn8mtgu6hthra4t3ch2ctk58peq.apps.googleusercontent.com"
+  GOOGLE_CLIENT_ID: "433047498401-4iu9rtn8mtgu6hthra4t3ch2ctk58peq.apps.googleusercontent.com",
 
   // Đường dẫn trang chính và trang tài khoản (hoạt động cả local & GitHub Pages)
   STUDIO_PAGE: "./index.html",
