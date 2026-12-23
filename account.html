@@ -1,151 +1,1852 @@
-/* ==================== THEME LIQUID GLASS (ĐỒNG BỘ INDEX.HTML) ==================== */
-:root {
-  --bg: #e9edf3;
-  --surface: rgba(255, 255, 255, 0.56);
-  --surface-subtle: rgba(255, 255, 255, 0.42);
-  --surface-hover: rgba(255, 255, 255, 0.76);
-  --border: rgba(255, 255, 255, 0.68);
-  --border-strong: rgba(24, 30, 40, 0.12);
-  --glass-blur: blur(22px) saturate(165%);
-  --glass-shadow: 0 8px 28px rgba(31, 41, 55, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.32);
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#eef1f6" />
+  <title>Tài khoản — 3D Hair Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./auth/account.css" />
+  <style>
+    /* ==================== THEME LIQUID GLASS (ĐỒNG BỘ INDEX.HTML) ==================== */
+    :root {
+      --bg: #e9edf3;
+      --surface: rgba(255, 255, 255, 0.56);
+      --surface-subtle: rgba(255, 255, 255, 0.42);
+      --surface-hover: rgba(255, 255, 255, 0.78);
+      --border: rgba(255, 255, 255, 0.68);
+      --border-strong: rgba(24, 30, 40, 0.14);
+      --glass-blur: blur(22px) saturate(165%);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(255, 255, 255, 0.32);
+      --shadow-xs: 0 2px 10px rgba(31, 41, 55, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --shadow-sm: 0 8px 28px rgba(31, 41, 55, 0.08), var(--glass-highlight);
 
-  --text: #14171c;
-  --text-secondary: #3f4754;
-  --muted: #5d6675;
+      --text: #14171c;
+      --text-secondary: #3f4754;
+      --text-muted: #5d6675;
 
-  --accent: #b4471a;
-  --accent-hover: #9c3b13;
-  --accent-text: #963711;
-  --accent-soft: rgba(180, 71, 26, 0.12);
-  --accent-border: rgba(180, 71, 26, 0.36);
-  --danger: #8c2424;
+      --accent: #b4471a;
+      --accent-hover: #9c3b13;
+      --accent-text: #963711;
+      --accent-soft: rgba(180, 71, 26, 0.12);
+      --accent-border: rgba(180, 71, 26, 0.36);
 
-  --r-card: 20px;
-  --r-ctrl: 10px;
-  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
+      --ok-bg: rgba(238, 246, 241, 0.85);
+      --ok-border: rgba(31, 122, 76, 0.28);
+      --ok-text: #175938;
+      --danger: #8c2424;
+      --danger-bg: rgba(250, 239, 239, 0.88);
+      --danger-border: rgba(166, 50, 50, 0.28);
+      --warn-bg: rgba(254, 243, 199, 0.82);
+      --warn-border: rgba(180, 83, 9, 0.26);
+      --warn-text: #92400e;
 
-body {
-  font-family: var(--font-sans);
-  background: var(--bg) !important;
-  color: var(--text) !important;
-  min-height: 100vh;
-  position: relative;
-}
+      --r-card: 20px;
+      --r-inner: 14px;
+      --r-ctrl: 10px;
+      --r-sm: 8px;
 
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(640px circle at 10% 12%, rgba(164, 198, 255, 0.58), transparent 62%),
-    radial-gradient(560px circle at 88% 18%, rgba(255, 214, 190, 0.5), transparent 60%),
-    radial-gradient(680px circle at 72% 88%, rgba(184, 224, 218, 0.48), transparent 64%),
-    linear-gradient(135deg, #f3f6fb 0%, #e7edf5 52%, #efeae6 100%);
-}
+      --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur: 150ms;
+    }
 
-/* Sidebar trái */
-.sidebar,
-aside {
-  background: rgba(255, 255, 255, 0.50) !important;
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border-right: 1px solid rgba(255, 255, 255, 0.72) !important;
-  box-shadow: 4px 0 24px rgba(31, 41, 55, 0.05);
-}
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-.nav-item,
-aside a,
-aside button {
-  color: var(--text-secondary);
-  border-radius: var(--r-ctrl);
-}
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
 
-.nav-item:hover,
-aside a:hover {
-  background: var(--surface-hover);
-  color: var(--text);
-}
+    body {
+      font-family: var(--font-sans) !important;
+      background: var(--bg) !important;
+      color: var(--text) !important;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: clip;
+    }
 
-.nav-item.active,
-aside a.active {
-  background: var(--accent-soft) !important;
-  color: var(--accent-text) !important;
-  border: 1px solid var(--accent-border) !important;
-  font-weight: 600;
-}
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(640px circle at 10% 12%, rgba(164, 198, 255, 0.58), transparent 62%),
+        radial-gradient(560px circle at 88% 18%, rgba(255, 214, 190, 0.5), transparent 60%),
+        radial-gradient(680px circle at 72% 88%, rgba(184, 224, 218, 0.48), transparent 64%),
+        linear-gradient(135deg, #f3f6fb 0%, #e7edf5 52%, #efeae6 100%);
+    }
 
-.logout-btn,
-.nav-logout {
-  color: var(--danger) !important;
-}
+    a {
+      color: var(--accent-text);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
 
-/* Thanh trên cùng (Topbar) */
-.topbar,
-header {
-  background: rgba(255, 255, 255, 0.52) !important;
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.72) !important;
-  color: var(--text) !important;
-}
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid var(--border-strong);
+      padding: 1px 6px;
+      border-radius: 6px;
+      color: var(--text-secondary);
+    }
 
-/* Thẻ thống kê & thẻ Hoạt động gần đây */
-.card,
-.stat-card,
-.panel,
-.activity-card {
-  background: var(--surface) !important;
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--border) !important;
-  border-radius: var(--r-card) !important;
-  box-shadow: var(--glass-shadow) !important;
-  color: var(--text) !important;
-}
+    .hidden {
+      display: none !important;
+    }
 
-.stat-label,
-.muted,
-.subtitle {
-  color: var(--muted) !important;
-}
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-/* Nút chính (Try New Hairstyle) & nút phụ */
-.btn-primary,
-button.primary,
-a.primary {
-  background: linear-gradient(180deg, #c65322 0%, #b4471a 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.35) !important;
-  color: #ffffff !important;
-  border-radius: var(--r-ctrl) !important;
-  box-shadow: 0 6px 18px rgba(180, 71, 26, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
-}
+    /* Brand */
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: var(--text) !important;
+      text-decoration: none !important;
+    }
 
-.btn,
-.btn-secondary,
-.badge {
-  background: rgba(255, 255, 255, 0.58) !important;
-  border: 1px solid rgba(255, 255, 255, 0.78) !important;
-  color: var(--text) !important;
-  border-radius: var(--r-ctrl);
-  box-shadow: 0 2px 10px rgba(31, 41, 55, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
-}
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #c65322 0%, #b4471a 100%);
+      box-shadow: 0 0 0 3px rgba(180, 71, 26, 0.16);
+      flex-shrink: 0;
+    }
 
-.badge-free,
-.plan-badge {
-  background: var(--accent-soft) !important;
-  border: 1px solid var(--accent-border) !important;
-  color: var(--accent-text) !important;
-  border-radius: 999px;
-}
+    /* Auth Shell */
+    .auth-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
 
-.btn:hover,
-.btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.84) !important;
-}
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface) !important;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border) !important;
+      border-radius: var(--r-card) !important;
+      box-shadow: var(--shadow-sm) !important;
+      padding: 28px 24px;
+    }
+
+    .auth-title {
+      margin: 18px 0 6px;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .auth-subtitle {
+      margin: 0 0 20px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Inputs & Fields */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input,
+    .select {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--r-ctrl) !important;
+      border: 1px solid var(--border-strong) !important;
+      background: rgba(255, 255, 255, 0.56) !important;
+      color: var(--text) !important;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+    }
+
+    .input-wrap .input {
+      padding-right: 54px;
+    }
+
+    .input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input:focus,
+    .select:focus {
+      background: rgba(255, 255, 255, 0.82) !important;
+      border-color: var(--accent) !important;
+    }
+
+    .pw-toggle {
+      position: absolute;
+      right: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pw-toggle:hover {
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--text);
+    }
+
+    .pw-meter {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(24, 30, 40, 0.1);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .pw-meter-bar {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      transition: width 180ms ease, background-color 180ms ease;
+    }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .checkbox-row input {
+      accent-color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .divider-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .divider-text::before,
+    .divider-text::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(24, 30, 40, 0.1);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 8px 14px;
+      border-radius: var(--r-ctrl) !important;
+      border: 1px solid rgba(255, 255, 255, 0.78) !important;
+      background: rgba(255, 255, 255, 0.58) !important;
+      color: var(--text) !important;
+      box-shadow: var(--shadow-xs) !important;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-decoration: none !important;
+      cursor: pointer;
+      transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform 100ms var(--ease);
+    }
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.84) !important;
+      border-color: rgba(255, 255, 255, 0.96) !important;
+    }
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #c65322 0%, #b4471a 100%) !important;
+      border-color: rgba(255, 255, 255, 0.35) !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 18px rgba(180, 71, 26, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #b84b1d 0%, #9c3b13 100%) !important;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.58) !important;
+      color: var(--text) !important;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg) !important;
+      border-color: var(--danger-border) !important;
+      color: var(--danger) !important;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(245, 224, 224, 0.95) !important;
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: var(--r-sm) !important;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Alerts & Toast */
+    .alert {
+      padding: 10px 12px;
+      border-radius: var(--r-ctrl);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .alert-error {
+      background: var(--danger-bg) !important;
+      border-color: var(--danger-border) !important;
+      color: var(--danger) !important;
+    }
+    .alert-success {
+      background: var(--ok-bg) !important;
+      border-color: var(--ok-border) !important;
+      color: var(--ok-text) !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 2000;
+      padding: 12px 16px;
+      border-radius: var(--r-ctrl);
+      background: rgba(255, 255, 255, 0.84) !important;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-strong);
+      color: var(--text) !important;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.50) !important;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-right: 1px solid rgba(255, 255, 255, 0.72) !important;
+      box-shadow: 4px 0 24px rgba(31, 41, 55, 0.05);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      transition: width 180ms var(--ease);
+    }
+
+    .sidebar.collapsed {
+      width: 78px;
+    }
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .nav-label {
+      display: none;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--r-ctrl) !important;
+      border: 1px solid transparent !important;
+      background: transparent !important;
+      color: var(--text-secondary) !important;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+    .nav-item:hover {
+      background: var(--surface-hover) !important;
+      color: var(--text) !important;
+    }
+    .nav-item.active {
+      background: var(--accent-soft) !important;
+      color: var(--accent-text) !important;
+      border-color: var(--accent-border) !important;
+      font-weight: 600;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 23, 28, 0.25);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+    }
+    .sidebar-overlay.show {
+      display: block;
+    }
+
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 58px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.54) !important;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.72) !important;
+      box-shadow: 0 4px 20px rgba(31, 41, 55, 0.04);
+    }
+
+    .content {
+      padding: 28px 28px 44px;
+      max-width: 1120px;
+      width: 100%;
+    }
+
+    .page-title {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .page-subtitle {
+      margin: 0 0 22px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface) !important;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border) !important;
+      border-radius: var(--r-card) !important;
+      box-shadow: var(--shadow-sm) !important;
+      padding: 20px;
+      color: var(--text) !important;
+    }
+
+    .grid-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted) !important;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--text) !important;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grid-plans {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .plan-card.current {
+      border-color: var(--accent-border) !important;
+      box-shadow: 0 10px 28px rgba(180, 71, 26, 0.12), var(--glass-highlight) !important;
+    }
+
+    .plan-price {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 10px 0 6px;
+    }
+
+    .plan-features {
+      margin: 0 0 16px;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(24, 30, 40, 0.1);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #c65322, #b4471a);
+    }
+
+    /* Badges & Avatar */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.56);
+      color: var(--text-secondary);
+    }
+    .badge-accent {
+      background: var(--accent-soft) !important;
+      border-color: var(--accent-border) !important;
+      color: var(--accent-text) !important;
+    }
+    .badge-success {
+      background: var(--ok-bg) !important;
+      border-color: var(--ok-border) !important;
+      color: var(--ok-text) !important;
+    }
+    .badge-warning {
+      background: var(--warn-bg) !important;
+      border-color: var(--warn-border) !important;
+      color: var(--warn-text) !important;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-xs);
+      flex-shrink: 0;
+    }
+    .avatar-lg {
+      width: 72px;
+      height: 72px;
+    }
+
+    /* History */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .history-card {
+      background: rgba(255, 255, 255, 0.52) !important;
+      border: 1px solid rgba(255, 255, 255, 0.72) !important;
+      border-radius: var(--r-inner) !important;
+      overflow: hidden;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .history-thumbs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      background: rgba(24, 30, 40, 0.06);
+      aspect-ratio: 16 / 10;
+    }
+    .history-thumbs img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .history-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Before/After compare */
+    .ba-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--r-inner);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: rgba(235, 240, 248, 0.55);
+    }
+    .ba-wrap img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .ba-after {
+      clip-path: inset(0 0 0 50%);
+    }
+    .ba-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: #ffffff;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+    }
+    .ba-label {
+      position: absolute;
+      top: 10px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(20, 23, 28, 0.68);
+      color: #ffffff;
+      font-size: 0.75rem;
+      pointer-events: none;
+    }
+    .ba-label-left { left: 10px; }
+    .ba-label-right { right: 10px; }
+    .ba-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      margin: 0;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1500;
+      background: rgba(20, 23, 28, 0.28);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.82) !important;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid rgba(255, 255, 255, 0.9) !important;
+      border-radius: var(--r-card) !important;
+      box-shadow: 0 18px 48px rgba(31, 41, 55, 0.16);
+      padding: 22px;
+      color: var(--text) !important;
+    }
+
+    .skeleton {
+      height: 160px;
+      border-radius: var(--r-card);
+      background: linear-gradient(90deg, rgba(255,255,255,0.35), rgba(255,255,255,0.65), rgba(255,255,255,0.35));
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .mobile-only {
+      display: none;
+    }
+
+    @media (max-width: 860px) {
+      .mobile-only {
+        display: inline-flex;
+      }
+      .sidebar {
+        position: fixed;
+        left: -268px;
+        z-index: 100;
+        transition: left 200ms var(--ease);
+      }
+      .sidebar.open {
+        left: 0;
+      }
+      .content {
+        padding: 18px 16px 32px;
+      }
+      .topbar {
+        padding: 0 14px;
+      }
+    }
+  </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./auth/config.js"></script>
+  <script>
+    (function () {
+      const cfg = window.ATELIER_CONFIG;
+      const app = document.getElementById("app");
+      const modalRoot = document.getElementById("modal-root");
+      const toastRoot = document.getElementById("toast-root");
+
+      const state = {
+        session: null,
+        profile: null,
+        memberships: [],
+        subscription: null,
+        usageCount: 0,
+        historyPage: 1,
+        historyPageSize: 9,
+        historyFilters: { search: "", style: "", date: "", sort: "desc" },
+        sidebarCollapsed: false,
+        mobileMenuOpen: false,
+        loginAttempts: 0,
+      };
+
+      const isConfigured = cfg.SUPABASE_URL && !cfg.SUPABASE_URL.includes("YOUR_PROJECT_REF");
+      const sb = isConfigured
+        ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
+            auth: {
+              flowType: "pkce",
+              autoRefreshToken: true,
+              persistSession: true,
+              detectSessionInUrl: true,
+            },
+          })
+        : null;
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatDate(iso, withTime = false) {
+        if (!iso) return "—";
+        const d = new Date(iso);
+        return withTime
+          ? d.toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
+          : d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+      }
+
+      function formatVnd(n) {
+        return Number(n || 0) === 0 ? "Miễn phí" : `${Number(n).toLocaleString("vi-VN")}đ/tháng`;
+      }
+
+      let toastTimer = null;
+      function toast(msg, isError = false) {
+        toastRoot.textContent = msg;
+        toastRoot.style.borderColor = isError ? "rgba(166, 50, 50, 0.45)" : "rgba(31, 122, 76, 0.45)";
+        toastRoot.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastRoot.classList.add("hidden"), 3400);
+      }
+
+      function confirmModal({ title, message, confirmText = "Xác nhận", onConfirm }) {
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop" id="modal-bg">
+            <div class="modal-box" role="dialog" aria-modal="true">
+              <h3 style="margin:0 0 8px;">${esc(title)}</h3>
+              <p style="margin:0 0 20px;color:var(--text-muted);font-size:0.92rem;">${esc(message)}</p>
+              <div class="row-between" style="justify-content:flex-end;">
+                <button class="btn btn-secondary" id="modal-cancel">Hủy</button>
+                <button class="btn btn-danger" id="modal-ok">${esc(confirmText)}</button>
+              </div>
+            </div>
+          </div>`;
+        const close = () => (modalRoot.innerHTML = "");
+        document.getElementById("modal-cancel").onclick = close;
+        document.getElementById("modal-bg").onclick = (e) => { if (e.target.id === "modal-bg") close(); };
+        document.getElementById("modal-ok").onclick = async () => {
+          close();
+          await onConfirm();
+        };
+      }
+
+      function passwordStrength(pw) {
+        let score = 0;
+        if (pw.length >= 8) score++;
+        if (/[A-Z]/.test(pw)) score++;
+        if (/[a-z]/.test(pw)) score++;
+        if (/[0-9]/.test(pw)) score++;
+        if (/[^A-Za-z0-9]/.test(pw)) score++;
+        return score;
+      }
+
+      function getRoute() {
+        const raw = window.location.hash.replace(/^#\/?/, "") || "login";
+        const [name, param] = raw.split("/");
+        return { name, param };
+      }
+
+      function navigate(hash) {
+        window.location.hash = hash;
+      }
+
+      async function createNoncePair() {
+        const raw = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+        const hashed = Array.from(new Uint8Array(buf))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+        return { raw, hashed };
+      }
+
+      async function loadUserData() {
+        if (!sb || !state.session?.user) return;
+        const uid = state.session.user.id;
+        const monthStart = new Date();
+        monthStart.setUTCDate(1);
+        monthStart.setUTCHours(0, 0, 0, 0);
+
+        const [profileRes, memberRes, subRes, usageRes] = await Promise.all([
+          sb.from("users").select("*").eq("id", uid).single(),
+          sb.from("memberships").select("*").order("monthly_price", { ascending: true }),
+          sb.from("user_subscriptions").select("*").eq("user_id", uid).eq("status", "active").order("created_at", { ascending: false }).limit(1),
+          sb.from("usage_tracking").select("usage_count").eq("user_id", uid).eq("action_type", "hair_tryon").gte("period_start", monthStart.toISOString()).maybeSingle(),
+        ]);
+
+        state.profile = profileRes.data || null;
+        state.memberships = memberRes.data || [];
+        state.subscription = subRes.data?.[0] || null;
+        state.usageCount = usageRes.data?.usage_count || 0;
+      }
+
+      function currentPlan() {
+        return state.memberships.find((m) => m.id === (state.profile?.membership_id || "free")) || null;
+      }
+
+      async function getSignedUrls(rows) {
+        const paths = [];
+        rows.forEach((r) => {
+          if (r.original_image_url) paths.push(r.original_image_url);
+          if (r.result_image_url) paths.push(r.result_image_url);
+        });
+        if (!paths.length) return {};
+        const { data } = await sb.storage.from("hair-history").createSignedUrls(paths, cfg.SIGNED_URL_TTL);
+        const map = {};
+        (data || []).forEach((item) => {
+          if (item.path && item.signedUrl) map[item.path] = item.signedUrl;
+        });
+        return map;
+      }
+
+      function renderSetupRequired() {
+        app.innerHTML = `
+          <div class="auth-shell">
+            <div class="auth-card">
+              <div class="brand-mark"><span class="brand-dot"></span><span>3D Hair Studio</span></div>
+              <h1 class="auth-title">Chưa cấu hình Supabase</h1>
+              <p class="auth-subtitle">Mở file <code>auth/config.js</code> và điền <code>SUPABASE_URL</code> cùng <code>SUPABASE_ANON_KEY</code> để kích hoạt hệ thống tài khoản thực tế.</p>
+              <a class="btn btn-primary btn-full" href="${esc(cfg.STUDIO_PAGE)}">Quay lại Studio</a>
+            </div>
+          </div>`;
+      }
+
+      function renderLogin() {
+        app.innerHTML = `
+          <div class="auth-shell">
+            <div class="auth-card">
+              <a href="${esc(cfg.STUDIO_PAGE)}" class="brand-mark"><span class="brand-dot"></span><span>3D Hair Studio</span></a>
+              <h1 class="auth-title">Đăng nhập</h1>
+              <p class="auth-subtitle">Truy cập hồ sơ, lịch sử thử tóc và gói thành viên của bạn.</p>
+              <div id="auth-alert"></div>
+              <form id="login-form" novalidate>
+                <div class="field">
+                  <label for="login-email">Email</label>
+                  <input class="input" id="login-email" type="email" autocomplete="email" required placeholder="you@example.com" />
+                </div>
+                <div class="field">
+                  <label for="login-password">Mật khẩu</label>
+                  <div class="input-wrap">
+                    <input class="input" id="login-password" type="password" autocomplete="current-password" required placeholder="••••••••" />
+                    <button type="button" class="pw-toggle" data-toggle="login-password">Hiện</button>
+                  </div>
+                </div>
+                <div class="row-between" style="margin-bottom:18px;">
+                  <label class="checkbox-row"><input type="checkbox" id="remember-me" checked /> Ghi nhớ đăng nhập</label>
+                  <a href="#forgot-password" style="font-size:0.85rem;">Quên mật khẩu?</a>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" id="login-submit">Đăng nhập</button>
+              </form>
+              <div class="divider-text">hoặc</div>
+              <div id="google-btn-wrap" style="display:flex;justify-content:center;min-height:44px;"></div>
+              <p style="margin:18px 0 0;text-align:center;font-size:0.88rem;color:var(--text-muted);">
+                Chưa có tài khoản? <a href="#register">Đăng ký ngay</a>
+              </p>
+            </div>
+          </div>`;
+
+        bindPasswordToggles();
+
+        async function mountGoogleButton() {
+          const wrap = document.getElementById("google-btn-wrap");
+          if (!wrap) return;
+          if (!cfg.GOOGLE_CLIENT_ID || cfg.GOOGLE_CLIENT_ID.includes("YOUR_GOOGLE_CLIENT_ID")) {
+            wrap.innerHTML = `<span style="font-size:0.84rem;color:var(--text-muted);">Chưa điền GOOGLE_CLIENT_ID trong auth/config.js</span>`;
+            return;
+          }
+          if (!window.google?.accounts?.id) {
+            setTimeout(mountGoogleButton, 150);
+            return;
+          }
+
+          const { raw, hashed } = await createNoncePair();
+          window.google.accounts.id.initialize({
+            client_id: cfg.GOOGLE_CLIENT_ID,
+            nonce: hashed,
+            callback: async (response) => {
+              const { data, error } = await sb.auth.signInWithIdToken({
+                provider: "google",
+                token: response.credential,
+                nonce: raw,
+              });
+              if (error) {
+                showAlert("auth-alert", error.message);
+                return;
+              }
+              state.session = data.session;
+              await loadUserData();
+              navigate("#dashboard");
+            },
+          });
+
+          window.google.accounts.id.renderButton(wrap, {
+            theme: "outline",
+            size: "large",
+            text: "continue_with",
+            shape: "rectangular",
+            width: Math.min(360, Math.max(240, wrap.clientWidth || 360)),
+          });
+        }
+
+        mountGoogleButton();
+
+        document.getElementById("login-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const email = document.getElementById("login-email").value.trim();
+          const password = document.getElementById("login-password").value;
+          const btn = document.getElementById("login-submit");
+
+          if (state.loginAttempts >= 5) {
+            showAlert("auth-alert", "Bạn thử quá nhiều lần. Vui lòng đợi ít phút rồi thử lại.");
+            return;
+          }
+          if (!email || !password) {
+            showAlert("auth-alert", "Vui lòng nhập đầy đủ email và mật khẩu.");
+            return;
+          }
+
+          btn.disabled = true;
+          btn.textContent = "Đang đăng nhập...";
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          btn.disabled = false;
+          btn.textContent = "Đăng nhập";
+
+          if (error) {
+            state.loginAttempts++;
+            showAlert("auth-alert", "Email hoặc mật khẩu không đúng.");
+            return;
+          }
+          state.loginAttempts = 0;
+          state.session = data.session;
+          await loadUserData();
+          navigate("#dashboard");
+        };
+      }
+
+      function renderRegister() {
+        app.innerHTML = `
+          <div class="auth-shell">
+            <div class="auth-card">
+              <a href="${esc(cfg.STUDIO_PAGE)}" class="brand-mark"><span class="brand-dot"></span><span>3D Hair Studio</span></a>
+              <h1 class="auth-title">Tạo tài khoản</h1>
+              <p class="auth-subtitle">Lưu lịch sử thử tóc và đồng bộ trên mọi thiết bị.</p>
+              <div id="auth-alert"></div>
+              <form id="register-form" novalidate>
+                <div class="field">
+                  <label for="reg-name">Họ và tên</label>
+                  <input class="input" id="reg-name" type="text" required minlength="2" placeholder="Nguyễn Văn A" />
+                </div>
+                <div class="field">
+                  <label for="reg-email">Email</label>
+                  <input class="input" id="reg-email" type="email" required placeholder="you@example.com" />
+                </div>
+                <div class="field">
+                  <label for="reg-password">Mật khẩu</label>
+                  <div class="input-wrap">
+                    <input class="input" id="reg-password" type="password" required minlength="8" placeholder="Tối thiểu 8 ký tự" />
+                    <button type="button" class="pw-toggle" data-toggle="reg-password">Hiện</button>
+                  </div>
+                  <div class="pw-meter"><div class="pw-meter-bar" id="pw-bar"></div></div>
+                </div>
+                <div class="field">
+                  <label for="reg-confirm">Xác nhận mật khẩu</label>
+                  <input class="input" id="reg-confirm" type="password" required placeholder="Nhập lại mật khẩu" />
+                </div>
+                <label class="checkbox-row" style="margin-bottom:18px;">
+                  <input type="checkbox" id="reg-terms" required />
+                  <span>Tôi đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của 3D Hair Studio.</span>
+                </label>
+                <button type="submit" class="btn btn-primary btn-full" id="reg-submit">Đăng ký</button>
+              </form>
+              <p style="margin:18px 0 0;text-align:center;font-size:0.88rem;color:var(--text-muted);">
+                Đã có tài khoản? <a href="#login">Đăng nhập</a>
+              </p>
+            </div>
+          </div>`;
+
+        bindPasswordToggles();
+
+        const pwInput = document.getElementById("reg-password");
+        const pwBar = document.getElementById("pw-bar");
+        pwInput.oninput = () => {
+          const s = passwordStrength(pwInput.value);
+          pwBar.style.width = `${s * 20}%`;
+          pwBar.style.backgroundColor = s <= 2 ? "#dc2626" : s === 3 ? "#d97706" : "#1f7a4c";
+        };
+
+        document.getElementById("register-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const fullName = document.getElementById("reg-name").value.trim();
+          const email = document.getElementById("reg-email").value.trim();
+          const password = pwInput.value;
+          const confirm = document.getElementById("reg-confirm").value;
+          const terms = document.getElementById("reg-terms").checked;
+
+          if (fullName.length < 2) return showAlert("auth-alert", "Họ tên cần tối thiểu 2 ký tự.");
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert("auth-alert", "Email không hợp lệ.");
+          if (passwordStrength(password) < 3) return showAlert("auth-alert", "Mật khẩu chưa đủ mạnh (cần ≥ 8 ký tự gồm chữ hoa, thường hoặc số).");
+          if (password !== confirm) return showAlert("auth-alert", "Mật khẩu xác nhận không khớp.");
+          if (!terms) return showAlert("auth-alert", "Bạn cần đồng ý với Điều khoản và Chính sách bảo mật.");
+
+          const btn = document.getElementById("reg-submit");
+          btn.disabled = true;
+          btn.textContent = "Đang tạo tài khoản...";
+
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { full_name: fullName },
+              emailRedirectTo: `${window.location.origin}${window.location.pathname}#dashboard`,
+            },
+          });
+
+          btn.disabled = false;
+          btn.textContent = "Đăng ký";
+
+          if (error) return showAlert("auth-alert", error.message);
+          if (data.session) {
+            state.session = data.session;
+            await loadUserData();
+            navigate("#dashboard");
+          } else {
+            showAlert("auth-alert", "Đăng ký thành công! Vui lòng kiểm tra email để xác minh tài khoản trước khi đăng nhập.", false);
+          }
+        };
+      }
+
+      function renderForgotPassword() {
+        app.innerHTML = `
+          <div class="auth-shell">
+            <div class="auth-card">
+              <a href="#login" class="brand-mark"><span class="brand-dot"></span><span>3D Hair Studio</span></a>
+              <h1 class="auth-title">Quên mật khẩu</h1>
+              <p class="auth-subtitle">Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu.</p>
+              <div id="auth-alert"></div>
+              <form id="forgot-form">
+                <div class="field">
+                  <label for="fg-email">Email</label>
+                  <input class="input" id="fg-email" type="email" required placeholder="you@example.com" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" id="fg-submit">Gửi liên kết đặt lại</button>
+              </form>
+              <p style="margin:18px 0 0;text-align:center;font-size:0.88rem;">
+                <a href="#login">Quay lại đăng nhập</a>
+              </p>
+            </div>
+          </div>`;
+
+        document.getElementById("forgot-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const email = document.getElementById("fg-email").value.trim();
+          const btn = document.getElementById("fg-submit");
+          btn.disabled = true;
+          await sb.auth.resetPasswordForEmail(email, {
+            redirectTo: `${window.location.origin}${window.location.pathname}#settings`,
+          });
+          btn.disabled = false;
+          showAlert("auth-alert", "Nếu email tồn tại trong hệ thống, liên kết đặt lại mật khẩu đã được gửi.", false);
+        };
+      }
+
+      function bindPasswordToggles() {
+        document.querySelectorAll("[data-toggle]").forEach((btn) => {
+          btn.onclick = () => {
+            const input = document.getElementById(btn.dataset.toggle);
+            const isPw = input.type === "password";
+            input.type = isPw ? "text" : "password";
+            btn.textContent = isPw ? "Ẩn" : "Hiện";
+          };
+        });
+      }
+
+      function showAlert(id, msg, isError = true) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = `<div class="alert ${isError ? "alert-error" : "alert-success"}">${esc(msg)}</div>`;
+      }
+
+      function renderShell(activeRoute, innerHtml) {
+        const p = state.profile;
+        const plan = currentPlan();
+        const navItems = [
+          { id: "dashboard", label: "Overview" },
+          { id: "profile", label: "My Profile" },
+          { id: "history", label: "Hair History" },
+          { id: "membership", label: "Membership" },
+          { id: "settings", label: "Settings" },
+        ];
+
+        app.innerHTML = `
+          <div class="sidebar-overlay ${state.mobileMenuOpen ? "show" : ""}" id="sb-overlay"></div>
+          <div class="app-shell">
+            <aside class="sidebar ${state.sidebarCollapsed ? "collapsed" : ""} ${state.mobileMenuOpen ? "open" : ""}" id="sidebar">
+              <div class="row-between">
+                <a href="${esc(cfg.STUDIO_PAGE)}" class="brand-mark">
+                  <span class="brand-dot"></span>
+                  <span class="brand-text">3D Hair Studio</span>
+                </a>
+                <button class="btn btn-secondary btn-sm" id="btn-collapse" title="Thu gọn menu">⇄</button>
+              </div>
+              <nav class="nav-list">
+                ${navItems
+                  .map(
+                    (it) => `
+                  <button class="nav-item ${activeRoute === it.id ? "active" : ""}" data-nav="#${it.id}">
+                    <span class="nav-label">${esc(it.label)}</span>
+                  </button>`
+                  )
+                  .join("")}
+              </nav>
+              <button class="nav-item" id="btn-logout" style="color:var(--danger) !important;">
+                <span class="nav-label">Logout</span>
+              </button>
+            </aside>
+
+            <div class="main-area">
+              <header class="topbar">
+                <div class="row-between" style="gap:10px;">
+                  <button class="btn btn-secondary btn-sm mobile-only" id="btn-mobile-menu">Menu</button>
+                  <a class="btn btn-secondary btn-sm" href="${esc(cfg.STUDIO_PAGE)}">← Về Studio</a>
+                </div>
+                <div class="row-between" style="gap:10px;">
+                  <span class="badge badge-accent">${esc(plan?.name || "FREE")}</span>
+                  <span style="font-size:0.88rem;color:var(--text-muted);">${esc(p?.full_name || p?.email || "")}</span>
+                  ${p?.avatar_url ? `<img class="avatar" src="${esc(p.avatar_url)}" alt="Avatar" />` : `<div class="avatar"></div>`}
+                </div>
+              </header>
+              <main class="content" id="page-content">${innerHtml}</main>
+            </div>
+          </div>`;
+
+        document.querySelectorAll("[data-nav]").forEach((btn) => {
+          btn.onclick = () => {
+            state.mobileMenuOpen = false;
+            navigate(btn.dataset.nav);
+          };
+        });
+        document.getElementById("btn-collapse").onclick = () => {
+          state.sidebarCollapsed = !state.sidebarCollapsed;
+          document.getElementById("sidebar").classList.toggle("collapsed");
+        };
+        document.getElementById("btn-mobile-menu").onclick = () => {
+          state.mobileMenuOpen = true;
+          render();
+        };
+        document.getElementById("sb-overlay").onclick = () => {
+          state.mobileMenuOpen = false;
+          render();
+        };
+        document.getElementById("btn-logout").onclick = async () => {
+          await sb.auth.signOut();
+          state.session = null;
+          state.profile = null;
+          navigate("#login");
+        };
+      }
+
+      async function renderDashboard() {
+        renderShell("dashboard", `<div class="skeleton"></div>`);
+        const p = state.profile;
+        const plan = currentPlan();
+
+        const [countRes, stylesRes, recentRes] = await Promise.all([
+          sb.from("hair_tryon_history").select("id", { count: "exact", head: true }).eq("user_id", p.id),
+          sb.from("hair_tryon_history").select("hairstyle_id").eq("user_id", p.id),
+          sb.from("hair_tryon_history").select("*").eq("user_id", p.id).order("created_at", { ascending: false }).limit(4),
+        ]);
+
+        const totalTryOns = countRes.count || 0;
+        const uniqueStyles = new Set((stylesRes.data || []).map((r) => r.hairstyle_id)).size;
+        const recent = recentRes.data || [];
+        const urls = await getSignedUrls(recent);
+
+        const content = `
+          <h1 class="page-title">Xin chào, ${esc(p.full_name || "bạn")}</h1>
+          <p class="page-subtitle">Tổng quan hoạt động và gói thành viên hiện tại của bạn.</p>
+
+          <div class="grid-actions">
+            <a class="btn btn-primary" href="${esc(cfg.STUDIO_PAGE)}">Try New Hairstyle</a>
+            <button class="btn btn-secondary" data-go="#history">View History</button>
+            <button class="btn btn-secondary" data-go="#profile">My Profile</button>
+            <button class="btn btn-secondary" data-go="#membership">Upgrade Plan</button>
+          </div>
+
+          <div class="grid-stats">
+            <div class="card"><div class="stat-label">Membership hiện tại</div><div class="stat-value">${esc(plan?.name || "FREE")}</div></div>
+            <div class="card"><div class="stat-label">Tổng số lần thử tóc</div><div class="stat-value">${totalTryOns}</div></div>
+            <div class="card"><div class="stat-label">Số kiểu tóc đã dùng</div><div class="stat-value">${uniqueStyles}</div></div>
+            <div class="card"><div class="stat-label">Ngày tham gia</div><div class="stat-value" style="font-size:1.15rem;">${formatDate(p.created_at)}</div></div>
+          </div>
+
+          <div class="card">
+            <div class="row-between" style="margin-bottom:14px;">
+              <h2 style="margin:0;font-size:1.1rem;">Hoạt động gần đây</h2>
+              <button class="btn btn-secondary btn-sm" data-go="#history">Xem tất cả</button>
+            </div>
+            ${
+              recent.length === 0
+                ? `<div class="empty-state">Chưa có lịch sử thử tóc nào. Hãy bắt đầu tại 3D Hair Studio!</div>`
+                : `<div class="history-grid">
+                    ${recent
+                      .map(
+                        (r) => `
+                      <div class="history-card">
+                        <div class="history-thumbs">
+                          <img loading="lazy" src="${esc(urls[r.original_image_url] || "")}" alt="Ảnh gốc" />
+                          <img loading="lazy" src="${esc(urls[r.result_image_url] || urls[r.original_image_url] || "")}" alt="Kết quả" />
+                        </div>
+                        <div class="history-body">
+                          <strong>${esc(r.hairstyle_name)}</strong>
+                          <span class="history-meta">${formatDate(r.created_at, true)}</span>
+                          <div class="row-between">
+                            <button class="btn btn-secondary btn-sm" data-go="#history/${esc(r.id)}">View Details</button>
+                            <a class="btn btn-primary btn-sm" href="${esc(cfg.STUDIO_PAGE)}?try_again=${encodeURIComponent(r.id)}">Try Again</a>
+                          </div>
+                        </div>
+                      </div>`
+                      )
+                      .join("")}
+                  </div>`
+            }
+          </div>`;
+
+        document.getElementById("page-content").innerHTML = content;
+        document.querySelectorAll("[data-go]").forEach((el) => (el.onclick = () => navigate(el.dataset.go)));
+      }
+
+      function renderProfile() {
+        const p = state.profile;
+        const plan = currentPlan();
+        const html = `
+          <h1 class="page-title">My Profile</h1>
+          <p class="page-subtitle">Quản lý thông tin tài khoản, ảnh đại diện và bảo mật.</p>
+          <div class="card" style="margin-bottom:18px;">
+            <div class="row-between" style="justify-content:flex-start;gap:18px;">
+              ${p.avatar_url ? `<img class="avatar avatar-lg" src="${esc(p.avatar_url)}" alt="Avatar" id="pf-avatar-img" />` : `<div class="avatar avatar-lg"></div>`}
+              <div>
+                <div style="margin-bottom:6px;display:flex;gap:8px;flex-wrap:wrap;">
+                  <span class="badge badge-accent">${esc(plan?.name || "FREE")}</span>
+                  <span class="badge ${p.email_verified ? "badge-success" : "badge-warning"}">
+                    ${p.email_verified ? "Email đã xác minh" : "Chưa xác minh email"}
+                  </span>
+                </div>
+                <div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;">
+                  ID: <code>${esc(p.id)}</code> · Tham gia ${formatDate(p.created_at)}
+                </div>
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                  Đổi ảnh đại diện
+                  <input type="file" id="pf-avatar-file" accept="image/jpeg,image/png,image/webp" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <h2 style="margin:0 0 14px;font-size:1.1rem;">Thông tin cá nhân</h2>
+            <form id="pf-form">
+              <div class="field">
+                <label for="pf-name">Họ và tên</label>
+                <input class="input" id="pf-name" value="${esc(p.full_name)}" required />
+              </div>
+              <button class="btn btn-primary" type="submit" id="pf-save">Lưu thay đổi</button>
+            </form>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <h2 style="margin:0 0 14px;font-size:1.1rem;">Cập nhật email</h2>
+            <form id="email-form">
+              <div class="field">
+                <label for="pf-email">Email mới (sẽ gửi link xác minh)</label>
+                <input class="input" id="pf-email" type="email" value="${esc(p.email)}" required />
+              </div>
+              <button class="btn btn-secondary" type="submit">Cập nhật email</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 style="margin:0 0 14px;font-size:1.1rem;">Đổi mật khẩu</h2>
+            <form id="pw-form">
+              <div class="field">
+                <label for="new-pw">Mật khẩu mới</label>
+                <input class="input" id="new-pw" type="password" minlength="8" required placeholder="Tối thiểu 8 ký tự" />
+              </div>
+              <button class="btn btn-secondary" type="submit">Đổi mật khẩu</button>
+            </form>
+          </div>`;
+
+        renderShell("profile", html);
+
+        document.getElementById("pf-avatar-file").onchange = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          if (!cfg.ALLOWED_IMAGE_TYPES.includes(file.type)) return toast("Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.", true);
+          if (file.size > cfg.MAX_AVATAR_BYTES) return toast("Ảnh đại diện tối đa 2MB.", true);
+
+          const path = `${p.id}/avatar-${Date.now()}.jpg`;
+          const { error: upErr } = await sb.storage.from("avatars").upload(path, file, { upsert: true });
+          if (upErr) return toast(upErr.message, true);
+          const { data: pub } = sb.storage.from("avatars").getPublicUrl(path);
+          const { error: dbErr } = await sb.from("users").update({ avatar_url: pub.publicUrl }).eq("id", p.id);
+          if (dbErr) return toast(dbErr.message, true);
+          await loadUserData();
+          toast("Đã cập nhật ảnh đại diện.");
+          renderProfile();
+        };
+
+        document.getElementById("pf-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const fullName = document.getElementById("pf-name").value.trim();
+          const { error } = await sb.from("users").update({ full_name: fullName }).eq("id", p.id);
+          if (error) return toast(error.message, true);
+          await loadUserData();
+          toast("Đã lưu thông tin hồ sơ.");
+          renderProfile();
+        };
+
+        document.getElementById("email-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const newEmail = document.getElementById("pf-email").value.trim();
+          const { error } = await sb.auth.updateUser({ email: newEmail });
+          if (error) return toast(error.message, true);
+          toast("Đã gửi email xác minh tới địa chỉ mới.");
+        };
+
+        document.getElementById("pw-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const pw = document.getElementById("new-pw").value;
+          if (passwordStrength(pw) < 3) return toast("Mật khẩu chưa đủ mạnh.", true);
+          const { error } = await sb.auth.updateUser({ password: pw });
+          if (error) return toast(error.message, true);
+          document.getElementById("new-pw").value = "";
+          toast("Đã cập nhật mật khẩu.");
+        };
+      }
+
+      async function renderHistory() {
+        renderShell("history", `<div class="skeleton"></div>`);
+        const f = state.historyFilters;
+        const from = (state.historyPage - 1) * state.historyPageSize;
+        const to = from + state.historyPageSize - 1;
+
+        let query = sb
+          .from("hair_tryon_history")
+          .select("*", { count: "exact" })
+          .eq("user_id", state.profile.id)
+          .order("created_at", { ascending: f.sort === "asc" })
+          .range(from, to);
+
+        if (f.search) query = query.ilike("hairstyle_name", `%${f.search}%`);
+        if (f.style) query = query.eq("hairstyle_id", f.style);
+        if (f.date) {
+          query = query.gte("created_at", `${f.date}T00:00:00Z`).lte("created_at", `${f.date}T23:59:59Z`);
+        }
+
+        const [histRes, styleRes] = await Promise.all([
+          query,
+          sb.from("hairstyles").select("id, name").order("name"),
+        ]);
+
+        if (histRes.error) {
+          document.getElementById("page-content").innerHTML = `<div class="alert alert-error">${esc(histRes.error.message)}</div>`;
+          return;
+        }
+
+        const rows = histRes.data || [];
+        const total = histRes.count || 0;
+        const totalPages = Math.max(1, Math.ceil(total / state.historyPageSize));
+        const urls = await getSignedUrls(rows);
+
+        const html = `
+          <div class="row-between" style="margin-bottom:14px;">
+            <div>
+              <h1 class="page-title">Hair History</h1>
+              <p class="page-subtitle" style="margin-bottom:0;">Tổng cộng ${total} lần thử tóc đã lưu.</p>
+            </div>
+            ${rows.length ? `<button class="btn btn-danger btn-sm" id="btn-delete-all">Xóa tất cả</button>` : ""}
+          </div>
+
+          <div class="filter-bar">
+            <input class="input" id="flt-search" placeholder="Tìm theo tên kiểu tóc..." value="${esc(f.search)}" />
+            <select class="select" id="flt-style">
+              <option value="">Tất cả kiểu tóc</option>
+              ${(styleRes.data || [])
+                .map((s) => `<option value="${esc(s.id)}" ${f.style === s.id ? "selected" : ""}>${esc(s.name)}</option>`)
+                .join("")}
+            </select>
+            <input class="input" type="date" id="flt-date" value="${esc(f.date)}" />
+            <select class="select" id="flt-sort">
+              <option value="desc" ${f.sort === "desc" ? "selected" : ""}>Mới nhất</option>
+              <option value="asc" ${f.sort === "asc" ? "selected" : ""}>Cũ nhất</option>
+            </select>
+          </div>
+
+          ${
+            rows.length === 0
+              ? `<div class="card empty-state">Không tìm thấy lịch sử thử tóc nào.</div>`
+              : `<div class="history-grid">
+                  ${rows
+                    .map(
+                      (r) => `
+                    <div class="history-card">
+                      <div class="history-thumbs">
+                        <img loading="lazy" src="${esc(urls[r.original_image_url] || "")}" alt="Ảnh gốc" />
+                        <img loading="lazy" src="${esc(urls[r.result_image_url] || urls[r.original_image_url] || "")}" alt="Ảnh kết quả" />
+                      </div>
+                      <div class="history-body">
+                        <strong>${esc(r.hairstyle_name)}</strong>
+                        <span class="history-meta">${formatDate(r.created_at, true)}</span>
+                        <div class="row-between">
+                          <button class="btn btn-secondary btn-sm" data-detail="${esc(r.id)}">View Details</button>
+                          <a class="btn btn-primary btn-sm" href="${esc(cfg.STUDIO_PAGE)}?try_again=${encodeURIComponent(r.id)}">Try Again</a>
+                          <button class="btn btn-danger btn-sm" data-del="${esc(r.id)}">Delete</button>
+                        </div>
+                      </div>
+                    </div>`
+                    )
+                    .join("")}
+                </div>`
+          }
+
+          ${
+            totalPages > 1
+              ? `<div class="row-between" style="justify-content:center;margin-top:22px;">
+                  <button class="btn btn-secondary btn-sm" id="pg-prev" ${state.historyPage <= 1 ? "disabled" : ""}>← Trước</button>
+                  <span style="font-size:0.88rem;color:var(--text-muted);">Trang ${state.historyPage} / ${totalPages}</span>
+                  <button class="btn btn-secondary btn-sm" id="pg-next" ${state.historyPage >= totalPages ? "disabled" : ""}>Sau →</button>
+                </div>`
+              : ""
+          }`;
+
+        document.getElementById("page-content").innerHTML = html;
+
+        const applyFilter = () => {
+          state.historyFilters.search = document.getElementById("flt-search").value.trim();
+          state.historyFilters.style = document.getElementById("flt-style").value;
+          state.historyFilters.date = document.getElementById("flt-date").value;
+          state.historyFilters.sort = document.getElementById("flt-sort").value;
+          state.historyPage = 1;
+          renderHistory();
+        };
+
+        document.getElementById("flt-search").onchange = applyFilter;
+        document.getElementById("flt-style").onchange = applyFilter;
+        document.getElementById("flt-date").onchange = applyFilter;
+        document.getElementById("flt-sort").onchange = applyFilter;
+
+        document.querySelectorAll("[data-detail]").forEach((b) => (b.onclick = () => navigate(`#history/${b.dataset.detail}`)));
+        document.querySelectorAll("[data-del]").forEach((b) => {
+          b.onclick = () => {
+            const row = rows.find((x) => x.id === b.dataset.del);
+            confirmModal({
+              title: "Xóa lịch sử thử tóc?",
+              message: `Bạn có chắc muốn xóa bản ghi "${row?.hairstyle_name}"? Ảnh lưu trữ liên quan cũng sẽ bị xóa.`,
+              confirmText: "Xóa",
+              onConfirm: async () => {
+                const paths = [row.original_image_url, row.result_image_url].filter(Boolean);
+                if (paths.length) await sb.storage.from("hair-history").remove(paths);
+                const { error } = await sb.from("hair_tryon_history").delete().eq("id", row.id).eq("user_id", state.profile.id);
+                if (error) return toast(error.message, true);
+                toast("Đã xóa lịch sử.");
+                renderHistory();
+              },
+            });
+          };
+        });
+
+        const delAll = document.getElementById("btn-delete-all");
+        if (delAll) {
+          delAll.onclick = () => {
+            confirmModal({
+              title: "Xóa toàn bộ lịch sử?",
+              message: "Hành động này không thể hoàn tác. Mọi bản ghi và ảnh trong bucket riêng của bạn sẽ bị xóa.",
+              confirmText: "Xóa toàn bộ",
+              onConfirm: async () => {
+                const { data: allRows } = await sb.from("hair_tryon_history").select("id, original_image_url, result_image_url").eq("user_id", state.profile.id);
+                const paths = [];
+                (allRows || []).forEach((r) => {
+                  if (r.original_image_url) paths.push(r.original_image_url);
+                  if (r.result_image_url) paths.push(r.result_image_url);
+                });
+                if (paths.length) await sb.storage.from("hair-history").remove(paths);
+                await sb.from("hair_tryon_history").delete().eq("user_id", state.profile.id);
+                toast("Đã xóa toàn bộ lịch sử.");
+                renderHistory();
+              },
+            });
+          };
+        }
+
+        const prev = document.getElementById("pg-prev");
+        const next = document.getElementById("pg-next");
+        if (prev) prev.onclick = () => { state.historyPage--; renderHistory(); };
+        if (next) next.onclick = () => { state.historyPage++; renderHistory(); };
+      }
+
+      async function renderHistoryDetail(id) {
+        renderShell("history", `<div class="skeleton"></div>`);
+        const { data: row, error } = await sb
+          .from("hair_tryon_history")
+          .select("*")
+          .eq("id", id)
+          .eq("user_id", state.profile.id)
+          .single();
+
+        if (error || !row) {
+          document.getElementById("page-content").innerHTML = `
+            <div class="alert alert-error">Không tìm thấy bản ghi lịch sử này.</div>
+            <button class="btn btn-secondary" onclick="window.location.hash='#history'">← Quay lại History</button>`;
+          return;
+        }
+
+        const urls = await getSignedUrls([row]);
+        const beforeUrl = urls[row.original_image_url] || "";
+        const afterUrl = urls[row.result_image_url] || beforeUrl;
+
+        document.getElementById("page-content").innerHTML = `
+          <button class="btn btn-secondary btn-sm" id="back-hist" style="margin-bottom:14px;">← Quay lại Hair History</button>
+          <div class="card">
+            <div class="row-between" style="margin-bottom:16px;">
+              <div>
+                <h1 class="page-title" style="font-size:1.35rem;">${esc(row.hairstyle_name)}</h1>
+                <span class="history-meta">${formatDate(row.created_at, true)}</span>
+              </div>
+              <a class="btn btn-primary" href="${esc(cfg.STUDIO_PAGE)}?try_again=${encodeURIComponent(row.id)}">Try Again</a>
+            </div>
+            <div class="ba-wrap">
+              <img src="${esc(beforeUrl)}" alt="Ảnh gốc" />
+              <img src="${esc(afterUrl)}" alt="Kết quả" class="ba-after" id="ba-after" />
+              <div class="ba-line" id="ba-line"></div>
+              <span class="ba-label ba-label-left">Trước</span>
+              <span class="ba-label ba-label-right">Sau</span>
+              <input type="range" min="0" max="100" value="50" class="ba-range" id="ba-range" aria-label="Kéo so sánh trước và sau" />
+            </div>
+            <div style="margin-top:20px;">
+              <h3 style="margin:0 0 8px;font-size:1rem;">Thông số tùy chỉnh</h3>
+              <pre style="margin:0;padding:12px;background:rgba(255,255,255,0.52);border:1px solid var(--border-strong);border-radius:10px;overflow:auto;font-size:0.84rem;font-family:var(--font-mono);color:var(--text-secondary);">${esc(JSON.stringify(row.customization_data || {}, null, 2))}</pre>
+            </div>
+          </div>`;
+
+        document.getElementById("back-hist").onclick = () => navigate("#history");
+        const range = document.getElementById("ba-range");
+        range.oninput = () => {
+          document.getElementById("ba-after").style.clipPath = `inset(0 0 0 ${range.value}%)`;
+          document.getElementById("ba-line").style.left = `${range.value}%`;
+        };
+      }
+
+      function renderMembership() {
+        const plan = currentPlan();
+        const used = state.usageCount;
+        const limit = plan?.usage_limit || 15;
+        const remaining = Math.max(0, limit - used);
+        const pct = Math.min(100, Math.round((used / limit) * 100));
+
+        const html = `
+          <h1 class="page-title">Membership</h1>
+          <p class="page-subtitle">Quản lý gói thành viên và giới hạn sử dụng hàng tháng.</p>
+
+          <div class="card" style="margin-bottom:20px;">
+            <div class="row-between" style="margin-bottom:10px;">
+              <div>
+                <div class="stat-label">Gói hiện tại</div>
+                <strong style="font-size:1.3rem;">${esc(plan?.name || "FREE")}</strong>
+              </div>
+              <div style="text-align:right;">
+                <div class="stat-label">Còn lại tháng này</div>
+                <strong style="font-size:1.2rem;">${remaining} / ${limit} lượt</strong>
+              </div>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+            ${
+              state.subscription?.end_date
+                ? `<p class="history-meta" style="margin:10px 0 0;">Hiệu lực: ${formatDate(state.subscription.start_date)} — ${formatDate(state.subscription.end_date)}</p>`
+                : ""
+            }
+          </div>
+
+          <div class="grid-plans">
+            ${state.memberships
+              .map((m) => {
+                const isCurrent = m.id === plan?.id;
+                const feats = Array.isArray(m.features) ? m.features : [];
+                return `
+                  <div class="card plan-card ${isCurrent ? "current" : ""}">
+                    <div class="row-between">
+                      <strong>${esc(m.name)}</strong>
+                      ${isCurrent ? `<span class="badge badge-accent">Đang dùng</span>` : ""}
+                    </div>
+                    <div class="plan-price">${formatVnd(m.monthly_price)}</div>
+                    <p style="margin:0 0 12px;font-size:0.88rem;color:var(--text-muted);">${esc(m.description)}</p>
+                    <ul class="plan-features">${feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+                    ${
+                      isCurrent
+                        ? `<button class="btn btn-secondary btn-full" disabled>Gói hiện tại</button>`
+                        : `<button class="btn btn-primary btn-full" data-upgrade="${esc(m.id)}">Upgrade Plan</button>`
+                    }
+                  </div>`;
+              })
+              .join("")}
+          </div>`;
+
+        renderShell("membership", html);
+
+        document.querySelectorAll("[data-upgrade]").forEach((btn) => {
+          btn.onclick = () => {
+            confirmModal({
+              title: "Cổng thanh toán chưa kích hoạt",
+              message: "Hệ thống đã sẵn sàng bảng User_Subscriptions và kiểm tra quyền phía server. Bạn cần kết nối Stripe/VNPay webhook để nâng cấp gói thật (không giả lập giao dịch thành công).",
+              confirmText: "Đã hiểu",
+              onConfirm: () => {},
+            });
+          };
+        });
+      }
+
+      function renderSettings() {
+        const html = `
+          <h1 class="page-title">Settings</h1>
+          <p class="page-subtitle">Tùy chọn bảo mật và quản lý dữ liệu tài khoản.</p>
+          <div class="card" style="margin-bottom:18px;">
+            <h2 style="margin:0 0 10px;font-size:1.05rem;">Cập nhật mật khẩu mới</h2>
+            <p class="history-meta" style="margin:0 0 12px;">Nếu bạn vừa nhấn liên kết đặt lại mật khẩu từ email, nhập mật khẩu mới tại đây.</p>
+            <form id="set-pw-form">
+              <div class="field">
+                <label for="set-pw">Mật khẩu mới</label>
+                <input class="input" id="set-pw" type="password" minlength="8" required />
+              </div>
+              <button class="btn btn-primary" type="submit">Lưu mật khẩu</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2 style="margin:0 0 8px;font-size:1.05rem;">Quản lý phiên đăng nhập</h2>
+            <p class="history-meta" style="margin:0 0 14px;">Đăng xuất khỏi tất cả các thiết bị đang mở tài khoản này.</p>
+            <button class="btn btn-danger" id="btn-signout-all">Đăng xuất tất cả thiết bị</button>
+          </div>`;
+        renderShell("settings", html);
+
+        document.getElementById("set-pw-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const pw = document.getElementById("set-pw").value;
+          const { error } = await sb.auth.updateUser({ password: pw });
+          if (error) return toast(error.message, true);
+          toast("Đã đổi mật khẩu thành công.");
+        };
+
+        document.getElementById("btn-signout-all").onclick = async () => {
+          await sb.auth.signOut({ scope: "global" });
+          state.session = null;
+          state.profile = null;
+          navigate("#login");
+        };
+      }
+
+      async function render() {
+        if (!sb) return renderSetupRequired();
+        const { name, param } = getRoute();
+        const isPublic = ["login", "register", "forgot-password"].includes(name);
+
+        if (!state.session && !isPublic) {
+          return navigate("#login");
+        }
+        if (state.session && ["login", "register"].includes(name)) {
+          return navigate("#dashboard");
+        }
+        if (state.session && !state.profile) {
+          await loadUserData();
+        }
+
+        if (name === "login") return renderLogin();
+        if (name === "register") return renderRegister();
+        if (name === "forgot-password") return renderForgotPassword();
+        if (name === "dashboard") return renderDashboard();
+        if (name === "profile") return renderProfile();
+        if (name === "history") return param ? renderHistoryDetail(param) : renderHistory();
+        if (name === "membership") return renderMembership();
+        if (name === "settings") return renderSettings();
+        return renderDashboard();
+      }
+
+      async function boot() {
+        if (!sb) return renderSetupRequired();
+        const { data } = await sb.auth.getSession();
+        state.session = data?.session || null;
+        if (state.session) await loadUserData();
+
+        sb.auth.onAuthStateChange(async (_event, session) => {
+          state.session = session;
+          if (session) await loadUserData();
+        });
+
+        window.addEventListener("hashchange", render);
+        render();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
