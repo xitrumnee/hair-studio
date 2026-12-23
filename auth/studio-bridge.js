@@ -121,34 +121,76 @@
     },
   };
 
-  // Gắn nút nổi truy cập Tài khoản vào index.html mà không đụng layout gốc
+  function injectPillStyle() {
+    if (document.getElementById("atelier-account-pill-style")) return;
+    const style = document.createElement("style");
+    style.id = "atelier-account-pill-style";
+    style.textContent = `
+      #atelier-account-pill {
+        position: fixed;
+        top: 12px;
+        right: 16px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.58);
+        backdrop-filter: blur(22px) saturate(165%);
+        -webkit-backdrop-filter: blur(22px) saturate(165%);
+        color: #14171c;
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        box-shadow:
+          0 4px 16px rgba(31, 41, 55, 0.08),
+          inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 12px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+                    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+                    color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 100ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #atelier-account-pill:hover {
+        background: rgba(255, 255, 255, 0.82);
+        border-color: rgba(180, 71, 26, 0.38);
+        color: #963711;
+      }
+      #atelier-account-pill:active {
+        transform: scale(0.97);
+      }
+      #atelier-account-pill .pill-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #b4471a;
+        flex-shrink: 0;
+      }
+      #atelier-account-pill.is-authed .pill-dot {
+        background: #1f7a4c;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // Gắn nút nổi truy cập Tài khoản vào index.html đồng bộ theme Liquid Glass
   async function mountAccountButton() {
     if (document.getElementById("atelier-account-pill")) return;
+    injectPillStyle();
+
     const btn = document.createElement("a");
     btn.id = "atelier-account-pill";
     btn.href = `${cfg.ACCOUNT_PAGE || "./account.html"}#login`;
-    btn.textContent = "Đăng nhập";
-    Object.assign(btn.style, {
-      position: "fixed",
-      top: "14px",
-      right: "14px",
-      zIndex: "9999",
-      padding: "8px 14px",
-      borderRadius: "999px",
-      background: "#12161f",
-      color: "#d4a853",
-      border: "1px solid #d4a85366",
-      fontFamily: "system-ui, sans-serif",
-      fontSize: "13px",
-      fontWeight: "600",
-      textDecoration: "none",
-      boxShadow: "0 6px 20px rgba(0,0,0,0.35)",
-    });
+    btn.innerHTML = `<span class="pill-dot" aria-hidden="true"></span><span>Đăng nhập</span>`;
 
     const session = await window.AtelierAuth.getSession();
     if (session?.user) {
       btn.href = `${cfg.ACCOUNT_PAGE || "./account.html"}#dashboard`;
-      btn.textContent = "Tài khoản";
+      btn.classList.add("is-authed");
+      btn.innerHTML = `<span class="pill-dot" aria-hidden="true"></span><span>Tài khoản</span>`;
     }
     document.body.appendChild(btn);
 
