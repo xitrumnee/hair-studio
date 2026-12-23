@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#f6f5f2" />
+<meta name="theme-color" content="#eef1f6" />
 <title>Atelier Hair — Studio thử kiểu tóc</title>
 <link rel="icon" type="image/png" href="assets/logo.png?v=2" />
 <link rel="shortcut icon" type="image/png" href="assets/logo.png?v=2" />
@@ -64,6 +64,125 @@
   --dur: 150ms;
 }
 
+/* ==================== THEME LIQUID GLASS ==================== */
+body[data-theme="liquid-glass"] {
+  --bg: #e9edf3;
+  --surface: rgba(255, 255, 255, 0.56);
+  --surface-subtle: rgba(255, 255, 255, 0.42);
+  --surface-hover: rgba(255, 255, 255, 0.68);
+  --stage-bg: rgba(235, 240, 248, 0.55);
+
+  --border: rgba(255, 255, 255, 0.62);
+  --border-strong: rgba(24, 30, 40, 0.14);
+  --shadow-xs: 0 2px 10px rgba(31, 41, 55, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-sm: 0 8px 28px rgba(31, 41, 55, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-blur: blur(22px) saturate(165%);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.86), inset 0 -1px 0 rgba(255, 255, 255, 0.32);
+
+  --text: #14171c;
+  --text-secondary: #3f4754;
+  --muted: #5d6675;
+
+  --accent: #b4471a;
+  --accent-hover: #9c3b13;
+  --accent-text: #963711;
+  --accent-soft: rgba(180, 71, 26, 0.12);
+  --accent-border: rgba(180, 71, 26, 0.38);
+
+  --r-card: 20px;
+  --r-inner: 14px;
+  --r-ctrl: 10px;
+  --r-sm: 8px;
+}
+
+body[data-theme="liquid-glass"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(640px circle at 10% 12%, rgba(164, 198, 255, 0.58), transparent 62%),
+    radial-gradient(560px circle at 88% 18%, rgba(255, 214, 190, 0.5), transparent 60%),
+    radial-gradient(680px circle at 72% 88%, rgba(184, 224, 218, 0.48), transparent 64%),
+    linear-gradient(135deg, #f3f6fb 0%, #e7edf5 52%, #efeae6 100%);
+}
+
+body[data-theme="liquid-glass"] header {
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 4px 24px rgba(31, 41, 55, 0.05), inset 0 -1px 0 rgba(24, 30, 40, 0.05);
+}
+
+body[data-theme="liquid-glass"] .stage-card,
+body[data-theme="liquid-glass"] .card {
+  background: var(--surface);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm), var(--glass-highlight);
+}
+
+body[data-theme="liquid-glass"] .stage-wrap,
+body[data-theme="liquid-glass"] .privacy-badge,
+body[data-theme="liquid-glass"] .ai-selected-row,
+body[data-theme="liquid-glass"] .pro-channels,
+body[data-theme="liquid-glass"] .pro-hex-field,
+body[data-theme="liquid-glass"] .pro-mini-switch,
+body[data-theme="liquid-glass"] .ai-prompt-box {
+  background: rgba(255, 255, 255, 0.44);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+body[data-theme="liquid-glass"] .btn:not(.primary),
+body[data-theme="liquid-glass"] .hair-item:not(.active),
+body[data-theme="liquid-glass"] .dye-item:not(.active),
+body[data-theme="liquid-glass"] .nudge-btn,
+body[data-theme="liquid-glass"] .ai-details {
+  background: rgba(255, 255, 255, 0.56);
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow: var(--shadow-xs);
+}
+
+body[data-theme="liquid-glass"] .btn:not(.primary):hover:not(:disabled),
+body[data-theme="liquid-glass"] .hair-item:not(.active):hover,
+body[data-theme="liquid-glass"] .dye-item:not(.active):hover,
+body[data-theme="liquid-glass"] .nudge-btn:hover {
+  background: rgba(255, 255, 255, 0.8);
+  border-color: rgba(255, 255, 255, 0.95);
+}
+
+body[data-theme="liquid-glass"] .btn.primary {
+  background: linear-gradient(180deg, #c65322 0%, #b4471a 100%);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 6px 18px rgba(180, 71, 26, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+body[data-theme="liquid-glass"] .pro-mini-tab.active {
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 2px 8px rgba(31, 41, 55, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+body[data-theme="liquid-glass"] .card-head {
+  border-bottom-color: rgba(24, 30, 40, 0.08);
+}
+
+body[data-theme="liquid-glass"] footer {
+  background: rgba(255, 255, 255, 0.48);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-top: 1px solid rgba(255, 255, 255, 0.72);
+}
+
+body[data-theme="liquid-glass"] .control-row input[type="range"] {
+  background: rgba(24, 30, 40, 0.14);
+}
+
+/* ============================================================ */
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -87,9 +206,10 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+  position: relative;
 }
 
-/* Thanh tiêu đề phẳng, toàn chiều ngang */
+/* Thanh tiêu đề phẳng / kính mờ toàn chiều ngang */
 header {
   position: sticky;
   top: 0;
@@ -101,7 +221,7 @@ header {
 }
 
 .header-inner {
-  max-width: 1400px;
+  max-width: 1440px;
   margin: 0 auto;
   height: 56px;
   padding: 0 16px;
@@ -166,6 +286,21 @@ header {
   white-space: nowrap;
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.theme-toggle-btn {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
 .header-status {
   display: none;
   align-items: center;
@@ -176,7 +311,7 @@ header {
   white-space: nowrap;
 }
 
-@media (min-width: 520px) {
+@media (min-width: 640px) {
   .header-status {
     display: inline-flex;
   }
@@ -205,14 +340,14 @@ header {
   outline-offset: 2px;
 }
 
-/* Bố cục chính: gương chiếm trọng tâm, cột điều khiển gọn bên phải */
+/* Bố cục chính: desktop đưa cột công cụ sang BÊN TRÁI theo chiều dọc từ trên xuống */
 main {
   flex: 1;
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
   padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
-  max-width: 1400px;
+  max-width: 1440px;
   width: 100%;
   margin: 0 auto;
   align-items: start;
@@ -220,11 +355,32 @@ main {
 
 @media (min-width: 960px) {
   main {
-    grid-template-columns: minmax(0, 1fr) 392px;
+    grid-template-columns: 380px minmax(0, 1fr);
     gap: 20px;
-    padding: 24px 24px 40px;
+    padding: 20px 24px 36px;
+  }
+  .sidebar {
+    order: -1;
+    position: sticky;
+    top: 76px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(24, 30, 40, 0.22) transparent;
+  }
+  .sidebar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .sidebar::-webkit-scrollbar-thumb {
+    background: rgba(24, 30, 40, 0.18);
+    border-radius: 999px;
+  }
+  .sidebar::-webkit-scrollbar-track {
+    background: transparent;
   }
   .stage-card {
+    order: 0;
     position: sticky;
     top: 76px;
   }
@@ -317,7 +473,7 @@ main {
 
 @media (min-width: 960px) {
   .stage-wrap {
-    min-height: 460px;
+    min-height: 480px;
   }
 }
 
@@ -597,7 +753,7 @@ main {
   flex-shrink: 0;
 }
 
-/* Cột điều khiển bên phải */
+/* Cột điều khiển dọc bên trái */
 .sidebar {
   display: flex;
   flex-direction: column;
@@ -1614,7 +1770,7 @@ footer {
 <!-- MediaPipe Face Mesh (defer để không chặn hiển thị giao diện ban đầu) -->
 <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@latest" crossorigin="anonymous"></script>
 </head>
-<body>
+<body data-theme="liquid-glass">
 <header>
   <div class="header-inner">
     <div class="brand">
@@ -1626,15 +1782,20 @@ footer {
         <div class="brand-sub">Phòng thử kiểu tóc &amp; màu nhuộm</div>
       </div>
     </div>
-    <div class="header-status">
-      <span class="dot" aria-hidden="true"></span>
-      <span>Xử lý cục bộ</span>
+    <div class="header-right">
+      <button type="button" class="btn theme-toggle-btn" id="btnThemeToggle" aria-pressed="true">
+        Theme: Liquid Glass
+      </button>
+      <div class="header-status">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Xử lý cục bộ</span>
+      </div>
     </div>
   </div>
 </header>
 
 <main>
-  <!-- Khu vực gương thử tóc -->
+  <!-- Khu vực gương thử tóc (desktop nằm bên phải) -->
   <section class="stage-card" aria-label="Gương thử tóc trực tiếp">
     <div class="mirror-top">
       <span class="mirror-label">Gương soi</span>
@@ -1721,8 +1882,8 @@ footer {
     </div>
   </section>
 
-  <!-- Cột điều khiển kiểu tóc, màu nhuộm & căn chỉnh -->
-  <aside class="sidebar">
+  <!-- Cột công cụ tuỳ chỉnh nằm BÊN TRÁI (desktop), xếp dọc từ trên xuống từng mục -->
+  <aside class="sidebar" aria-label="Công cụ tuỳ chỉnh">
     <!-- Trạng thái khuôn mặt -->
     <div class="card">
       <div class="card-head">
@@ -2018,6 +2179,32 @@ footer {
 </footer>
 
 <script>
+const THEME_KEY = "atelier-hair-theme";
+const btnThemeToggle = document.getElementById("btnThemeToggle");
+function applyTheme(theme) {
+  const isGlass = theme === "liquid-glass";
+  document.body.setAttribute("data-theme", isGlass ? "liquid-glass" : "flat");
+  if (btnThemeToggle) {
+    btnThemeToggle.textContent = isGlass ? "Theme: Liquid Glass" : "Theme: Phẳng";
+    btnThemeToggle.setAttribute("aria-pressed", String(isGlass));
+  }
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute("content", isGlass ? "#eef1f6" : "#f6f5f2");
+  try { localStorage.setItem(THEME_KEY, isGlass ? "liquid-glass" : "flat"); } catch (e) {}
+}
+(function initTheme() {
+  let saved = "liquid-glass";
+  try {
+    const val = localStorage.getItem(THEME_KEY);
+    if (val === "flat" || val === "liquid-glass") saved = val;
+  } catch (e) {}
+  applyTheme(saved);
+})();
+btnThemeToggle?.addEventListener("click", () => {
+  const cur = document.body.getAttribute("data-theme");
+  applyTheme(cur === "liquid-glass" ? "flat" : "liquid-glass");
+});
+
 const HAIRSTYLES = [
 { id: "voluminous", name: "Voluminous", desc: "Phồng, gọn", src: "assets/voluminous.jpg" },
 { id: "two-block", name: "Two Block", desc: "Trẻ trung", src: "assets/two-block.jpg" },
@@ -2241,10 +2428,9 @@ dyeId: "natural",
 dyeColor: null,
 dyeName: "Đen gốc",
 dyeStrength: 0.85,
-// Trạng thái HSV giữ làm nguồn sự thật để Hue không bị nhảy khi kéo về đen/trắng
 dyeHsv: { h: 25, s: 0.61, v: 0.43 },
-pickerView: "square", // "square" | "wheel"
-channelMode: "hsb", // "hsb" | "rgb"
+pickerView: "square",
+channelMode: "hsb",
 recentDyes: [],
 x: 0.5,
 y: 0.28,
@@ -2271,11 +2457,10 @@ filterScaleMul: 1.0,
 filterScaleX: 1.0,
 filterScaleY: 1.0,
 filterRotate: 0,
-// Trạng thái riêng cho tính năng ghép tóc bằng AI
 aiGenerating: false,
 aiAbortController: null,
-aiViewMode: "canvas", // "canvas" | "ai" | "compare"
-aiResultsByStyle: new Map(), // key: `${styleId}|${dyeKey}` -> { dataUrl, mimeType, styleId, styleName, dyeLabel }
+aiViewMode: "canvas",
+aiResultsByStyle: new Map(),
 aiOriginalPreviewUrl: null
 };
 
@@ -2295,7 +2480,6 @@ const dyeRecentWrap = document.getElementById("dyeRecentWrap");
 const dyeRecentRow = document.getElementById("dyeRecentRow");
 const video = document.getElementById("cameraVideo");
 
-// Dựng danh sách 8 kiểu tóc
 const hairFrag = document.createDocumentFragment();
 HAIRSTYLES.forEach((style) => {
 const item = document.createElement("button");
@@ -2312,7 +2496,6 @@ hairFrag.appendChild(item);
 });
 hairGrid.appendChild(hairFrag);
 
-// Dựng bảng 12 màu tiệm gợi ý nhanh
 const dyeFrag = document.createDocumentFragment();
 DYE_COLORS.forEach((color) => {
 const item = document.createElement("button");
@@ -2332,32 +2515,21 @@ dyeGrid.appendChild(dyeFrag);
 const hairButtons = Array.from(hairGrid.querySelectorAll(".hair-item"));
 const dyeButtons = Array.from(dyeGrid.querySelectorAll(".dye-item"));
 
-// ==================== TIỆN ÍCH CHUYỂN ĐỔI HỆ MÀU ====================
 function hexToRgb(hex) {
 const clean = hex.replace("#", "");
 const num = parseInt(clean, 16);
-return {
-r: (num >> 16) & 255,
-g: (num >> 8) & 255,
-b: num & 255
-};
+return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
 }
 
 function rgbToHex(r, g, b) {
 const clamp = (n) => Math.max(0, Math.min(255, Math.round(n)));
-return "#" + [clamp(r), clamp(g), clamp(b)]
-.map((x) => x.toString(16).padStart(2, "0"))
-.join("");
+return "#" + [clamp(r), clamp(g), clamp(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
 function normalizeHex(str) {
 const clean = str.trim().replace(/^#/, "");
-if (/^[0-9a-fA-F]{3}$/.test(clean)) {
-return "#" + clean.split("").map((ch) => ch + ch).join("").toLowerCase();
-}
-if (/^[0-9a-fA-F]{6}$/.test(clean)) {
-return "#" + clean.toLowerCase();
-}
+if (/^[0-9a-fA-F]{3}$/.test(clean)) return "#" + clean.split("").map((ch) => ch + ch).join("").toLowerCase();
+if (/^[0-9a-fA-F]{6}$/.test(clean)) return "#" + clean.toLowerCase();
 return null;
 }
 
@@ -2373,20 +2545,12 @@ else if (hh < 180) { r1 = 0; g1 = c; b1 = x; }
 else if (hh < 240) { r1 = 0; g1 = x; b1 = c; }
 else if (hh < 300) { r1 = x; g1 = 0; b1 = c; }
 else { r1 = c; g1 = 0; b1 = x; }
-return {
-r: Math.round((r1 + m) * 255),
-g: Math.round((g1 + m) * 255),
-b: Math.round((b1 + m) * 255)
-};
+return { r: Math.round((r1 + m) * 255), g: Math.round((g1 + m) * 255), b: Math.round((b1 + m) * 255) };
 }
 
 function rgbToHsv(r, g, b) {
-const rn = r / 255;
-const gn = g / 255;
-const bn = b / 255;
-const max = Math.max(rn, gn, bn);
-const min = Math.min(rn, gn, bn);
-const d = max - min;
+const rn = r / 255, gn = g / 255, bn = b / 255;
+const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn), d = max - min;
 let h = 0;
 if (d !== 0) {
 if (max === rn) h = 60 * (((gn - bn) / d) % 6);
@@ -2394,14 +2558,9 @@ else if (max === gn) h = 60 * ((bn - rn) / d + 2);
 else h = 60 * ((rn - gn) / d + 4);
 }
 if (h < 0) h += 360;
-return {
-h,
-s: max === 0 ? 0 : d / max,
-v: max
-};
+return { h, s: max === 0 ? 0 : d / max, v: max };
 }
 
-// ==================== BỘ CHỌN MÀU CHUYÊN NGHIỆP ====================
 const svWrap = document.getElementById("svWrap");
 const svCanvas = document.getElementById("svCanvas");
 const svCtx = svCanvas.getContext("2d");
@@ -2418,33 +2577,16 @@ const wheelCtx = wheelCanvas.getContext("2d");
 const wheelRingCursor = document.getElementById("wheelRingCursor");
 const wheelSvCursor = document.getElementById("wheelSvCursor");
 
-const chanLabels = [
-document.getElementById("chanLabel0"),
-document.getElementById("chanLabel1"),
-document.getElementById("chanLabel2")
-];
-const chanRanges = [
-document.getElementById("chanRange0"),
-document.getElementById("chanRange1"),
-document.getElementById("chanRange2")
-];
-const chanNums = [
-document.getElementById("chanNum0"),
-document.getElementById("chanNum1"),
-document.getElementById("chanNum2")
-];
+const chanLabels = [document.getElementById("chanLabel0"), document.getElementById("chanLabel1"), document.getElementById("chanLabel2")];
+const chanRanges = [document.getElementById("chanRange0"), document.getElementById("chanRange1"), document.getElementById("chanRange2")];
+const chanNums = [document.getElementById("chanNum0"), document.getElementById("chanNum1"), document.getElementById("chanNum2")];
 
-const WHEEL_SIZE = 248;
-const WHEEL_CX = WHEEL_SIZE / 2;
-const WHEEL_CY = WHEEL_SIZE / 2;
-const WHEEL_OUTER_R = 118;
-const WHEEL_INNER_R = 90;
-const WHEEL_MID_R = (WHEEL_OUTER_R + WHEEL_INNER_R) / 2;
+const WHEEL_SIZE = 248, WHEEL_CX = WHEEL_SIZE / 2, WHEEL_CY = WHEEL_SIZE / 2;
+const WHEEL_OUTER_R = 118, WHEEL_INNER_R = 90, WHEEL_MID_R = (WHEEL_OUTER_R + WHEEL_INNER_R) / 2;
 const WHEEL_SQ_SIZE = Math.floor((WHEEL_INNER_R - 10) * Math.SQRT2);
 const WHEEL_SQ_X = Math.round(WHEEL_CX - WHEEL_SQ_SIZE / 2);
 const WHEEL_SQ_Y = Math.round(WHEEL_CY - WHEEL_SQ_SIZE / 2);
 
-// Tạo vòng Hue chống răng cưa một lần duy nhất
 const wheelRingCanvas = document.createElement("canvas");
 wheelRingCanvas.width = WHEEL_SIZE;
 wheelRingCanvas.height = WHEEL_SIZE;
@@ -2454,9 +2596,7 @@ const imgData = rctx.createImageData(WHEEL_SIZE, WHEEL_SIZE);
 const d = imgData.data;
 for (let y = 0; y < WHEEL_SIZE; y++) {
 for (let x = 0; x < WHEEL_SIZE; x++) {
-const dx = x + 0.5 - WHEEL_CX;
-const dy = y + 0.5 - WHEEL_CY;
-const dist = Math.hypot(dx, dy);
+const dx = x + 0.5 - WHEEL_CX, dy = y + 0.5 - WHEEL_CY, dist = Math.hypot(dx, dy);
 if (dist < WHEEL_INNER_R || dist > WHEEL_OUTER_R) continue;
 let alpha = 1;
 if (dist > WHEEL_OUTER_R - 1) alpha = Math.max(0, WHEEL_OUTER_R - dist);
@@ -2464,16 +2604,12 @@ else if (dist < WHEEL_INNER_R + 1) alpha = Math.max(0, dist - WHEEL_INNER_R);
 const deg = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
 const rgb = hsvToRgb(deg, 1, 1);
 const i = (y * WHEEL_SIZE + x) * 4;
-d[i] = rgb.r;
-d[i + 1] = rgb.g;
-d[i + 2] = rgb.b;
-d[i + 3] = Math.round(alpha * 255);
+d[i] = rgb.r; d[i + 1] = rgb.g; d[i + 2] = rgb.b; d[i + 3] = Math.round(alpha * 255);
 }
 }
 rctx.putImageData(imgData, 0, 0);
 })();
 
-// Vẽ thanh phổ Hue ngang
 (function buildHueBar() {
 const grad = hueCtx.createLinearGradient(0, 0, hueCanvas.width, 0);
 grad.addColorStop(0, "#ff0000");
@@ -2491,13 +2627,11 @@ function fillSvRect(targetCtx, x, y, w, h, hue) {
 const pure = hsvToRgb(hue, 1, 1);
 targetCtx.fillStyle = `rgb(${pure.r}, ${pure.g}, ${pure.b})`;
 targetCtx.fillRect(x, y, w, h);
-
 const whiteGrad = targetCtx.createLinearGradient(x, y, x + w, y);
 whiteGrad.addColorStop(0, "rgba(255, 255, 255, 1)");
 whiteGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
 targetCtx.fillStyle = whiteGrad;
 targetCtx.fillRect(x, y, w, h);
-
 const blackGrad = targetCtx.createLinearGradient(x, y, x, y + h);
 blackGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
 blackGrad.addColorStop(1, "rgba(0, 0, 0, 1)");
@@ -2505,10 +2639,7 @@ targetCtx.fillStyle = blackGrad;
 targetCtx.fillRect(x, y, w, h);
 }
 
-let lastSvCanvasHue = -1;
-let lastWheelCanvasHue = -1;
-let lastChannelMode = null;
-
+let lastSvCanvasHue = -1, lastWheelCanvasHue = -1, lastChannelMode = null;
 function renderProPickers() {
 const { h, s, v } = state.dyeHsv;
 const curRgb = hsvToRgb(h, s, v);
@@ -2517,14 +2648,10 @@ const hueRgb = hsvToRgb(h, 1, 1);
 const hueCss = `rgb(${hueRgb.r}, ${hueRgb.g}, ${hueRgb.b})`;
 
 if (state.pickerView === "square") {
-if (lastSvCanvasHue !== h) {
-fillSvRect(svCtx, 0, 0, svCanvas.width, svCanvas.height, h);
-lastSvCanvasHue = h;
-}
+if (lastSvCanvasHue !== h) { fillSvRect(svCtx, 0, 0, svCanvas.width, svCanvas.height, h); lastSvCanvasHue = h; }
 svCursor.style.left = (s * 100) + "%";
 svCursor.style.top = ((1 - v) * 100) + "%";
 svCursor.style.background = curHex;
-
 hueThumb.style.left = ((Math.min(360, Math.max(0, h)) / 360) * 100) + "%";
 hueThumb.style.background = hueCss;
 } else {
@@ -2534,70 +2661,46 @@ wheelCtx.drawImage(wheelRingCanvas, 0, 0);
 fillSvRect(wheelCtx, WHEEL_SQ_X, WHEEL_SQ_Y, WHEEL_SQ_SIZE, WHEEL_SQ_SIZE, h);
 lastWheelCanvasHue = h;
 }
-
 const rad = (h * Math.PI) / 180;
 wheelRingCursor.style.left = ((WHEEL_CX + Math.cos(rad) * WHEEL_MID_R) / WHEEL_SIZE * 100) + "%";
 wheelRingCursor.style.top = ((WHEEL_CY + Math.sin(rad) * WHEEL_MID_R) / WHEEL_SIZE * 100) + "%";
 wheelRingCursor.style.background = hueCss;
-
 wheelSvCursor.style.left = ((WHEEL_SQ_X + s * WHEEL_SQ_SIZE) / WHEEL_SIZE * 100) + "%";
 wheelSvCursor.style.top = ((WHEEL_SQ_Y + (1 - v) * WHEEL_SQ_SIZE) / WHEEL_SIZE * 100) + "%";
 wheelSvCursor.style.background = curHex;
 }
 
-if (document.activeElement !== dyeHexInput) {
-dyeHexInput.value = curHex.toUpperCase();
-}
+if (document.activeElement !== dyeHexInput) dyeHexInput.value = curHex.toUpperCase();
 
 if (state.channelMode === "hsb") {
-const satStart = hsvToRgb(h, 0, v);
-const satEnd = hsvToRgb(h, 1, v);
-const valEnd = hsvToRgb(h, s, 1);
-
+const satStart = hsvToRgb(h, 0, v), satEnd = hsvToRgb(h, 1, v), valEnd = hsvToRgb(h, s, 1);
 if (lastChannelMode !== "hsb") {
-chanLabels[0].textContent = "H";
-chanLabels[1].textContent = "S";
-chanLabels[2].textContent = "B";
-
+chanLabels[0].textContent = "H"; chanLabels[1].textContent = "S"; chanLabels[2].textContent = "B";
 chanRanges[0].max = 360; chanNums[0].max = 360;
 chanRanges[1].max = 100; chanNums[1].max = 100;
 chanRanges[2].max = 100; chanNums[2].max = 100;
 chanRanges[0].style.background = "linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)";
 lastChannelMode = "hsb";
 }
-
-const hv = Math.round(h);
-const sv = Math.round(s * 100);
-const vv = Math.round(v * 100);
-
-chanRanges[0].value = hv;
-chanRanges[1].value = sv;
-chanRanges[2].value = vv;
+const hv = Math.round(h), sv = Math.round(s * 100), vv = Math.round(v * 100);
+chanRanges[0].value = hv; chanRanges[1].value = sv; chanRanges[2].value = vv;
 if (document.activeElement !== chanNums[0]) chanNums[0].value = hv;
 if (document.activeElement !== chanNums[1]) chanNums[1].value = sv;
 if (document.activeElement !== chanNums[2]) chanNums[2].value = vv;
-
 chanRanges[1].style.background = `linear-gradient(to right, rgb(${satStart.r},${satStart.g},${satStart.b}), rgb(${satEnd.r},${satEnd.g},${satEnd.b}))`;
 chanRanges[2].style.background = `linear-gradient(to right, #000000, rgb(${valEnd.r},${valEnd.g},${valEnd.b}))`;
 } else {
 if (lastChannelMode !== "rgb") {
-chanLabels[0].textContent = "R";
-chanLabels[1].textContent = "G";
-chanLabels[2].textContent = "B";
-
+chanLabels[0].textContent = "R"; chanLabels[1].textContent = "G"; chanLabels[2].textContent = "B";
 chanRanges[0].max = 255; chanNums[0].max = 255;
 chanRanges[1].max = 255; chanNums[1].max = 255;
 chanRanges[2].max = 255; chanNums[2].max = 255;
 lastChannelMode = "rgb";
 }
-
-chanRanges[0].value = curRgb.r;
-chanRanges[1].value = curRgb.g;
-chanRanges[2].value = curRgb.b;
+chanRanges[0].value = curRgb.r; chanRanges[1].value = curRgb.g; chanRanges[2].value = curRgb.b;
 if (document.activeElement !== chanNums[0]) chanNums[0].value = curRgb.r;
 if (document.activeElement !== chanNums[1]) chanNums[1].value = curRgb.g;
 if (document.activeElement !== chanNums[2]) chanNums[2].value = curRgb.b;
-
 chanRanges[0].style.background = `linear-gradient(to right, rgb(0,${curRgb.g},${curRgb.b}), rgb(255,${curRgb.g},${curRgb.b}))`;
 chanRanges[1].style.background = `linear-gradient(to right, rgb(${curRgb.r},0,${curRgb.b}), rgb(${curRgb.r},255,${curRgb.b}))`;
 chanRanges[2].style.background = `linear-gradient(to right, rgb(${curRgb.r},${curRgb.g},0), rgb(${curRgb.r},${curRgb.g},255))`;
@@ -2609,27 +2712,17 @@ try {
 const raw = localStorage.getItem(RECENT_DYE_KEY);
 if (!raw) return;
 const arr = JSON.parse(raw);
-if (Array.isArray(arr)) {
-state.recentDyes = arr.filter((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8);
-}
+if (Array.isArray(arr)) state.recentDyes = arr.filter((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8);
 } catch (e) {}
 }
-
-function saveRecentDyes() {
-try {
-localStorage.setItem(RECENT_DYE_KEY, JSON.stringify(state.recentDyes));
-} catch (e) {}
-}
-
+function saveRecentDyes() { try { localStorage.setItem(RECENT_DYE_KEY, JSON.stringify(state.recentDyes)); } catch (e) {} }
 function pushRecentDye(hex) {
 if (!hex) return;
 const norm = normalizeHex(hex);
 if (!norm) return;
 state.recentDyes = [norm, ...state.recentDyes.filter((c) => c !== norm)].slice(0, 8);
-saveRecentDyes();
-renderRecentDyes();
+saveRecentDyes(); renderRecentDyes();
 }
-
 function renderRecentDyes() {
 dyeRecentRow.innerHTML = "";
 dyeRecentWrap.classList.toggle("has-items", state.recentDyes.length > 0);
@@ -2639,25 +2732,17 @@ state.recentDyes.forEach((hex) => {
 const btn = document.createElement("button");
 btn.type = "button";
 btn.className = "pro-recent-swatch" + (activeNorm === hex ? " active" : "");
-btn.dataset.hex = hex;
-btn.style.background = hex;
-btn.title = hex.toUpperCase();
+btn.dataset.hex = hex; btn.style.background = hex; btn.title = hex.toUpperCase();
 btn.setAttribute("aria-label", "Chọn màu vừa dùng " + hex.toUpperCase());
-btn.addEventListener("click", () => {
-applyHexColor(hex, "custom", hex.toUpperCase(), false);
-pushRecentDye(hex);
-});
+btn.addEventListener("click", () => { applyHexColor(hex, "custom", hex.toUpperCase(), false); pushRecentDye(hex); });
 frag.appendChild(btn);
 });
 dyeRecentRow.appendChild(frag);
 }
-
 function updateRecentDyeActive() {
 const activeNorm = state.dyeColor ? state.dyeColor.toLowerCase() : null;
 const children = dyeRecentRow.children;
-for (let i = 0; i < children.length; i++) {
-children[i].classList.toggle("active", children[i].dataset.hex === activeNorm);
-}
+for (let i = 0; i < children.length; i++) children[i].classList.toggle("active", children[i].dataset.hex === activeNorm);
 }
 
 let dyeUpdatePending = false;
@@ -2674,16 +2759,13 @@ else render();
 
 const valDyeStrengthEl = document.getElementById("valDyeStrength");
 function syncDyeUI() {
-for (let i = 0; i < dyeButtons.length; i++) {
-dyeButtons[i].classList.toggle("active", dyeButtons[i].dataset.dye === state.dyeId);
-}
+for (let i = 0; i < dyeButtons.length; i++) dyeButtons[i].classList.toggle("active", dyeButtons[i].dataset.dye === state.dyeId);
 dyeNameLabel.textContent = state.dyeName;
 const shownColor = state.dyeColor || "#1c1b1a";
 dyeActiveDot.style.background = shownColor;
 dyePreviewCurrent.style.background = shownColor;
 valDyeStrengthEl.textContent = Math.round(state.dyeStrength * 100) + "%";
-renderProPickers();
-updateRecentDyeActive();
+renderProPickers(); updateRecentDyeActive();
 if (typeof syncAiCardState === "function") syncAiCardState();
 }
 
@@ -2704,9 +2786,7 @@ const norm = normalizeHex(hex);
 if (!norm) return;
 const rgb = hexToRgb(norm);
 const nextHsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
-if (preserveHueOnGray && nextHsv.s === 0) {
-nextHsv.h = state.dyeHsv.h;
-}
+if (preserveHueOnGray && nextHsv.s === 0) nextHsv.h = state.dyeHsv.h;
 state.dyeHsv = nextHsv;
 const matched = forceId ? null : DYE_COLORS.find((c) => c.hex && c.hex.toLowerCase() === norm);
 state.dyeId = forceId || (matched ? matched.id : "custom");
@@ -2718,19 +2798,13 @@ scheduleDyeUpdate();
 
 function selectDye(color) {
 if (!color.hex) {
-state.dyeId = "natural";
-state.dyeColor = null;
-state.dyeName = color.name;
-syncDyeUI();
-processHairAlpha();
-render();
-return;
+state.dyeId = "natural"; state.dyeColor = null; state.dyeName = color.name;
+syncDyeUI(); processHairAlpha(); render(); return;
 }
 applyHexColor(color.hex, color.id, color.name, false);
 pushRecentDye(color.hex);
 }
 
-// Chuyển tab Vuông SV / Vòng màu
 const btnPickerSquare = document.getElementById("btnPickerSquare");
 const btnPickerWheel = document.getElementById("btnPickerWheel");
 const dyePanelSquare = document.getElementById("dyePanelSquare");
@@ -2750,173 +2824,82 @@ renderProPickers();
 btnPickerSquare.addEventListener("click", () => setPickerView("square"));
 btnPickerWheel.addEventListener("click", () => setPickerView("wheel"));
 
-// Chuyển hệ số thanh trượt HSB / RGB
 const btnChanHSB = document.getElementById("btnChanHSB");
 const btnChanRGB = document.getElementById("btnChanRGB");
-btnChanHSB.addEventListener("click", () => {
-state.channelMode = "hsb";
-btnChanHSB.classList.add("active");
-btnChanRGB.classList.remove("active");
-renderProPickers();
-});
-btnChanRGB.addEventListener("click", () => {
-state.channelMode = "rgb";
-btnChanRGB.classList.add("active");
-btnChanHSB.classList.remove("active");
-renderProPickers();
-});
+btnChanHSB.addEventListener("click", () => { state.channelMode = "hsb"; btnChanHSB.classList.add("active"); btnChanRGB.classList.remove("active"); renderProPickers(); });
+btnChanRGB.addEventListener("click", () => { state.channelMode = "rgb"; btnChanRGB.classList.add("active"); btnChanHSB.classList.remove("active"); renderProPickers(); });
 
-// Tương tác kéo trên ô SV
-let svDragging = false;
-let svRect = null;
+let svDragging = false, svRect = null;
 function updateSvFromPointer(e) {
 const rect = svRect || svCanvas.getBoundingClientRect();
-const s = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-const v = Math.min(1, Math.max(0, 1 - (e.clientY - rect.top) / rect.height));
-state.dyeHsv.s = s;
-state.dyeHsv.v = v;
+state.dyeHsv.s = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+state.dyeHsv.v = Math.min(1, Math.max(0, 1 - (e.clientY - rect.top) / rect.height));
 applyHsvColor(false);
 }
-svWrap.addEventListener("pointerdown", (e) => {
-e.preventDefault();
-svDragging = true;
-svRect = svCanvas.getBoundingClientRect();
-svWrap.setPointerCapture(e.pointerId);
-updateSvFromPointer(e);
-});
-svWrap.addEventListener("pointermove", (e) => {
-if (!svDragging) return;
-updateSvFromPointer(e);
-});
-function endSvDrag() {
-if (!svDragging) return;
-svDragging = false;
-svRect = null;
-pushRecentDye(state.dyeColor);
-}
-svWrap.addEventListener("pointerup", endSvDrag);
-svWrap.addEventListener("pointercancel", endSvDrag);
+svWrap.addEventListener("pointerdown", (e) => { e.preventDefault(); svDragging = true; svRect = svCanvas.getBoundingClientRect(); svWrap.setPointerCapture(e.pointerId); updateSvFromPointer(e); });
+svWrap.addEventListener("pointermove", (e) => { if (svDragging) updateSvFromPointer(e); });
+function endSvDrag() { if (!svDragging) return; svDragging = false; svRect = null; pushRecentDye(state.dyeColor); }
+svWrap.addEventListener("pointerup", endSvDrag); svWrap.addEventListener("pointercancel", endSvDrag);
 
-// Tương tác kéo trên thanh Hue
-let hueDragging = false;
-let hueRect = null;
+let hueDragging = false, hueRect = null;
 function updateHueFromPointer(e) {
 const rect = hueRect || hueCanvas.getBoundingClientRect();
 const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
 state.dyeHsv.h = ratio >= 1 ? 359.99 : ratio * 360;
 applyHsvColor(false);
 }
-hueWrap.addEventListener("pointerdown", (e) => {
-e.preventDefault();
-hueDragging = true;
-hueRect = hueCanvas.getBoundingClientRect();
-hueWrap.setPointerCapture(e.pointerId);
-updateHueFromPointer(e);
-});
-hueWrap.addEventListener("pointermove", (e) => {
-if (!hueDragging) return;
-updateHueFromPointer(e);
-});
-function endHueDrag() {
-if (!hueDragging) return;
-hueDragging = false;
-hueRect = null;
-pushRecentDye(state.dyeColor);
-}
-hueWrap.addEventListener("pointerup", endHueDrag);
-hueWrap.addEventListener("pointercancel", endHueDrag);
+hueWrap.addEventListener("pointerdown", (e) => { e.preventDefault(); hueDragging = true; hueRect = hueCanvas.getBoundingClientRect(); hueWrap.setPointerCapture(e.pointerId); updateHueFromPointer(e); });
+hueWrap.addEventListener("pointermove", (e) => { if (hueDragging) updateHueFromPointer(e); });
+function endHueDrag() { if (!hueDragging) return; hueDragging = false; hueRect = null; pushRecentDye(state.dyeColor); }
+hueWrap.addEventListener("pointerup", endHueDrag); hueWrap.addEventListener("pointercancel", endHueDrag);
 
-// Tương tác kéo trên Vòng tròn màu
-let wheelDragTarget = null;
-let wheelRect = null;
+let wheelDragTarget = null, wheelRect = null;
 function getWheelCoords(e) {
 const rect = wheelRect || wheelCanvas.getBoundingClientRect();
-return {
-x: ((e.clientX - rect.left) / rect.width) * WHEEL_SIZE,
-y: ((e.clientY - rect.top) / rect.height) * WHEEL_SIZE
-};
+return { x: ((e.clientX - rect.left) / rect.width) * WHEEL_SIZE, y: ((e.clientY - rect.top) / rect.height) * WHEEL_SIZE };
 }
 function updateWheelFromPointer(e) {
 const { x, y } = getWheelCoords(e);
 if (wheelDragTarget === "ring") {
-const deg = (Math.atan2(y - WHEEL_CY, x - WHEEL_CX) * 180 / Math.PI + 360) % 360;
-state.dyeHsv.h = deg;
+state.dyeHsv.h = (Math.atan2(y - WHEEL_CY, x - WHEEL_CX) * 180 / Math.PI + 360) % 360;
 applyHsvColor(false);
 } else if (wheelDragTarget === "square") {
-const s = Math.min(1, Math.max(0, (x - WHEEL_SQ_X) / WHEEL_SQ_SIZE));
-const v = Math.min(1, Math.max(0, 1 - (y - WHEEL_SQ_Y) / WHEEL_SQ_SIZE));
-state.dyeHsv.s = s;
-state.dyeHsv.v = v;
+state.dyeHsv.s = Math.min(1, Math.max(0, (x - WHEEL_SQ_X) / WHEEL_SQ_SIZE));
+state.dyeHsv.v = Math.min(1, Math.max(0, 1 - (y - WHEEL_SQ_Y) / WHEEL_SQ_SIZE));
 applyHsvColor(false);
 }
 }
 wheelWrap.addEventListener("pointerdown", (e) => {
 wheelRect = wheelCanvas.getBoundingClientRect();
 const { x, y } = getWheelCoords(e);
-const inSquare =
-x >= WHEEL_SQ_X - 2 && x <= WHEEL_SQ_X + WHEEL_SQ_SIZE + 2 &&
-y >= WHEEL_SQ_Y - 2 && y <= WHEEL_SQ_Y + WHEEL_SQ_SIZE + 2;
+const inSquare = x >= WHEEL_SQ_X - 2 && x <= WHEEL_SQ_X + WHEEL_SQ_SIZE + 2 && y >= WHEEL_SQ_Y - 2 && y <= WHEEL_SQ_Y + WHEEL_SQ_SIZE + 2;
 const dist = Math.hypot(x - WHEEL_CX, y - WHEEL_CY);
 const inRing = dist >= WHEEL_INNER_R - 5 && dist <= WHEEL_OUTER_R + 10;
-
 if (inSquare) wheelDragTarget = "square";
 else if (inRing) wheelDragTarget = "ring";
-else {
-wheelRect = null;
-return;
-}
+else { wheelRect = null; return; }
+e.preventDefault(); wheelWrap.setPointerCapture(e.pointerId); updateWheelFromPointer(e);
+});
+wheelWrap.addEventListener("pointermove", (e) => { if (wheelDragTarget) updateWheelFromPointer(e); });
+function endWheelDrag() { if (!wheelDragTarget) return; wheelDragTarget = null; wheelRect = null; pushRecentDye(state.dyeColor); }
+wheelWrap.addEventListener("pointerup", endWheelDrag); wheelWrap.addEventListener("pointercancel", endWheelDrag);
 
-e.preventDefault();
-wheelWrap.setPointerCapture(e.pointerId);
-updateWheelFromPointer(e);
-});
-wheelWrap.addEventListener("pointermove", (e) => {
-if (!wheelDragTarget) return;
-updateWheelFromPointer(e);
-});
-function endWheelDrag() {
-if (!wheelDragTarget) return;
-wheelDragTarget = null;
-wheelRect = null;
-pushRecentDye(state.dyeColor);
-}
-wheelWrap.addEventListener("pointerup", endWheelDrag);
-wheelWrap.addEventListener("pointercancel", endWheelDrag);
-
-// Nhập HEX & Copy
-dyeHexInput.addEventListener("input", () => {
-const norm = normalizeHex(dyeHexInput.value);
-if (!norm) return;
-applyHexColor(norm, null, null, true);
-});
+dyeHexInput.addEventListener("input", () => { const norm = normalizeHex(dyeHexInput.value); if (norm) applyHexColor(norm, null, null, true); });
 dyeHexInput.addEventListener("change", () => {
 const norm = normalizeHex(dyeHexInput.value);
-if (norm) {
-dyeHexInput.value = norm.toUpperCase();
-applyHexColor(norm, null, null, true);
-pushRecentDye(norm);
-} else {
-const rgb = hsvToRgb(state.dyeHsv.h, state.dyeHsv.s, state.dyeHsv.v);
-dyeHexInput.value = rgbToHex(rgb.r, rgb.g, rgb.b).toUpperCase();
-}
+if (norm) { dyeHexInput.value = norm.toUpperCase(); applyHexColor(norm, null, null, true); pushRecentDye(norm); }
+else { const rgb = hsvToRgb(state.dyeHsv.h, state.dyeHsv.s, state.dyeHsv.v); dyeHexInput.value = rgbToHex(rgb.r, rgb.g, rgb.b).toUpperCase(); }
 });
 
 const btnCopyHex = document.getElementById("btnCopyHex");
 btnCopyHex.addEventListener("click", async () => {
 const rgb = hsvToRgb(state.dyeHsv.h, state.dyeHsv.s, state.dyeHsv.v);
 const hex = (state.dyeColor || rgbToHex(rgb.r, rgb.g, rgb.b)).toUpperCase();
-try {
-await navigator.clipboard.writeText(hex);
-btnCopyHex.textContent = "Đã chép";
-} catch (err) {
-dyeHexInput.focus();
-dyeHexInput.select();
-btnCopyHex.textContent = "Đã chọn";
-}
+try { await navigator.clipboard.writeText(hex); btnCopyHex.textContent = "Đã chép"; }
+catch (err) { dyeHexInput.focus(); dyeHexInput.select(); btnCopyHex.textContent = "Đã chọn"; }
 setTimeout(() => { btnCopyHex.textContent = "Chép"; }, 1200);
 });
 
-// Kéo / nhập số cho 3 kênh HSB hoặc RGB
 function handleChannelUpdate(index, rawValue, commitRecent) {
 const parsed = Number(rawValue);
 if (Number.isNaN(parsed)) return;
@@ -2937,131 +2920,80 @@ applyHexColor(hex, null, null, true);
 if (commitRecent) pushRecentDye(hex);
 }
 }
-
 [0, 1, 2].forEach((i) => {
 chanRanges[i].addEventListener("input", () => handleChannelUpdate(i, chanRanges[i].value, false));
 chanRanges[i].addEventListener("change", () => pushRecentDye(state.dyeColor));
 chanNums[i].addEventListener("input", () => handleChannelUpdate(i, chanNums[i].value, false));
-chanNums[i].addEventListener("change", () => {
-handleChannelUpdate(i, chanNums[i].value, true);
-renderProPickers();
-});
+chanNums[i].addEventListener("change", () => { handleChannelUpdate(i, chanNums[i].value, true); renderProPickers(); });
 });
 
-// Cache kiểu tóc đã tải
 const hairCache = new Map();
-
 function selectHair(style) {
 state.selectedId = style.id;
-for (let i = 0; i < hairButtons.length; i++) {
-hairButtons[i].classList.toggle("active", hairButtons[i].dataset.id === style.id);
-}
+for (let i = 0; i < hairButtons.length; i++) hairButtons[i].classList.toggle("active", hairButtons[i].dataset.id === style.id);
 loadHairImage(style.src);
 if (typeof onHairStyleChangedForAi === "function") onHairStyleChangedForAi();
 }
-
 function loadHairImage(src) {
 const cached = hairCache.get(src);
-if (cached) {
-state.hairImg = cached.img;
-state.hairBaseImageData = cached.baseImageData;
-processHairAlpha();
-render();
-return;
-}
-
+if (cached) { state.hairImg = cached.img; state.hairBaseImageData = cached.baseImageData; processHairAlpha(); render(); return; }
 const img = new Image();
 img.onload = () => {
 let baseImageData = null;
 try {
 const base = document.createElement("canvas");
-base.width = img.naturalWidth;
-base.height = img.naturalHeight;
+base.width = img.naturalWidth; base.height = img.naturalHeight;
 const bctx = base.getContext("2d", { willReadFrequently: true });
 bctx.drawImage(img, 0, 0);
 baseImageData = bctx.getImageData(0, 0, base.width, base.height);
-} catch (err) {
-baseImageData = null;
-}
+} catch (err) { baseImageData = null; }
 hairCache.set(src, { img, baseImageData });
-state.hairImg = img;
-state.hairBaseImageData = baseImageData;
-processHairAlpha();
-render();
+state.hairImg = img; state.hairBaseImageData = baseImageData;
+processHairAlpha(); render();
 };
-img.onerror = () => {
-console.error("Không tải được ảnh tóc:", src);
-};
+img.onerror = () => { console.error("Không tải được ảnh tóc:", src); };
 img.src = src;
 }
 
-// Bảng tra cứu tính sẵn 1 lần để loại bỏ Math.pow khỏi vòng lặp pixel
-const LEVEL_LUT = new Float32Array(256);
-const SHEEN_LUT = new Float32Array(256);
+const LEVEL_LUT = new Float32Array(256), SHEEN_LUT = new Float32Array(256);
 for (let i = 0; i < 256; i++) {
 const n = Math.min(1, i / 185);
 LEVEL_LUT[i] = 0.28 + Math.pow(n, 0.85) * 1.1;
 SHEEN_LUT[i] = Math.pow(n, 2.4) * 0.24;
 }
-const drLut = new Uint8Array(256);
-const dgLut = new Uint8Array(256);
-const dbLut = new Uint8Array(256);
-const alphaLut = new Float32Array(256);
+const drLut = new Uint8Array(256), dgLut = new Uint8Array(256), dbLut = new Uint8Array(256), alphaLut = new Float32Array(256);
 
 function applyHairPixelEffects(d, needKeyout, needDye) {
-const t = state.whiteThreshold;
-const feather = Math.max(0, t - 35);
-const strength = state.dyeStrength;
-
+const t = state.whiteThreshold, feather = Math.max(0, t - 35), strength = state.dyeStrength;
 if (needKeyout) {
 const span = Math.max(1, t - feather);
-for (let k = 0; k < 256; k++) {
-alphaLut[k] = k >= t ? 0 : (k > feather ? (t - k) / span : 1);
+for (let k = 0; k < 256; k++) alphaLut[k] = k >= t ? 0 : (k > feather ? (t - k) / span : 1);
 }
-}
-
 if (needDye) {
 const target = hexToRgb(state.dyeColor);
-const invR = 255 - target.r;
-const invG = 255 - target.g;
-const invB = 255 - target.b;
+const invR = 255 - target.r, invG = 255 - target.g, invB = 255 - target.b;
 for (let k = 0; k < 256; k++) {
-const level = LEVEL_LUT[k];
-const sheen = SHEEN_LUT[k];
+const level = LEVEL_LUT[k], sheen = SHEEN_LUT[k];
 drLut[k] = Math.min(255, Math.round(target.r * level + invR * sheen));
 dgLut[k] = Math.min(255, Math.round(target.g * level + invG * sheen));
 dbLut[k] = Math.min(255, Math.round(target.b * level + invB * sheen));
 }
 }
-
 for (let i = 0; i < d.length; i += 4) {
 const a = d[i + 3];
 if (a === 0) continue;
-
-const r = d[i];
-const g = d[i + 1];
-const b = d[i + 2];
+const r = d[i], g = d[i + 1], b = d[i + 2];
 const minChannel = r < g ? (r < b ? r : b) : (g < b ? g : b);
-
 if (needKeyout) {
-if (minChannel >= t) {
-d[i + 3] = 0;
-continue;
+if (minChannel >= t) { d[i + 3] = 0; continue; }
+if (minChannel > feather) d[i + 3] = (a * alphaLut[minChannel] + 0.5) | 0;
 }
-if (minChannel > feather) {
-d[i + 3] = (a * alphaLut[minChannel] + 0.5) | 0;
-}
-}
-
 if (needDye) {
 let dyeWeight = strength;
 if (!needKeyout) {
 if (minChannel >= 245) continue;
-if (minChannel > 215) {
-dyeWeight *= (245 - minChannel) / 30;
+if (minChannel > 215) dyeWeight *= (245 - minChannel) / 30;
 }
-}
-
 const lum = (r * 77 + g * 150 + b * 29) >> 8;
 d[i] = (r + (drLut[lum] - r) * dyeWeight + 0.5) | 0;
 d[i + 1] = (g + (dgLut[lum] - g) * dyeWeight + 0.5) | 0;
@@ -3072,41 +3004,28 @@ d[i + 2] = (b + (dbLut[lum] - b) * dyeWeight + 0.5) | 0;
 
 function processHairAlpha() {
 if (!state.hairImg) return;
-const w = state.hairImg.naturalWidth;
-const h = state.hairImg.naturalHeight;
+const w = state.hairImg.naturalWidth, h = state.hairImg.naturalHeight;
 let off = state.processedHairCanvas;
 if (!off || off.width !== w || off.height !== h) {
-off = document.createElement("canvas");
-off.width = w;
-off.height = h;
+off = document.createElement("canvas"); off.width = w; off.height = h;
 state.processedHairCanvas = off;
 state.processedHairCtx = off.getContext("2d", { willReadFrequently: true });
 }
 const octx = state.processedHairCtx;
-
 const needKeyout = state.blendMode === "white-keyout";
 const needDye = Boolean(state.dyeColor) && state.dyeStrength > 0;
-
 if (!state.hairBaseImageData) {
-octx.clearRect(0, 0, w, h);
-octx.drawImage(state.hairImg, 0, 0);
+octx.clearRect(0, 0, w, h); octx.drawImage(state.hairImg, 0, 0);
 if (needKeyout || needDye) {
 try {
 const imgData = octx.getImageData(0, 0, w, h);
 applyHairPixelEffects(imgData.data, needKeyout, needDye);
 octx.putImageData(imgData, 0, 0);
-} catch (err) {
-console.warn("Chuyển sang chế độ multiply an toàn:", err);
-}
+} catch (err) { console.warn("Chuyển sang chế độ multiply an toàn:", err); }
 }
 return;
 }
-
-if (!needKeyout && !needDye) {
-octx.putImageData(state.hairBaseImageData, 0, 0);
-return;
-}
-
+if (!needKeyout && !needDye) { octx.putImageData(state.hairBaseImageData, 0, 0); return; }
 if (!state.hairWorkImageData || state.hairWorkImageData.width !== w || state.hairWorkImageData.height !== h) {
 state.hairWorkImageData = new ImageData(w, h);
 }
@@ -3115,93 +3034,34 @@ applyHairPixelEffects(state.hairWorkImageData.data, needKeyout, needDye);
 octx.putImageData(state.hairWorkImageData, 0, 0);
 }
 
-// ==================== CAMERA & AI FACE MESH ====================
-let stream = null;
-let rafId = null;
-let isSendingFrame = false;
-let lastVideoTime = -1;
-let lastFaceStatusText = "";
-
-function setFaceStatus(html) {
-if (html === lastFaceStatusText) return;
-lastFaceStatusText = html;
-faceStatus.innerHTML = html;
-}
-
+let stream = null, rafId = null, isSendingFrame = false, lastVideoTime = -1, lastFaceStatusText = "";
+function setFaceStatus(html) { if (html === lastFaceStatusText) return; lastFaceStatusText = html; faceStatus.innerHTML = html; }
 function setAutoTrackLabel() {
-const btn = document.getElementById("btnAutoTrack");
-const label = btn.querySelector(".btn-label");
+const btn = document.getElementById("btnAutoTrack"), label = btn.querySelector(".btn-label");
 const text = state.autoTrack ? "Theo dõi mặt: Bật" : "Theo dõi mặt: Tắt";
-if (label) label.textContent = text;
-else btn.textContent = text;
+if (label) label.textContent = text; else btn.textContent = text;
 btn.classList.toggle("active", state.autoTrack);
 }
-
 function setHairRemovalLabel() {
-const btn = document.getElementById("btnHairRemoval");
-const label = btn.querySelector(".btn-label");
+const btn = document.getElementById("btnHairRemoval"), label = btn.querySelector(".btn-label");
 const text = state.hairRemoval ? "Che tóc thật: Bật" : "Che tóc thật: Tắt";
-if (label) label.textContent = text;
-else btn.textContent = text;
+if (label) label.textContent = text; else btn.textContent = text;
 btn.classList.toggle("active", state.hairRemoval);
 }
 
-const valScaleEl = document.getElementById("valScale");
-const valScaleXEl = document.getElementById("valScaleX");
-const valScaleYEl = document.getElementById("valScaleY");
-const valRotateEl = document.getElementById("valRotate");
-const valOpacityEl = document.getElementById("valOpacity");
-
+const valScaleEl = document.getElementById("valScale"), valScaleXEl = document.getElementById("valScaleX"), valScaleYEl = document.getElementById("valScaleY"), valRotateEl = document.getElementById("valRotate"), valOpacityEl = document.getElementById("valOpacity");
 let lastSliderCache = { s: "", sx: "", sy: "", r: "", o: "" };
 function syncSliders() {
-const s = String(Math.round(state.scale * 100));
-const sx = String(Math.round(state.scaleX * 100));
-const sy = String(Math.round(state.scaleY * 100));
-const r = String(state.rotate);
-const o = String(Math.round(state.opacity * 100));
-
-if (lastSliderCache.s !== s) {
-lastSliderCache.s = s;
-ctrlScale.value = s;
-valScaleEl.textContent = s + "%";
+const s = String(Math.round(state.scale * 100)), sx = String(Math.round(state.scaleX * 100)), sy = String(Math.round(state.scaleY * 100)), r = String(state.rotate), o = String(Math.round(state.opacity * 100));
+if (lastSliderCache.s !== s) { lastSliderCache.s = s; ctrlScale.value = s; valScaleEl.textContent = s + "%"; }
+if (lastSliderCache.sx !== sx) { lastSliderCache.sx = sx; ctrlScaleX.value = sx; valScaleXEl.textContent = sx + "%"; }
+if (lastSliderCache.sy !== sy) { lastSliderCache.sy = sy; ctrlScaleY.value = sy; valScaleYEl.textContent = sy + "%"; }
+if (lastSliderCache.r !== r) { lastSliderCache.r = r; ctrlRotate.value = r; valRotateEl.textContent = r + "°"; }
+if (lastSliderCache.o !== o) { lastSliderCache.o = o; ctrlOpacity.value = o; valOpacityEl.textContent = o + "%"; }
 }
-if (lastSliderCache.sx !== sx) {
-lastSliderCache.sx = sx;
-ctrlScaleX.value = sx;
-valScaleXEl.textContent = sx + "%";
-}
-if (lastSliderCache.sy !== sy) {
-lastSliderCache.sy = sy;
-ctrlScaleY.value = sy;
-valScaleYEl.textContent = sy + "%";
-}
-if (lastSliderCache.r !== r) {
-lastSliderCache.r = r;
-ctrlRotate.value = r;
-valRotateEl.textContent = r + "°";
-}
-if (lastSliderCache.o !== o) {
-lastSliderCache.o = o;
-ctrlOpacity.value = o;
-valOpacityEl.textContent = o + "%";
-}
-}
-
 function syncFilterSliders() {
-const fY = Math.round(state.filterOffsetY * 100);
-const fX = Math.round(state.filterOffsetX * 100);
-const fS = Math.round(state.filterScaleMul * 100);
-const fSX = Math.round(state.filterScaleX * 100);
-const fSY = Math.round(state.filterScaleY * 100);
-const fR = Math.round(state.filterRotate);
-
-ctrlFilterY.value = fY;
-ctrlFilterX.value = fX;
-ctrlFilterScale.value = fS;
-ctrlFilterScaleX.value = fSX;
-ctrlFilterScaleY.value = fSY;
-ctrlFilterRotate.value = fR;
-
+const fY = Math.round(state.filterOffsetY * 100), fX = Math.round(state.filterOffsetX * 100), fS = Math.round(state.filterScaleMul * 100), fSX = Math.round(state.filterScaleX * 100), fSY = Math.round(state.filterScaleY * 100), fR = Math.round(state.filterRotate);
+ctrlFilterY.value = fY; ctrlFilterX.value = fX; ctrlFilterScale.value = fS; ctrlFilterScaleX.value = fSX; ctrlFilterScaleY.value = fSY; ctrlFilterRotate.value = fR;
 document.getElementById("valFilterY").textContent = (fY > 0 ? "+" : "") + fY + "%";
 document.getElementById("valFilterX").textContent = (fX > 0 ? "+" : "") + fX + "%";
 document.getElementById("valFilterScale").textContent = fS + "%";
@@ -3212,172 +3072,70 @@ document.getElementById("valFilterRotate").textContent = (fR > 0 ? "+" : "") + f
 
 function applyFaceMeshTracking() {
 if (!state.autoTrack || !state.faceMeshLandmarks) {
-if (state.cameraActive) {
-setFaceStatus(state.faceMeshLandmarks
-? "Đã nhận diện khuôn mặt — tóc hiện theo mặt"
-: "Đang quét khuôn mặt… nhìn vào camera");
-}
+if (state.cameraActive) setFaceStatus(state.faceMeshLandmarks ? "Đã nhận diện khuôn mặt — tóc hiện theo mặt" : "Đang quét khuôn mặt… nhìn vào camera");
 return;
 }
-
-const pts = state.faceMeshLandmarks;
-const foreheadTop = pts[10];
-const leftTemple = pts[234];
-const rightTemple = pts[454];
-
+const pts = state.faceMeshLandmarks, foreheadTop = pts[10], leftTemple = pts[234], rightTemple = pts[454];
 if (!foreheadTop || !leftTemple || !rightTemple) return;
-
-const faceWidth = Math.hypot(
-rightTemple.x - leftTemple.x,
-rightTemple.y - leftTemple.y
-);
-const angleRad = Math.atan2(
-rightTemple.y - leftTemple.y,
-rightTemple.x - leftTemple.x
-);
-
-const baseX = (leftTemple.x + rightTemple.x) / 2;
-const baseY = foreheadTop.y + faceWidth * 0.02;
-const cosA = Math.cos(angleRad);
-const sinA = Math.sin(angleRad);
-const dx = state.filterOffsetX * faceWidth;
-const dy = state.filterOffsetY * faceWidth;
-const finalCx = baseX + dx * cosA - dy * sinA;
-const finalCy = baseY + dx * sinA + dy * cosA;
-
+const faceWidth = Math.hypot(rightTemple.x - leftTemple.x, rightTemple.y - leftTemple.y);
+const angleRad = Math.atan2(rightTemple.y - leftTemple.y, rightTemple.x - leftTemple.x);
+const baseX = (leftTemple.x + rightTemple.x) / 2, baseY = foreheadTop.y + faceWidth * 0.02;
+const cosA = Math.cos(angleRad), sinA = Math.sin(angleRad);
+const dx = state.filterOffsetX * faceWidth, dy = state.filterOffsetY * faceWidth;
+const finalCx = baseX + dx * cosA - dy * sinA, finalCy = baseY + dx * sinA + dy * cosA;
 state.x = Math.min(0.98, Math.max(0.02, state.flip ? 1 - finalCx : finalCx));
 state.y = Math.min(0.98, Math.max(0.02, finalCy));
-
-let s = ((faceWidth * 1.48) / 0.62) * state.filterScaleMul;
-state.scale = Math.min(2.4, Math.max(0.3, s));
-state.scaleX = state.filterScaleX;
-state.scaleY = state.filterScaleY;
-
+state.scale = Math.min(2.4, Math.max(0.3, ((faceWidth * 1.48) / 0.62) * state.filterScaleMul));
+state.scaleX = state.filterScaleX; state.scaleY = state.filterScaleY;
 state.rotate = Math.round((((angleRad * 180) / Math.PI) + state.filterRotate) * (state.flip ? -1 : 1));
-
-syncSliders();
-setFaceStatus("Đã nhận diện khuôn mặt — tóc hiện theo mặt");
+syncSliders(); setFaceStatus("Đã nhận diện khuôn mặt — tóc hiện theo mặt");
 }
 
 async function startCamera() {
 try {
-try {
-stream = await navigator.mediaDevices.getUserMedia({
-video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
-audio: false
-});
-} catch (err) {
-stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-}
-} catch (err) {
-alert("Không thể mở camera: " + err.message);
-return;
-}
-
+try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: false }); }
+catch (err) { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
+} catch (err) { alert("Không thể mở camera: " + err.message); return; }
 video.srcObject = stream;
-
-await new Promise((resolve) => {
-if (video.readyState >= 1) return resolve();
-video.onloadedmetadata = resolve;
-});
-
-try {
-await video.play();
-} catch (err) {
-console.warn("Không thể tự động play video:", err);
-}
-
-canvas.width = video.videoWidth || 1280;
-canvas.height = video.videoHeight || 720;
-
-video.style.display = "block";
-placeholder.style.display = "none";
-canvas.style.display = "block";
-
-// Trở về khung gương trực tiếp khi bật camera để không bị ảnh AI che
+await new Promise((resolve) => { if (video.readyState >= 1) return resolve(); video.onloadedmetadata = resolve; });
+try { await video.play(); } catch (err) { console.warn("Không thể tự động play video:", err); }
+canvas.width = video.videoWidth || 1280; canvas.height = video.videoHeight || 720;
+video.style.display = "block"; placeholder.style.display = "none"; canvas.style.display = "block";
 if (typeof setAiViewMode === "function") setAiViewMode("canvas");
-
-try {
-await initFaceMesh();
-} catch (err) {
-console.warn("Face Mesh không tải được:", err);
-alert("Tải thư viện nhận diện mặt thất bại. Camera vẫn bật nhưng tóc sẽ không tự động căn theo mặt.");
-}
-
-lastVideoTime = -1;
-state.cameraActive = true;
-state.needsRender = true;
+try { await initFaceMesh(); } catch (err) { console.warn("Face Mesh không tải được:", err); alert("Tải thư viện nhận diện mặt thất bại. Camera vẫn bật nhưng tóc sẽ không tự động căn theo mặt."); }
+lastVideoTime = -1; state.cameraActive = true; state.needsRender = true;
 setFaceStatus("Camera đang chạy — đang nhận diện khuôn mặt");
-
 const btnCamera = document.getElementById("btnCamera");
-btnCamera.innerHTML = `
-<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-Tắt camera
-`;
+btnCamera.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>Tắt camera`;
 btnCamera.classList.add("active");
-
 animate();
 }
 
 async function initFaceMesh() {
-if (typeof FaceMesh === "undefined") {
-throw new Error("Thư viện Face Mesh chưa sẵn sàng");
-}
-
-const mesh = new FaceMesh({
-locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@latest/${file}`
-});
-mesh.setOptions({
-maxNumFaces: 1,
-refineLandmarks: false,
-minDetectionConfidence: 0.5,
-minTrackingConfidence: 0.5
-});
+if (typeof FaceMesh === "undefined") throw new Error("Thư viện Face Mesh chưa sẵn sàng");
+const mesh = new FaceMesh({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@latest/${file}` });
+mesh.setOptions({ maxNumFaces: 1, refineLandmarks: false, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
 mesh.onResults((results) => {
-state.faceMeshLandmarks =
-results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0
-? results.multiFaceLandmarks[0]
-: null;
-if (state.cameraActive) {
-applyFaceMeshTracking();
-state.needsRender = true;
-}
+state.faceMeshLandmarks = results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0 ? results.multiFaceLandmarks[0] : null;
+if (state.cameraActive) { applyFaceMeshTracking(); state.needsRender = true; }
 });
 state.faceMesh = mesh;
 }
 
 function stopCamera() {
-cancelAnimationFrame(rafId);
-rafId = null;
-isSendingFrame = false;
-lastVideoTime = -1;
-if (state.faceMesh) {
-try { state.faceMesh.close(); } catch (e) {}
-state.faceMesh = null;
-}
+cancelAnimationFrame(rafId); rafId = null; isSendingFrame = false; lastVideoTime = -1;
+if (state.faceMesh) { try { state.faceMesh.close(); } catch (e) {} state.faceMesh = null; }
 state.faceMeshLandmarks = null;
-if (stream) {
-stream.getTracks().forEach((track) => track.stop());
-stream = null;
-}
-video.srcObject = null;
-video.style.display = "none";
-state.cameraActive = false;
-
+if (stream) { stream.getTracks().forEach((track) => track.stop()); stream = null; }
+video.srcObject = null; video.style.display = "none"; state.cameraActive = false;
 const btnCamera = document.getElementById("btnCamera");
-btnCamera.innerHTML = `
-<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
-Bật camera
-`;
+btnCamera.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>Bật camera`;
 btnCamera.classList.remove("active");
-
 if (state.userImg) {
-canvas.width = state.userImg.naturalWidth;
-canvas.height = state.userImg.naturalHeight;
+canvas.width = state.userImg.naturalWidth; canvas.height = state.userImg.naturalHeight;
 setFaceStatus(`Đã nạp ảnh (<strong>${state.userImg.naturalWidth} × ${state.userImg.naturalHeight}px</strong>) — kéo tóc hoặc dùng thanh chỉnh để căn vừa đầu`);
 } else {
-placeholder.style.display = "block";
-canvas.style.display = "none";
+placeholder.style.display = "block"; canvas.style.display = "none";
 setFaceStatus("Chưa có ảnh — chọn ảnh chân dung hoặc bật camera để bắt đầu");
 }
 render();
@@ -3390,42 +3148,25 @@ if (hasNewFrame) {
 lastVideoTime = video.currentTime;
 if (state.faceMesh && !isSendingFrame) {
 isSendingFrame = true;
-state.faceMesh.send({ image: video })
-.catch(() => {})
-.finally(() => { isSendingFrame = false; });
+state.faceMesh.send({ image: video }).catch(() => {}).finally(() => { isSendingFrame = false; });
 }
-applyFaceMeshTracking();
-state.needsRender = false;
-render();
-} else if (state.needsRender) {
-state.needsRender = false;
-render();
-}
+applyFaceMeshTracking(); state.needsRender = false; render();
+} else if (state.needsRender) { state.needsRender = false; render(); }
 rafId = requestAnimationFrame(animate);
 }
-// ================================================================
 
-uploadLabel.addEventListener("click", () => {
-fileInput.value = "";
-});
-
+uploadLabel.addEventListener("click", () => { fileInput.value = ""; });
 fileInput.addEventListener("change", (e) => {
 const file = e.target.files && e.target.files[0];
 if (!file) return;
-
-if (state.cameraActive) {
-stopCamera();
-}
-
+if (state.cameraActive) stopCamera();
 const reader = new FileReader();
 reader.onload = (ev) => {
 const img = new Image();
 img.onload = () => {
 state.userImg = img;
-canvas.width = img.naturalWidth;
-canvas.height = img.naturalHeight;
-placeholder.style.display = "none";
-canvas.style.display = "block";
+canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+placeholder.style.display = "none"; canvas.style.display = "block";
 setFaceStatus(`Đã nạp ảnh (<strong>${img.naturalWidth} × ${img.naturalHeight}px</strong>) — kéo tóc hoặc dùng thanh chỉnh để căn vừa đầu`);
 if (typeof resetAiResultsForNewPhoto === "function") resetAiResultsForNewPhoto(ev.target.result);
 render();
@@ -3438,54 +3179,28 @@ reader.readAsDataURL(file);
 function render() {
 if (!state.cameraActive && !state.userImg) return;
 ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-if (state.cameraActive && video.readyState >= 2) {
-ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-} else if (state.userImg) {
-ctx.drawImage(state.userImg, 0, 0, canvas.width, canvas.height);
-}
+if (state.cameraActive && video.readyState >= 2) ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+else if (state.userImg) ctx.drawImage(state.userImg, 0, 0, canvas.width, canvas.height);
 
 if (state.hairRemoval && state.faceMeshLandmarks) {
-const pts = state.faceMeshLandmarks;
-const foreheadTop = pts[10];
-const leftTemple = pts[234];
-const rightTemple = pts[454];
-
+const pts = state.faceMeshLandmarks, foreheadTop = pts[10], leftTemple = pts[234], rightTemple = pts[454];
 if (foreheadTop && leftTemple && rightTemple) {
-const w = canvas.width;
-const h = canvas.height;
-const lx = leftTemple.x * w;
-const ly = leftTemple.y * h;
-const rx = rightTemple.x * w;
-const ry = rightTemple.y * h;
-const fy = foreheadTop.y * h;
+const w = canvas.width, h = canvas.height;
+const lx = leftTemple.x * w, ly = leftTemple.y * h, rx = rightTemple.x * w, ry = rightTemple.y * h, fy = foreheadTop.y * h;
 const faceHeight = Math.abs(fy - Math.max(ly, ry)) || 100;
-
-ctx.save();
-ctx.fillStyle = "rgba(234, 195, 173, 0.75)";
-ctx.beginPath();
-ctx.moveTo(lx, ly);
-ctx.lineTo((lx + rx) / 2, Math.max(0, fy - faceHeight * 0.30));
-ctx.lineTo(rx, ry);
-ctx.lineTo(rx, Math.min(h, ry + faceHeight * 0.25));
-ctx.lineTo(lx, Math.min(h, ly + faceHeight * 0.25));
-ctx.closePath();
-ctx.fill();
-ctx.restore();
+ctx.save(); ctx.fillStyle = "rgba(234, 195, 173, 0.75)";
+ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo((lx + rx) / 2, Math.max(0, fy - faceHeight * 0.30));
+ctx.lineTo(rx, ry); ctx.lineTo(rx, Math.min(h, ry + faceHeight * 0.25)); ctx.lineTo(lx, Math.min(h, ly + faceHeight * 0.25));
+ctx.closePath(); ctx.fill(); ctx.restore();
 }
 }
 
 if (state.processedHairCanvas) {
 const baseWidth = canvas.width * 0.62 * state.scale;
 const aspect = state.processedHairCanvas.height / state.processedHairCanvas.width;
-const drawW = baseWidth * state.scaleX;
-const drawH = baseWidth * aspect * state.scaleY;
-
-ctx.save();
-ctx.globalAlpha = state.opacity;
-if (state.blendMode === "multiply") {
-ctx.globalCompositeOperation = "multiply";
-}
+const drawW = baseWidth * state.scaleX, drawH = baseWidth * aspect * state.scaleY;
+ctx.save(); ctx.globalAlpha = state.opacity;
+if (state.blendMode === "multiply") ctx.globalCompositeOperation = "multiply";
 ctx.translate(state.x * canvas.width, state.y * canvas.height);
 ctx.rotate((state.rotate * Math.PI) / 180);
 if (state.flip) ctx.scale(-1, 1);
@@ -3497,396 +3212,151 @@ ctx.restore();
 let canvasRect = null;
 function getPointerPos(e) {
 const rect = canvasRect || canvas.getBoundingClientRect();
-return {
-x: (e.clientX - rect.left) / rect.width,
-y: (e.clientY - rect.top) / rect.height
-};
+return { x: (e.clientX - rect.left) / rect.width, y: (e.clientY - rect.top) / rect.height };
 }
-
 canvas.addEventListener("pointerdown", (e) => {
 if (!state.userImg && !state.cameraActive) return;
-state.dragging = true;
-canvasRect = canvas.getBoundingClientRect();
-canvas.setPointerCapture(e.pointerId);
-const pos = getPointerPos(e);
-state.lastX = pos.x;
-state.lastY = pos.y;
+state.dragging = true; canvasRect = canvas.getBoundingClientRect(); canvas.setPointerCapture(e.pointerId);
+const pos = getPointerPos(e); state.lastX = pos.x; state.lastY = pos.y;
 });
-
 canvas.addEventListener("pointermove", (e) => {
 if (!state.dragging) return;
-const pos = getPointerPos(e);
-const dxScreen = pos.x - state.lastX;
-const dyScreen = pos.y - state.lastY;
-
+const pos = getPointerPos(e), dxScreen = pos.x - state.lastX, dyScreen = pos.y - state.lastY;
 if (state.cameraActive && state.autoTrack && state.faceMeshLandmarks) {
-const pts = state.faceMeshLandmarks;
-const leftTemple = pts[234];
-const rightTemple = pts[454];
+const pts = state.faceMeshLandmarks, leftTemple = pts[234], rightTemple = pts[454];
 if (leftTemple && rightTemple) {
 const fw = Math.hypot(rightTemple.x - leftTemple.x, rightTemple.y - leftTemple.y) || 0.3;
 const angleRad = Math.atan2(rightTemple.y - leftTemple.y, rightTemple.x - leftTemple.x);
-const cosA = Math.cos(angleRad);
-const sinA = Math.sin(angleRad);
+const cosA = Math.cos(angleRad), sinA = Math.sin(angleRad);
 const effectiveDx = state.flip ? -dxScreen : dxScreen;
-const localDx = effectiveDx * cosA + dyScreen * sinA;
-const localDy = -effectiveDx * sinA + dyScreen * cosA;
+const localDx = effectiveDx * cosA + dyScreen * sinA, localDy = -effectiveDx * sinA + dyScreen * cosA;
 state.filterOffsetX = Math.min(0.4, Math.max(-0.4, state.filterOffsetX + localDx / fw));
 state.filterOffsetY = Math.min(0.6, Math.max(-0.6, state.filterOffsetY + localDy / fw));
-syncFilterSliders();
-applyFaceMeshTracking();
+syncFilterSliders(); applyFaceMeshTracking();
 }
-} else {
-state.x += dxScreen;
-state.y += dyScreen;
-}
-
-state.lastX = pos.x;
-state.lastY = pos.y;
-render();
+} else { state.x += dxScreen; state.y += dyScreen; }
+state.lastX = pos.x; state.lastY = pos.y; render();
 });
-
-function endCanvasDrag() {
-state.dragging = false;
-canvasRect = null;
-}
-canvas.addEventListener("pointerup", endCanvasDrag);
-canvas.addEventListener("pointercancel", endCanvasDrag);
+function endCanvasDrag() { state.dragging = false; canvasRect = null; }
+canvas.addEventListener("pointerup", endCanvasDrag); canvas.addEventListener("pointercancel", endCanvasDrag);
 
 const ctrlDyeStrength = document.getElementById("ctrlDyeStrength");
 ctrlDyeStrength.addEventListener("input", () => {
 state.dyeStrength = Number(ctrlDyeStrength.value) / 100;
 valDyeStrengthEl.textContent = ctrlDyeStrength.value + "%";
-if (state.dyeColor) {
-scheduleDyeUpdate();
-}
+if (state.dyeColor) scheduleDyeUpdate();
 });
+document.getElementById("btnDyeReset").addEventListener("click", () => { selectDye(DYE_COLORS[0]); });
 
-document.getElementById("btnDyeReset").addEventListener("click", () => {
-selectDye(DYE_COLORS[0]);
-});
-
-const ctrlFilterY = document.getElementById("ctrlFilterY");
-const ctrlFilterX = document.getElementById("ctrlFilterX");
-const ctrlFilterScale = document.getElementById("ctrlFilterScale");
-const ctrlFilterScaleX = document.getElementById("ctrlFilterScaleX");
-const ctrlFilterScaleY = document.getElementById("ctrlFilterScaleY");
-const ctrlFilterRotate = document.getElementById("ctrlFilterRotate");
-
-ctrlFilterY.addEventListener("input", () => {
-state.filterOffsetY = Number(ctrlFilterY.value) / 100;
-syncFilterSliders();
-if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
-render();
-});
-ctrlFilterX.addEventListener("input", () => {
-state.filterOffsetX = Number(ctrlFilterX.value) / 100;
-syncFilterSliders();
-if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
-render();
-});
-ctrlFilterScale.addEventListener("input", () => {
-state.filterScaleMul = Number(ctrlFilterScale.value) / 100;
-syncFilterSliders();
-if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
-render();
-});
-ctrlFilterScaleX.addEventListener("input", () => {
-state.filterScaleX = Number(ctrlFilterScaleX.value) / 100;
-syncFilterSliders();
-if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
-render();
-});
-ctrlFilterScaleY.addEventListener("input", () => {
-state.filterScaleY = Number(ctrlFilterScaleY.value) / 100;
-syncFilterSliders();
-if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
-render();
-});
-ctrlFilterRotate.addEventListener("input", () => {
-state.filterRotate = Number(ctrlFilterRotate.value);
-syncFilterSliders();
-if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
-render();
-});
-
+const ctrlFilterY = document.getElementById("ctrlFilterY"), ctrlFilterX = document.getElementById("ctrlFilterX"), ctrlFilterScale = document.getElementById("ctrlFilterScale"), ctrlFilterScaleX = document.getElementById("ctrlFilterScaleX"), ctrlFilterScaleY = document.getElementById("ctrlFilterScaleY"), ctrlFilterRotate = document.getElementById("ctrlFilterRotate");
+ctrlFilterY.addEventListener("input", () => { state.filterOffsetY = Number(ctrlFilterY.value) / 100; syncFilterSliders(); if (state.cameraActive && state.autoTrack) applyFaceMeshTracking(); render(); });
+ctrlFilterX.addEventListener("input", () => { state.filterOffsetX = Number(ctrlFilterX.value) / 100; syncFilterSliders(); if (state.cameraActive && state.autoTrack) applyFaceMeshTracking(); render(); });
+ctrlFilterScale.addEventListener("input", () => { state.filterScaleMul = Number(ctrlFilterScale.value) / 100; syncFilterSliders(); if (state.cameraActive && state.autoTrack) applyFaceMeshTracking(); render(); });
+ctrlFilterScaleX.addEventListener("input", () => { state.filterScaleX = Number(ctrlFilterScaleX.value) / 100; syncFilterSliders(); if (state.cameraActive && state.autoTrack) applyFaceMeshTracking(); render(); });
+ctrlFilterScaleY.addEventListener("input", () => { state.filterScaleY = Number(ctrlFilterScaleY.value) / 100; syncFilterSliders(); if (state.cameraActive && state.autoTrack) applyFaceMeshTracking(); render(); });
+ctrlFilterRotate.addEventListener("input", () => { state.filterRotate = Number(ctrlFilterRotate.value); syncFilterSliders(); if (state.cameraActive && state.autoTrack) applyFaceMeshTracking(); render(); });
 document.getElementById("btnFilterReset").addEventListener("click", () => {
-state.filterOffsetX = 0;
-state.filterOffsetY = 0;
-state.filterScaleMul = 1.0;
-state.filterScaleX = 1.0;
-state.filterScaleY = 1.0;
-state.filterRotate = 0;
-syncFilterSliders();
-if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
-render();
+state.filterOffsetX = 0; state.filterOffsetY = 0; state.filterScaleMul = 1.0; state.filterScaleX = 1.0; state.filterScaleY = 1.0; state.filterRotate = 0;
+syncFilterSliders(); if (state.cameraActive && state.autoTrack) applyFaceMeshTracking(); render();
 });
 
-const ctrlScale = document.getElementById("ctrlScale");
-const ctrlScaleX = document.getElementById("ctrlScaleX");
-const ctrlScaleY = document.getElementById("ctrlScaleY");
-const ctrlRotate = document.getElementById("ctrlRotate");
-const ctrlOpacity = document.getElementById("ctrlOpacity");
-const ctrlThreshold = document.getElementById("ctrlThreshold");
-
+const ctrlScale = document.getElementById("ctrlScale"), ctrlScaleX = document.getElementById("ctrlScaleX"), ctrlScaleY = document.getElementById("ctrlScaleY"), ctrlRotate = document.getElementById("ctrlRotate"), ctrlOpacity = document.getElementById("ctrlOpacity"), ctrlThreshold = document.getElementById("ctrlThreshold");
 canvas.addEventListener("wheel", (e) => {
 if (!state.userImg && !state.cameraActive) return;
 e.preventDefault();
 const delta = e.deltaY < 0 ? 5 : -5;
 if (state.cameraActive && state.autoTrack) {
 const next = Math.min(160, Math.max(50, Math.round(state.filterScaleMul * 100) + delta));
-state.filterScaleMul = next / 100;
-syncFilterSliders();
-applyFaceMeshTracking();
+state.filterScaleMul = next / 100; syncFilterSliders(); applyFaceMeshTracking();
 } else {
 const next = Math.min(240, Math.max(30, Number(ctrlScale.value) + delta));
-ctrlScale.value = next;
-state.scale = next / 100;
-lastSliderCache.s = String(next);
-valScaleEl.textContent = next + "%";
+ctrlScale.value = next; state.scale = next / 100; lastSliderCache.s = String(next); valScaleEl.textContent = next + "%";
 }
 render();
 }, { passive: false });
 
 ctrlScale.addEventListener("input", () => {
 if (state.cameraActive && state.autoTrack && state.faceMeshLandmarks) {
-const leftTemple = state.faceMeshLandmarks[234];
-const rightTemple = state.faceMeshLandmarks[454];
+const leftTemple = state.faceMeshLandmarks[234], rightTemple = state.faceMeshLandmarks[454];
 if (leftTemple && rightTemple) {
 const fw = Math.hypot(rightTemple.x - leftTemple.x, rightTemple.y - leftTemple.y) || 0.3;
 const baseScale = (fw * 1.48) / 0.62;
 state.filterScaleMul = Math.min(1.6, Math.max(0.5, (ctrlScale.value / 100) / baseScale));
-syncFilterSliders();
-applyFaceMeshTracking();
-render();
-return;
+syncFilterSliders(); applyFaceMeshTracking(); render(); return;
 }
 }
-state.scale = ctrlScale.value / 100;
-lastSliderCache.s = ctrlScale.value;
-valScaleEl.textContent = ctrlScale.value + "%";
-render();
+state.scale = ctrlScale.value / 100; lastSliderCache.s = ctrlScale.value; valScaleEl.textContent = ctrlScale.value + "%"; render();
 });
 ctrlScaleX.addEventListener("input", () => {
-if (state.cameraActive && state.autoTrack) {
-state.filterScaleX = ctrlScaleX.value / 100;
-syncFilterSliders();
-applyFaceMeshTracking();
-render();
-return;
-}
-state.scaleX = ctrlScaleX.value / 100;
-lastSliderCache.sx = ctrlScaleX.value;
-valScaleXEl.textContent = ctrlScaleX.value + "%";
-render();
+if (state.cameraActive && state.autoTrack) { state.filterScaleX = ctrlScaleX.value / 100; syncFilterSliders(); applyFaceMeshTracking(); render(); return; }
+state.scaleX = ctrlScaleX.value / 100; lastSliderCache.sx = ctrlScaleX.value; valScaleXEl.textContent = ctrlScaleX.value + "%"; render();
 });
 ctrlScaleY.addEventListener("input", () => {
-if (state.cameraActive && state.autoTrack) {
-state.filterScaleY = ctrlScaleY.value / 100;
-syncFilterSliders();
-applyFaceMeshTracking();
-render();
-return;
-}
-state.scaleY = ctrlScaleY.value / 100;
-lastSliderCache.sy = ctrlScaleY.value;
-valScaleYEl.textContent = ctrlScaleY.value + "%";
-render();
+if (state.cameraActive && state.autoTrack) { state.filterScaleY = ctrlScaleY.value / 100; syncFilterSliders(); applyFaceMeshTracking(); render(); return; }
+state.scaleY = ctrlScaleY.value / 100; lastSliderCache.sy = ctrlScaleY.value; valScaleYEl.textContent = ctrlScaleY.value + "%"; render();
 });
 ctrlRotate.addEventListener("input", () => {
 if (state.cameraActive && state.autoTrack && state.faceMeshLandmarks) {
-const leftTemple = state.faceMeshLandmarks[234];
-const rightTemple = state.faceMeshLandmarks[454];
+const leftTemple = state.faceMeshLandmarks[234], rightTemple = state.faceMeshLandmarks[454];
 if (leftTemple && rightTemple) {
 const baseAngleDeg = (Math.atan2(rightTemple.y - leftTemple.y, rightTemple.x - leftTemple.x) * 180) / Math.PI;
 state.filterRotate = Math.min(30, Math.max(-30, Math.round(Number(ctrlRotate.value) * (state.flip ? -1 : 1) - baseAngleDeg)));
-syncFilterSliders();
-applyFaceMeshTracking();
-render();
-return;
+syncFilterSliders(); applyFaceMeshTracking(); render(); return;
 }
 }
-state.rotate = Number(ctrlRotate.value);
-lastSliderCache.r = ctrlRotate.value;
-valRotateEl.textContent = ctrlRotate.value + "°";
-render();
+state.rotate = Number(ctrlRotate.value); lastSliderCache.r = ctrlRotate.value; valRotateEl.textContent = ctrlRotate.value + "°"; render();
 });
-ctrlOpacity.addEventListener("input", () => {
-state.opacity = ctrlOpacity.value / 100;
-lastSliderCache.o = ctrlOpacity.value;
-valOpacityEl.textContent = ctrlOpacity.value + "%";
-render();
-});
+ctrlOpacity.addEventListener("input", () => { state.opacity = ctrlOpacity.value / 100; lastSliderCache.o = ctrlOpacity.value; valOpacityEl.textContent = ctrlOpacity.value + "%"; render(); });
 let thresholdPending = false;
 ctrlThreshold.addEventListener("input", () => {
 state.whiteThreshold = Number(ctrlThreshold.value);
 document.getElementById("valThreshold").textContent = ctrlThreshold.value;
 if (thresholdPending) return;
 thresholdPending = true;
-requestAnimationFrame(() => {
-thresholdPending = false;
-processHairAlpha();
-render();
-});
+requestAnimationFrame(() => { thresholdPending = false; processHairAlpha(); render(); });
 });
 
-const step = 0.005;
-const filterStep = 0.02;
-document.getElementById("nudgeUp").addEventListener("click", () => {
-if (state.cameraActive && state.autoTrack) {
-state.filterOffsetY = Math.max(-0.6, state.filterOffsetY - filterStep);
-syncFilterSliders();
-applyFaceMeshTracking();
-} else {
-state.y -= step;
-}
-render();
-});
-document.getElementById("nudgeDown").addEventListener("click", () => {
-if (state.cameraActive && state.autoTrack) {
-state.filterOffsetY = Math.min(0.6, state.filterOffsetY + filterStep);
-syncFilterSliders();
-applyFaceMeshTracking();
-} else {
-state.y += step;
-}
-render();
-});
-document.getElementById("nudgeLeft").addEventListener("click", () => {
-if (state.cameraActive && state.autoTrack) {
-const delta = state.flip ? filterStep : -filterStep;
-state.filterOffsetX = Math.min(0.4, Math.max(-0.4, state.filterOffsetX + delta));
-syncFilterSliders();
-applyFaceMeshTracking();
-} else {
-state.x -= step;
-}
-render();
-});
-document.getElementById("nudgeRight").addEventListener("click", () => {
-if (state.cameraActive && state.autoTrack) {
-const delta = state.flip ? -filterStep : filterStep;
-state.filterOffsetX = Math.min(0.4, Math.max(-0.4, state.filterOffsetX + delta));
-syncFilterSliders();
-applyFaceMeshTracking();
-} else {
-state.x += step;
-}
-render();
-});
-
-document.getElementById("btnFlip").addEventListener("click", () => {
-state.flip = !state.flip;
-render();
-});
-
-document.getElementById("btnCenter").addEventListener("click", () => {
-if (state.cameraActive && state.autoTrack) {
-state.filterOffsetX = 0;
-syncFilterSliders();
-applyFaceMeshTracking();
-} else {
-state.x = 0.5;
-}
-render();
-});
+const step = 0.005, filterStep = 0.02;
+document.getElementById("nudgeUp").addEventListener("click", () => { if (state.cameraActive && state.autoTrack) { state.filterOffsetY = Math.max(-0.6, state.filterOffsetY - filterStep); syncFilterSliders(); applyFaceMeshTracking(); } else state.y -= step; render(); });
+document.getElementById("nudgeDown").addEventListener("click", () => { if (state.cameraActive && state.autoTrack) { state.filterOffsetY = Math.min(0.6, state.filterOffsetY + filterStep); syncFilterSliders(); applyFaceMeshTracking(); } else state.y += step; render(); });
+document.getElementById("nudgeLeft").addEventListener("click", () => { if (state.cameraActive && state.autoTrack) { const delta = state.flip ? filterStep : -filterStep; state.filterOffsetX = Math.min(0.4, Math.max(-0.4, state.filterOffsetX + delta)); syncFilterSliders(); applyFaceMeshTracking(); } else state.x -= step; render(); });
+document.getElementById("nudgeRight").addEventListener("click", () => { if (state.cameraActive && state.autoTrack) { const delta = state.flip ? -filterStep : filterStep; state.filterOffsetX = Math.min(0.4, Math.max(-0.4, state.filterOffsetX + delta)); syncFilterSliders(); applyFaceMeshTracking(); } else state.x += step; render(); });
+document.getElementById("btnFlip").addEventListener("click", () => { state.flip = !state.flip; render(); });
+document.getElementById("btnCenter").addEventListener("click", () => { if (state.cameraActive && state.autoTrack) { state.filterOffsetX = 0; syncFilterSliders(); applyFaceMeshTracking(); } else state.x = 0.5; render(); });
 
 const btnBlend = document.getElementById("btnBlend");
 btnBlend.addEventListener("click", () => {
 state.blendMode = state.blendMode === "white-keyout" ? "multiply" : "white-keyout";
-btnBlend.textContent = state.blendMode === "white-keyout"
-? "Hòa trộn: Khử nền trắng"
-: "Hòa trộn: Multiply";
-processHairAlpha();
-render();
+btnBlend.textContent = state.blendMode === "white-keyout" ? "Hòa trộn: Khử nền trắng" : "Hòa trộn: Multiply";
+processHairAlpha(); render();
 });
-
 document.getElementById("btnReset").addEventListener("click", () => {
-state.x = 0.5;
-state.y = 0.28;
-state.scale = 1.0;
-state.scaleX = 1.0;
-state.scaleY = 1.0;
-state.rotate = 0;
-state.opacity = 1.0;
-state.flip = false;
-syncSliders();
-render();
+state.x = 0.5; state.y = 0.28; state.scale = 1.0; state.scaleX = 1.0; state.scaleY = 1.0; state.rotate = 0; state.opacity = 1.0; state.flip = false;
+syncSliders(); render();
 });
-
 document.getElementById("btnDownload").addEventListener("click", () => {
 if (!state.userImg && !state.cameraActive) return;
-const dyeSuffix = state.dyeId && state.dyeId !== "natural"
-? `-${state.dyeId === "custom" ? state.dyeColor.replace("#", "") : state.dyeId}`
-: "";
+const dyeSuffix = state.dyeId && state.dyeId !== "natural" ? `-${state.dyeId === "custom" ? state.dyeColor.replace("#", "") : state.dyeId}` : "";
 const link = document.createElement("a");
 link.download = `atelier-hair-${state.selectedId}${dyeSuffix}.png`;
-link.href = canvas.toDataURL("image/png");
-link.click();
+link.href = canvas.toDataURL("image/png"); link.click();
 });
-
-document.getElementById("btnCamera").addEventListener("click", async () => {
-if (state.cameraActive) {
-stopCamera();
-return;
-}
-await startCamera();
-});
-
-document.getElementById("btnAutoTrack").addEventListener("click", () => {
-state.autoTrack = !state.autoTrack;
-setAutoTrackLabel();
-});
-
-document.getElementById("btnHairRemoval").addEventListener("click", () => {
-state.hairRemoval = !state.hairRemoval;
-setHairRemovalLabel();
-render();
-});
+document.getElementById("btnCamera").addEventListener("click", async () => { if (state.cameraActive) { stopCamera(); return; } await startCamera(); });
+document.getElementById("btnAutoTrack").addEventListener("click", () => { state.autoTrack = !state.autoTrack; setAutoTrackLabel(); });
+document.getElementById("btnHairRemoval").addEventListener("click", () => { state.hairRemoval = !state.hairRemoval; setHairRemovalLabel(); render(); });
 
 // ==================== TÍNH NĂNG GHÉP TÓC BẰNG AI ====================
-const stageWrap = document.getElementById("stageWrap");
-const stageViewBar = document.getElementById("stageViewBar");
-const stageViewNote = document.getElementById("stageViewNote");
-const btnViewCanvas = document.getElementById("btnViewCanvas");
-const btnViewAi = document.getElementById("btnViewAi");
-const btnViewCompare = document.getElementById("btnViewCompare");
+const stageWrap = document.getElementById("stageWrap"), stageViewBar = document.getElementById("stageViewBar"), stageViewNote = document.getElementById("stageViewNote");
+const btnViewCanvas = document.getElementById("btnViewCanvas"), btnViewAi = document.getElementById("btnViewAi"), btnViewCompare = document.getElementById("btnViewCompare");
+const aiResultLayer = document.getElementById("aiResultLayer"), aiResultImg = document.getElementById("aiResultImg"), aiCompareWrap = document.getElementById("aiCompareWrap");
+const aiCompareAfterImg = document.getElementById("aiCompareAfterImg"), aiCompareBeforeImg = document.getElementById("aiCompareBeforeImg"), aiCompareRange = document.getElementById("aiCompareRange");
+const aiStyleName = document.getElementById("aiStyleName"), aiCacheBadge = document.getElementById("aiCacheBadge"), aiDyeToggle = document.getElementById("aiDyeToggle"), aiDyeToggleNote = document.getElementById("aiDyeToggleNote");
+const btnAiGenerate = document.getElementById("btnAiGenerate"), btnAiGenerateText = document.getElementById("btnAiGenerateText"), btnAiCancel = document.getElementById("btnAiCancel"), btnAiDownload = document.getElementById("btnAiDownload"), btnAiClose = document.getElementById("btnAiClose");
+const aiStatus = document.getElementById("aiStatus"), aiPromptPreview = document.getElementById("aiPromptPreview"), btnAiCopyPrompt = document.getElementById("btnAiCopyPrompt"), aiSettingsDetails = document.getElementById("aiSettingsDetails"), aiEndpointInput = document.getElementById("aiEndpointInput"), aiCfModelSelect = document.getElementById("aiCfModelSelect");
 
-const aiResultLayer = document.getElementById("aiResultLayer");
-const aiResultImg = document.getElementById("aiResultImg");
-const aiCompareWrap = document.getElementById("aiCompareWrap");
-const aiCompareAfterImg = document.getElementById("aiCompareAfterImg");
-const aiCompareBeforeImg = document.getElementById("aiCompareBeforeImg");
-const aiCompareRange = document.getElementById("aiCompareRange");
-
-const aiStyleName = document.getElementById("aiStyleName");
-const aiCacheBadge = document.getElementById("aiCacheBadge");
-const aiDyeToggle = document.getElementById("aiDyeToggle");
-const aiDyeToggleNote = document.getElementById("aiDyeToggleNote");
-const btnAiGenerate = document.getElementById("btnAiGenerate");
-const btnAiGenerateText = document.getElementById("btnAiGenerateText");
-const btnAiCancel = document.getElementById("btnAiCancel");
-const btnAiDownload = document.getElementById("btnAiDownload");
-const btnAiClose = document.getElementById("btnAiClose");
-const aiStatus = document.getElementById("aiStatus");
-const aiPromptPreview = document.getElementById("aiPromptPreview");
-const btnAiCopyPrompt = document.getElementById("btnAiCopyPrompt");
-const aiSettingsDetails = document.getElementById("aiSettingsDetails");
-const aiEndpointInput = document.getElementById("aiEndpointInput");
-const aiCfModelSelect = document.getElementById("aiCfModelSelect");
-
-function getCurrentStyleObj() {
-return HAIRSTYLES.find((s) => s.id === state.selectedId) || HAIRSTYLES[0];
-}
-
-function getAiDyeKey() {
-return (aiDyeToggle.checked && state.dyeColor) ? state.dyeColor.toLowerCase() : "natural";
-}
-
-function getAiCacheKey(styleId = state.selectedId) {
-return `${styleId}|${getAiDyeKey()}`;
-}
-
+function getCurrentStyleObj() { return HAIRSTYLES.find((s) => s.id === state.selectedId) || HAIRSTYLES[0]; }
+function getAiDyeKey() { return (aiDyeToggle.checked && state.dyeColor) ? state.dyeColor.toLowerCase() : "natural"; }
+function getAiCacheKey(styleId = state.selectedId) { return `${styleId}|${getAiDyeKey()}`; }
 function getFinalAiPrompt(styleId = state.selectedId) {
 const basePrompt = AI_HAIR_PROMPTS[styleId] || "";
 if (aiDyeToggle.checked && state.dyeColor) {
@@ -3897,399 +3367,188 @@ Instead of natural black hair, render the hairstyle in realistic ${state.dyeName
 }
 return basePrompt;
 }
-
 function normalizeProxyEndpoint(raw) {
 const trimmed = (raw || "").trim();
 if (!trimmed) return "";
 try {
 const parsed = new URL(trimmed);
-if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-return trimmed;
-}
-if (parsed.pathname === "/" || parsed.pathname === "") {
-parsed.pathname = "/api/hair-tryon";
+if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return trimmed;
+if (parsed.pathname === "/" || parsed.pathname === "") { parsed.pathname = "/api/hair-tryon"; return parsed.toString(); }
 return parsed.toString();
+} catch (err) { return trimmed; }
 }
-return parsed.toString();
-} catch (err) {
-return trimmed;
-}
-}
-
 function isValidHttpUrl(raw) {
-try {
-const parsed = new URL(raw);
-return parsed.protocol === "https:" || parsed.protocol === "http:";
-} catch (err) {
-return false;
+try { const parsed = new URL(raw); return parsed.protocol === "https:" || parsed.protocol === "http:"; }
+catch (err) { return false; }
 }
-}
-
-function setAiStatus(message, tone = "neutral") {
-aiStatus.className = "ai-status" + (tone !== "neutral" ? ` ${tone}` : "");
-aiStatus.textContent = message;
-}
-
+function setAiStatus(message, tone = "neutral") { aiStatus.className = "ai-status" + (tone !== "neutral" ? ` ${tone}` : ""); aiStatus.textContent = message; }
 function loadAiConfig() {
 aiEndpointInput.value = DEFAULT_AI_ENDPOINT;
 try {
 const raw = localStorage.getItem(AI_CONFIG_KEY);
 if (raw) {
 const cfg = JSON.parse(raw);
-if (typeof cfg.endpoint === "string" && cfg.endpoint.trim()) {
-aiEndpointInput.value = cfg.endpoint.trim();
-}
-if (typeof cfg.cfModel === "string") {
-aiCfModelSelect.value = cfg.cfModel;
-}
+if (typeof cfg.endpoint === "string" && cfg.endpoint.trim()) aiEndpointInput.value = cfg.endpoint.trim();
+if (typeof cfg.cfModel === "string") aiCfModelSelect.value = cfg.cfModel;
 }
 } catch (e) {}
-
-// Xóa khóa Gemini tạm cũ nếu trình duyệt từng lưu trước đó
-try {
-sessionStorage.removeItem("atelier-hair-ai-session-key");
-} catch (e) {}
+try { sessionStorage.removeItem("atelier-hair-ai-session-key"); } catch (e) {}
 }
-
 function saveAiConfig() {
 const normalized = normalizeProxyEndpoint(aiEndpointInput.value);
-if (normalized && isValidHttpUrl(normalized)) {
-aiEndpointInput.value = normalized;
+if (normalized && isValidHttpUrl(normalized)) aiEndpointInput.value = normalized;
+try { localStorage.setItem(AI_CONFIG_KEY, JSON.stringify({ endpoint: aiEndpointInput.value.trim(), cfModel: aiCfModelSelect.value })); } catch (e) {}
 }
-try {
-localStorage.setItem(AI_CONFIG_KEY, JSON.stringify({
-endpoint: aiEndpointInput.value.trim(),
-cfModel: aiCfModelSelect.value
-}));
-} catch (e) {}
-}
-
 function layoutAiCompareWrap() {
 if (state.aiViewMode !== "compare" || !state.userImg) return;
-const wrapW = stageWrap.clientWidth || 1;
-const wrapH = stageWrap.clientHeight || 1;
-const imgW = state.userImg.naturalWidth || 1;
-const imgH = state.userImg.naturalHeight || 1;
+const wrapW = stageWrap.clientWidth || 1, wrapH = stageWrap.clientHeight || 1;
+const imgW = state.userImg.naturalWidth || 1, imgH = state.userImg.naturalHeight || 1;
 const scale = Math.min(wrapW / imgW, wrapH / imgH);
 aiCompareWrap.style.width = `${Math.max(1, Math.floor(imgW * scale))}px`;
 aiCompareWrap.style.height = `${Math.max(1, Math.floor(imgH * scale))}px`;
 }
-
 function setAiViewMode(mode) {
 const cached = state.aiResultsByStyle.get(getAiCacheKey());
 const effectiveMode = (mode === "canvas" || !cached) ? "canvas" : mode;
 state.aiViewMode = effectiveMode;
-
-const showBar = Boolean(cached);
-stageViewBar.classList.toggle("visible", showBar);
+stageViewBar.classList.toggle("visible", Boolean(cached));
 stageViewNote.textContent = cached ? `${cached.styleName} · ${cached.dyeLabel}` : "";
-
-const isCanvas = effectiveMode === "canvas";
-const isAi = effectiveMode === "ai";
-const isCompare = effectiveMode === "compare";
-
-btnViewCanvas.classList.toggle("active", isCanvas);
-btnViewCanvas.setAttribute("aria-selected", String(isCanvas));
-btnViewAi.classList.toggle("active", isAi);
-btnViewAi.setAttribute("aria-selected", String(isAi));
-btnViewCompare.classList.toggle("active", isCompare);
-btnViewCompare.setAttribute("aria-selected", String(isCompare));
-
+const isCanvas = effectiveMode === "canvas", isAi = effectiveMode === "ai", isCompare = effectiveMode === "compare";
+btnViewCanvas.classList.toggle("active", isCanvas); btnViewCanvas.setAttribute("aria-selected", String(isCanvas));
+btnViewAi.classList.toggle("active", isAi); btnViewAi.setAttribute("aria-selected", String(isAi));
+btnViewCompare.classList.toggle("active", isCompare); btnViewCompare.setAttribute("aria-selected", String(isCompare));
 aiResultLayer.classList.toggle("visible", !isCanvas);
 aiResultImg.style.display = isAi ? "block" : "none";
 aiCompareWrap.classList.toggle("visible", isCompare);
-
 if (cached && !isCanvas) {
 aiResultImg.src = cached.dataUrl;
 aiCompareAfterImg.src = cached.dataUrl;
 aiCompareBeforeImg.src = state.aiOriginalPreviewUrl || "";
 aiCompareWrap.style.setProperty("--split", `${aiCompareRange.value}%`);
-if (isCompare) {
-requestAnimationFrame(layoutAiCompareWrap);
+if (isCompare) requestAnimationFrame(layoutAiCompareWrap);
 }
-}
-
 btnAiDownload.classList.toggle("ai-hidden", !cached);
 btnAiClose.classList.toggle("ai-hidden", isCanvas);
 }
-
 function syncAiCardState() {
 const style = getCurrentStyleObj();
 aiStyleName.textContent = `${style.name} — ${style.desc}`;
 aiPromptPreview.textContent = getFinalAiPrompt(style.id);
-
-if (aiDyeToggle.checked && state.dyeColor) {
-aiDyeToggleNote.textContent = `Đang thêm màu: ${state.dyeName} (${state.dyeColor.toUpperCase()})`;
-} else if (aiDyeToggle.checked) {
-aiDyeToggleNote.textContent = "Đang ở Đen gốc — prompt giữ nguyên màu tóc đen tự nhiên";
-} else {
-aiDyeToggleNote.textContent = "Tắt: giữ nguyên 100% prompt gốc (tóc đen tự nhiên)";
-}
-
+if (aiDyeToggle.checked && state.dyeColor) aiDyeToggleNote.textContent = `Đang thêm màu: ${state.dyeName} (${state.dyeColor.toUpperCase()})`;
+else if (aiDyeToggle.checked) aiDyeToggleNote.textContent = "Đang ở Đen gốc — prompt giữ nguyên màu tóc đen tự nhiên";
+else aiDyeToggleNote.textContent = "Tắt: giữ nguyên 100% prompt gốc (tóc đen tự nhiên)";
 const cached = state.aiResultsByStyle.get(getAiCacheKey());
 aiCacheBadge.textContent = cached ? "Đã có bản AI" : "8 prompt";
-
-if (!state.aiGenerating) {
-btnAiGenerateText.textContent = cached ? "Tạo lại bằng AI" : "Ghép tóc bằng AI";
-}
-
+if (!state.aiGenerating) btnAiGenerateText.textContent = cached ? "Tạo lại bằng AI" : "Ghép tóc bằng AI";
 btnAiDownload.classList.toggle("ai-hidden", !cached);
 stageViewBar.classList.toggle("visible", Boolean(cached));
-if (cached) {
-stageViewNote.textContent = `${cached.styleName} · ${cached.dyeLabel}`;
+if (cached) stageViewNote.textContent = `${cached.styleName} · ${cached.dyeLabel}`;
 }
-}
-
 function onHairStyleChangedForAi() {
 const cached = state.aiResultsByStyle.get(getAiCacheKey());
-if (state.aiViewMode !== "canvas") {
-setAiViewMode(cached ? state.aiViewMode : "canvas");
-}
+if (state.aiViewMode !== "canvas") setAiViewMode(cached ? state.aiViewMode : "canvas");
 syncAiCardState();
-if (cached) {
-setAiStatus(`Đang có sẵn bản AI cho kiểu ${cached.styleName}. Bấm "Kết quả AI" hoặc "So sánh" để xem lại.`, "ok");
+if (cached) setAiStatus(`Đang có sẵn bản AI cho kiểu ${cached.styleName}. Bấm "Kết quả AI" hoặc "So sánh" để xem lại.`, "ok");
 }
-}
-
 function resetAiResultsForNewPhoto(originalDataUrl) {
-if (state.aiAbortController) {
-state.aiAbortController.abort();
-state.aiAbortController = null;
-}
-state.aiResultsByStyle.clear();
-state.aiOriginalPreviewUrl = originalDataUrl || null;
-aiCompareRange.value = "50";
-setAiViewMode("canvas");
-syncAiCardState();
+if (state.aiAbortController) { state.aiAbortController.abort(); state.aiAbortController = null; }
+state.aiResultsByStyle.clear(); state.aiOriginalPreviewUrl = originalDataUrl || null; aiCompareRange.value = "50";
+setAiViewMode("canvas"); syncAiCardState();
 setAiStatus("Đã nhận ảnh chân dung mới. Chọn 1 trong 8 kiểu tóc rồi bấm Ghép tóc bằng AI.");
 }
-
-// Thu nhỏ ảnh gốc trước khi gửi AI (giữ nguyên tỉ lệ, không lấy lớp tóc 2D dán chồng)
 function preparePortraitForAi(img, maxDim = 1280) {
-const nw = img.naturalWidth;
-const nh = img.naturalHeight;
-let w = nw;
-let h = nh;
+const nw = img.naturalWidth, nh = img.naturalHeight;
+let w = nw, h = nh;
 const largest = Math.max(nw, nh);
-if (largest > maxDim) {
-const ratio = maxDim / largest;
-w = Math.round(nw * ratio);
-h = Math.round(nh * ratio);
+if (largest > maxDim) { const ratio = maxDim / largest; w = Math.round(nw * ratio); h = Math.round(nh * ratio); }
+const off = document.createElement("canvas"); off.width = w; off.height = h;
+off.getContext("2d").drawImage(img, 0, 0, w, h);
+return { mimeType: "image/jpeg", base64: off.toDataURL("image/jpeg", 0.9).split(",")[1] };
 }
-const off = document.createElement("canvas");
-off.width = w;
-off.height = h;
-const octx = off.getContext("2d");
-octx.drawImage(img, 0, 0, w, h);
-const dataUrl = off.toDataURL("image/jpeg", 0.9);
-return {
-mimeType: "image/jpeg",
-base64: dataUrl.split(",")[1]
-};
-}
-
-function isValidImageDataUrl(url) {
-return typeof url === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(url);
-}
-
+function isValidImageDataUrl(url) { return typeof url === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(url); }
 async function requestAiViaProxy(payload, endpoint, signal) {
 let res;
-try {
-res = await fetch(endpoint, {
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify(payload),
-signal
-});
-} catch (err) {
+try { res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal }); }
+catch (err) {
 if (err && err.name === "AbortError") throw err;
 throw new Error("Không kết nối được tới worker.js. Kiểm tra lại URL Endpoint, biến ALLOWED_ORIGIN (CORS) trên Cloudflare và kết nối mạng.");
 }
-
 let data = null;
-try {
-data = await res.json();
-} catch (err) {
-data = null;
-}
-
-if (!res.ok) {
-const detail = data && typeof data.error === "string" ? data.error : `Mã lỗi HTTP ${res.status}`;
-throw new Error(`Máy chủ proxy trả lỗi: ${detail}`);
-}
-
+try { data = await res.json(); } catch (err) { data = null; }
+if (!res.ok) { const detail = data && typeof data.error === "string" ? data.error : `Mã lỗi HTTP ${res.status}`; throw new Error(`Máy chủ proxy trả lỗi: ${detail}`); }
 if (data && typeof data.imageUrl === "string" && isValidImageDataUrl(data.imageUrl)) {
 const mimeMatch = data.imageUrl.match(/^data:(image\/(?:png|jpeg|webp));base64,/);
 return { dataUrl: data.imageUrl, mimeType: mimeMatch ? mimeMatch[1] : "image/png" };
 }
-
 if (data && typeof data.imageBase64 === "string" && data.imageBase64.length > 0) {
 const mime = SAFE_IMAGE_MIMES.has(data.mimeType) ? data.mimeType : "image/png";
 const dataUrl = `data:${mime};base64,${data.imageBase64.replace(/\s+/g, "")}`;
-if (!isValidImageDataUrl(dataUrl)) {
-throw new Error("Dữ liệu ảnh base64 từ proxy không hợp lệ.");
-}
+if (!isValidImageDataUrl(dataUrl)) throw new Error("Dữ liệu ảnh base64 từ proxy không hợp lệ.");
 return { dataUrl, mimeType: mime };
 }
-
 throw new Error("Proxy không trả về dữ liệu ảnh hợp lệ (cần imageBase64 + mimeType).");
 }
-
 async function generateAiHairstyle() {
 if (state.aiGenerating) return;
-
-if (!state.userImg) {
-setAiStatus("Vui lòng bấm \"Chọn ảnh từ máy\" để tải ảnh chân dung trước khi ghép tóc bằng AI.", "error");
-return;
-}
-
+if (!state.userImg) { setAiStatus("Vui lòng bấm \"Chọn ảnh từ máy\" để tải ảnh chân dung trước khi ghép tóc bằng AI.", "error"); return; }
 saveAiConfig();
-const endpoint = normalizeProxyEndpoint(aiEndpointInput.value);
-const cfModel = aiCfModelSelect.value.trim();
-
-if (!endpoint) {
-aiSettingsDetails.open = true;
-aiEndpointInput.focus();
-setAiStatus("Chưa có URL Endpoint worker.js. Mở \"Cài đặt kết nối AI\" bên dưới và dán địa chỉ https://<ten-worker>.workers.dev/api/hair-tryon đã deploy trên Cloudflare (hoặc bấm \"Sao chép prompt\" để dùng thủ công).", "error");
-return;
-}
-if (!isValidHttpUrl(endpoint)) {
-aiSettingsDetails.open = true;
-aiEndpointInput.focus();
-setAiStatus("URL Endpoint worker.js chưa đúng định dạng (phải bắt đầu bằng https:// hoặc http://).", "error");
-return;
-}
-
-const style = getCurrentStyleObj();
-const dyeKey = getAiDyeKey();
-const dyeLabel = (aiDyeToggle.checked && state.dyeColor) ? state.dyeName : "Đen tự nhiên";
-const prompt = getFinalAiPrompt(style.id);
-const prepared = preparePortraitForAi(state.userImg, 1280);
-
-const payload = {
-imageBase64: prepared.base64,
-mimeType: prepared.mimeType,
-styleId: style.id,
-prompt,
-dyeColor: (aiDyeToggle.checked && state.dyeColor) ? state.dyeColor : null
-};
-if (cfModel) {
-payload.model = cfModel;
-}
-
+const endpoint = normalizeProxyEndpoint(aiEndpointInput.value), cfModel = aiCfModelSelect.value.trim();
+if (!endpoint) { aiSettingsDetails.open = true; aiEndpointInput.focus(); setAiStatus("Chưa có URL Endpoint worker.js. Mở \"Cài đặt kết nối AI\" bên dưới và dán địa chỉ https://<ten-worker>.workers.dev/api/hair-tryon đã deploy trên Cloudflare (hoặc bấm \"Sao chép prompt\" để dùng thủ công).", "error"); return; }
+if (!isValidHttpUrl(endpoint)) { aiSettingsDetails.open = true; aiEndpointInput.focus(); setAiStatus("URL Endpoint worker.js chưa đúng định dạng (phải bắt đầu bằng https:// hoặc http://).", "error"); return; }
+const style = getCurrentStyleObj(), dyeKey = getAiDyeKey(), dyeLabel = (aiDyeToggle.checked && state.dyeColor) ? state.dyeName : "Đen tự nhiên";
+const prompt = getFinalAiPrompt(style.id), prepared = preparePortraitForAi(state.userImg, 1280);
+const payload = { imageBase64: prepared.base64, mimeType: prepared.mimeType, styleId: style.id, prompt, dyeColor: (aiDyeToggle.checked && state.dyeColor) ? state.dyeColor : null };
+if (cfModel) payload.model = cfModel;
 const controller = new AbortController();
-state.aiAbortController = controller;
-state.aiGenerating = true;
-btnAiGenerate.disabled = true;
-btnAiGenerate.classList.add("is-loading");
-btnAiGenerateText.textContent = `Đang ghép ${style.name}...`;
-btnAiCancel.classList.remove("ai-hidden");
-setAiStatus(
-`Đang gửi ảnh gốc và prompt ${style.name} tới Cloudflare Workers AI (${dyeLabel}). Quá trình thường mất khoảng 7–15 giây...`,
-"loading"
-);
-
+state.aiAbortController = controller; state.aiGenerating = true;
+btnAiGenerate.disabled = true; btnAiGenerate.classList.add("is-loading");
+btnAiGenerateText.textContent = `Đang ghép ${style.name}...`; btnAiCancel.classList.remove("ai-hidden");
+setAiStatus(`Đang gửi ảnh gốc và prompt ${style.name} tới Cloudflare Workers AI (${dyeLabel}). Quá trình thường mất khoảng 7–15 giây...`, "loading");
 try {
 const result = await requestAiViaProxy(payload, endpoint, controller.signal);
-
-const cacheKey = `${style.id}|${dyeKey}`;
-state.aiResultsByStyle.set(cacheKey, {
-dataUrl: result.dataUrl,
-mimeType: result.mimeType,
-styleId: style.id,
-styleName: style.name,
-dyeLabel
-});
-
+state.aiResultsByStyle.set(`${style.id}|${dyeKey}`, { dataUrl: result.dataUrl, mimeType: result.mimeType, styleId: style.id, styleName: style.name, dyeLabel });
 setAiViewMode("ai");
 setAiStatus(`Hoàn tất kiểu ${style.name} (${dyeLabel}). Chuyển sang mục "So sánh" trên gương để kéo đối chiếu với ảnh gốc.`, "ok");
 } catch (err) {
-if (err.name === "AbortError") {
-setAiStatus("Đã hủy yêu cầu ghép tóc AI.", "neutral");
-} else {
-setAiStatus(err.message || "Có lỗi khi gọi AI ghép tóc. Vui lòng thử lại.", "error");
-}
+if (err.name === "AbortError") setAiStatus("Đã hủy yêu cầu ghép tóc AI.", "neutral");
+else setAiStatus(err.message || "Có lỗi khi gọi AI ghép tóc. Vui lòng thử lại.", "error");
 } finally {
-state.aiGenerating = false;
-state.aiAbortController = null;
-btnAiGenerate.disabled = false;
-btnAiGenerate.classList.remove("is-loading");
-btnAiCancel.classList.add("ai-hidden");
+state.aiGenerating = false; state.aiAbortController = null;
+btnAiGenerate.disabled = false; btnAiGenerate.classList.remove("is-loading"); btnAiCancel.classList.add("ai-hidden");
 syncAiCardState();
 }
 }
-
 btnAiGenerate.addEventListener("click", generateAiHairstyle);
-
-btnAiCancel.addEventListener("click", () => {
-if (state.aiAbortController) {
-state.aiAbortController.abort();
-}
-});
-
+btnAiCancel.addEventListener("click", () => { if (state.aiAbortController) state.aiAbortController.abort(); });
 btnAiDownload.addEventListener("click", () => {
-const cached = state.aiResultsByStyle.get(getAiCacheKey());
-if (!cached) return;
+const cached = state.aiResultsByStyle.get(getAiCacheKey()); if (!cached) return;
 const ext = cached.mimeType === "image/jpeg" ? "jpg" : (cached.mimeType === "image/webp" ? "webp" : "png");
 const dyeSuffix = getAiDyeKey() !== "natural" ? `-${getAiDyeKey().replace("#", "")}` : "";
-const link = document.createElement("a");
-link.download = `atelier-hair-ai-${cached.styleId}${dyeSuffix}.${ext}`;
-link.href = cached.dataUrl;
-link.click();
+const link = document.createElement("a"); link.download = `atelier-hair-ai-${cached.styleId}${dyeSuffix}.${ext}`;
+link.href = cached.dataUrl; link.click();
 });
-
 btnAiClose.addEventListener("click", () => setAiViewMode("canvas"));
 btnViewCanvas.addEventListener("click", () => setAiViewMode("canvas"));
 btnViewAi.addEventListener("click", () => setAiViewMode("ai"));
 btnViewCompare.addEventListener("click", () => setAiViewMode("compare"));
-
-aiCompareRange.addEventListener("input", () => {
-aiCompareWrap.style.setProperty("--split", `${aiCompareRange.value}%`);
-});
-
-window.addEventListener("resize", () => {
-if (state.aiViewMode === "compare") layoutAiCompareWrap();
-});
-
+aiCompareRange.addEventListener("input", () => { aiCompareWrap.style.setProperty("--split", `${aiCompareRange.value}%`); });
+window.addEventListener("resize", () => { if (state.aiViewMode === "compare") layoutAiCompareWrap(); });
 aiDyeToggle.addEventListener("change", () => {
 const cached = state.aiResultsByStyle.get(getAiCacheKey());
-if (state.aiViewMode !== "canvas") {
-setAiViewMode(cached ? state.aiViewMode : "canvas");
-}
+if (state.aiViewMode !== "canvas") setAiViewMode(cached ? state.aiViewMode : "canvas");
 syncAiCardState();
 });
-
 aiEndpointInput.addEventListener("change", saveAiConfig);
 aiCfModelSelect.addEventListener("change", saveAiConfig);
-
 btnAiCopyPrompt.addEventListener("click", async () => {
 const text = getFinalAiPrompt(state.selectedId);
-try {
-await navigator.clipboard.writeText(text);
-btnAiCopyPrompt.textContent = "Đã sao chép prompt";
-} catch (err) {
-const range = document.createRange();
-range.selectNodeContents(aiPromptPreview);
-const sel = window.getSelection();
-sel.removeAllRanges();
-sel.addRange(range);
-btnAiCopyPrompt.textContent = "Đã bôi đen prompt";
-}
+try { await navigator.clipboard.writeText(text); btnAiCopyPrompt.textContent = "Đã sao chép prompt"; }
+catch (err) { const range = document.createRange(); range.selectNodeContents(aiPromptPreview); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range); btnAiCopyPrompt.textContent = "Đã bôi đen prompt"; }
 setTimeout(() => { btnAiCopyPrompt.textContent = "Sao chép prompt"; }, 1400);
 });
-// ================================================================
 
 window.addEventListener("beforeunload", stopCamera);
-
-loadAiConfig();
-loadRecentDyes();
-renderRecentDyes();
-setAutoTrackLabel();
-setHairRemovalLabel();
-syncFilterSliders();
-syncDyeUI();
-syncAiCardState();
-loadHairImage(HAIRSTYLES[0].src);
+loadAiConfig(); loadRecentDyes(); renderRecentDyes(); setAutoTrackLabel(); setHairRemovalLabel(); syncFilterSliders(); syncDyeUI(); syncAiCardState(); loadHairImage(HAIRSTYLES[0].src);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./auth/config.js"></script>
