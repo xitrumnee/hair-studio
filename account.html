@@ -548,44 +548,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .grid-plans {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-    }
-
-    .plan-card.current {
-      border-color: var(--accent-border) !important;
-      box-shadow: 0 10px 28px rgba(180, 71, 26, 0.12), var(--glass-highlight) !important;
-    }
-
-    .plan-price {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--text);
-      margin: 10px 0 6px;
-    }
-
-    .plan-features {
-      margin: 0 0 16px;
-      padding-left: 18px;
-      font-size: 0.86rem;
-      color: var(--text-secondary);
-      line-height: 1.6;
-    }
-
-    .progress-track {
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(24, 30, 40, 0.1);
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #c65322, #b4471a);
-    }
-
     /* Badges & Avatar */
     .badge {
       display: inline-flex;
@@ -820,9 +782,6 @@
       const state = {
         session: null,
         profile: null,
-        memberships: [],
-        subscription: null,
-        usageCount: 0,
         historyPage: 1,
         historyPageSize: 9,
         historyFilters: { search: "", style: "", date: "", sort: "desc" },
@@ -858,10 +817,6 @@
         return withTime
           ? d.toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
           : d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
-      }
-
-      function formatVnd(n) {
-        return Number(n || 0) === 0 ? "Miễn phí" : `${Number(n).toLocaleString("vi-VN")}đ/tháng`;
       }
 
       let toastTimer = null;
@@ -926,25 +881,8 @@
       async function loadUserData() {
         if (!sb || !state.session?.user) return;
         const uid = state.session.user.id;
-        const monthStart = new Date();
-        monthStart.setUTCDate(1);
-        monthStart.setUTCHours(0, 0, 0, 0);
-
-        const [profileRes, memberRes, subRes, usageRes] = await Promise.all([
-          sb.from("users").select("*").eq("id", uid).single(),
-          sb.from("memberships").select("*").order("monthly_price", { ascending: true }),
-          sb.from("user_subscriptions").select("*").eq("user_id", uid).eq("status", "active").order("created_at", { ascending: false }).limit(1),
-          sb.from("usage_tracking").select("usage_count").eq("user_id", uid).eq("action_type", "hair_tryon").gte("period_start", monthStart.toISOString()).maybeSingle(),
-        ]);
-
+        const profileRes = await sb.from("users").select("*").eq("id", uid).single();
         state.profile = profileRes.data || null;
-        state.memberships = memberRes.data || [];
-        state.subscription = subRes.data?.[0] || null;
-        state.usageCount = usageRes.data?.usage_count || 0;
-      }
-
-      function currentPlan() {
-        return state.memberships.find((m) => m.id === (state.profile?.membership_id || "free")) || null;
       }
 
       async function getSignedUrls(rows) {
@@ -980,7 +918,7 @@
             <div class="auth-card">
               <a href="${esc(cfg.STUDIO_PAGE)}" class="brand-mark"><span class="brand-dot"></span><span>3D Hair Studio</span></a>
               <h1 class="auth-title">Đăng nhập</h1>
-              <p class="auth-subtitle">Truy cập hồ sơ, lịch sử thử tóc và gói thành viên của bạn.</p>
+              <p class="auth-subtitle">Truy cập hồ sơ và lịch sử thử tóc của bạn.</p>
               <div id="auth-alert"></div>
               <form id="login-form" novalidate>
                 <div class="field">
@@ -1231,12 +1169,10 @@
 
       function renderShell(activeRoute, innerHtml) {
         const p = state.profile;
-        const plan = currentPlan();
         const navItems = [
           { id: "dashboard", label: "Overview" },
           { id: "profile", label: "My Profile" },
           { id: "history", label: "Hair History" },
-          { id: "membership", label: "Membership" },
           { id: "settings", label: "Settings" },
         ];
 
@@ -1273,7 +1209,6 @@
                   <a class="btn btn-secondary btn-sm" href="${esc(cfg.STUDIO_PAGE)}">← Về Studio</a>
                 </div>
                 <div class="row-between" style="gap:10px;">
-                  <span class="badge badge-accent">${esc(plan?.name || "FREE")}</span>
                   <span style="font-size:0.88rem;color:var(--text-muted);">${esc(p?.full_name || p?.email || "")}</span>
                   ${p?.avatar_url ? `<img class="avatar" src="${esc(p.avatar_url)}" alt="Avatar" />` : `<div class="avatar"></div>`}
                 </div>
@@ -1311,7 +1246,6 @@
       async function renderDashboard() {
         renderShell("dashboard", `<div class="skeleton"></div>`);
         const p = state.profile;
-        const plan = currentPlan();
 
         const [countRes, stylesRes, recentRes] = await Promise.all([
           sb.from("hair_tryon_history").select("id", { count: "exact", head: true }).eq("user_id", p.id),
@@ -1326,17 +1260,16 @@
 
         const content = `
           <h1 class="page-title">Xin chào, ${esc(p.full_name || "bạn")}</h1>
-          <p class="page-subtitle">Tổng quan hoạt động và gói thành viên hiện tại của bạn.</p>
+          <p class="page-subtitle">Tổng quan hoạt động tài khoản của bạn.</p>
 
           <div class="grid-actions">
             <a class="btn btn-primary" href="${esc(cfg.STUDIO_PAGE)}">Try New Hairstyle</a>
             <button class="btn btn-secondary" data-go="#history">View History</button>
             <button class="btn btn-secondary" data-go="#profile">My Profile</button>
-            <button class="btn btn-secondary" data-go="#membership">Upgrade Plan</button>
           </div>
 
           <div class="grid-stats">
-            <div class="card"><div class="stat-label">Membership hiện tại</div><div class="stat-value">${esc(plan?.name || "FREE")}</div></div>
+            <div class="card"><div class="stat-label">Trạng thái</div><div class="stat-value" style="font-size:1.25rem;">Miễn phí</div></div>
             <div class="card"><div class="stat-label">Tổng số lần thử tóc</div><div class="stat-value">${totalTryOns}</div></div>
             <div class="card"><div class="stat-label">Số kiểu tóc đã dùng</div><div class="stat-value">${uniqueStyles}</div></div>
             <div class="card"><div class="stat-label">Ngày tham gia</div><div class="stat-value" style="font-size:1.15rem;">${formatDate(p.created_at)}</div></div>
@@ -1380,7 +1313,6 @@
 
       function renderProfile() {
         const p = state.profile;
-        const plan = currentPlan();
         const html = `
           <h1 class="page-title">My Profile</h1>
           <p class="page-subtitle">Quản lý thông tin tài khoản, ảnh đại diện và bảo mật.</p>
@@ -1389,7 +1321,6 @@
               ${p.avatar_url ? `<img class="avatar avatar-lg" src="${esc(p.avatar_url)}" alt="Avatar" id="pf-avatar-img" />` : `<div class="avatar avatar-lg"></div>`}
               <div>
                 <div style="margin-bottom:6px;display:flex;gap:8px;flex-wrap:wrap;">
-                  <span class="badge badge-accent">${esc(plan?.name || "FREE")}</span>
                   <span class="badge ${p.email_verified ? "badge-success" : "badge-warning"}">
                     ${p.email_verified ? "Email đã xác minh" : "Chưa xác minh email"}
                   </span>
@@ -1698,74 +1629,6 @@
         };
       }
 
-      function renderMembership() {
-        const plan = currentPlan();
-        const used = state.usageCount;
-        const limit = plan?.usage_limit || 15;
-        const remaining = Math.max(0, limit - used);
-        const pct = Math.min(100, Math.round((used / limit) * 100));
-
-        const html = `
-          <h1 class="page-title">Membership</h1>
-          <p class="page-subtitle">Quản lý gói thành viên và giới hạn sử dụng hàng tháng.</p>
-
-          <div class="card" style="margin-bottom:20px;">
-            <div class="row-between" style="margin-bottom:10px;">
-              <div>
-                <div class="stat-label">Gói hiện tại</div>
-                <strong style="font-size:1.3rem;">${esc(plan?.name || "FREE")}</strong>
-              </div>
-              <div style="text-align:right;">
-                <div class="stat-label">Còn lại tháng này</div>
-                <strong style="font-size:1.2rem;">${remaining} / ${limit} lượt</strong>
-              </div>
-            </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
-            ${
-              state.subscription?.end_date
-                ? `<p class="history-meta" style="margin:10px 0 0;">Hiệu lực: ${formatDate(state.subscription.start_date)} — ${formatDate(state.subscription.end_date)}</p>`
-                : ""
-            }
-          </div>
-
-          <div class="grid-plans">
-            ${state.memberships
-              .map((m) => {
-                const isCurrent = m.id === plan?.id;
-                const feats = Array.isArray(m.features) ? m.features : [];
-                return `
-                  <div class="card plan-card ${isCurrent ? "current" : ""}">
-                    <div class="row-between">
-                      <strong>${esc(m.name)}</strong>
-                      ${isCurrent ? `<span class="badge badge-accent">Đang dùng</span>` : ""}
-                    </div>
-                    <div class="plan-price">${formatVnd(m.monthly_price)}</div>
-                    <p style="margin:0 0 12px;font-size:0.88rem;color:var(--text-muted);">${esc(m.description)}</p>
-                    <ul class="plan-features">${feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
-                    ${
-                      isCurrent
-                        ? `<button class="btn btn-secondary btn-full" disabled>Gói hiện tại</button>`
-                        : `<button class="btn btn-primary btn-full" data-upgrade="${esc(m.id)}">Upgrade Plan</button>`
-                    }
-                  </div>`;
-              })
-              .join("")}
-          </div>`;
-
-        renderShell("membership", html);
-
-        document.querySelectorAll("[data-upgrade]").forEach((btn) => {
-          btn.onclick = () => {
-            confirmModal({
-              title: "Cổng thanh toán chưa kích hoạt",
-              message: "Hệ thống đã sẵn sàng bảng User_Subscriptions và kiểm tra quyền phía server. Bạn cần kết nối Stripe/VNPay webhook để nâng cấp gói thật (không giả lập giao dịch thành công).",
-              confirmText: "Đã hiểu",
-              onConfirm: () => {},
-            });
-          };
-        });
-      }
-
       function renderSettings() {
         const html = `
           <h1 class="page-title">Settings</h1>
@@ -1825,7 +1688,6 @@
         if (name === "dashboard") return renderDashboard();
         if (name === "profile") return renderProfile();
         if (name === "history") return param ? renderHistoryDetail(param) : renderHistory();
-        if (name === "membership") return renderMembership();
         if (name === "settings") return renderSettings();
         return renderDashboard();
       }
