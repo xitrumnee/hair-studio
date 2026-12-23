@@ -1,0 +1,4298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#f6f5f2" />
+<title>Atelier Hair — Studio thử kiểu tóc</title>
+<link rel="icon" type="image/png" href="assets/logo.png?v=2" />
+<link rel="shortcut icon" type="image/png" href="assets/logo.png?v=2" />
+<link rel="apple-touch-icon" href="assets/logo.png?v=2" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+  /* Nền giấy đá ấm trung tính & bề mặt studio phẳng */
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --surface-subtle: #f1efeb;
+  --surface-hover: #eae7e1;
+  --stage-bg: #eeece7;
+
+  /* Đường kẻ mảnh (hairline) */
+  --border: rgba(24, 22, 20, 0.09);
+  --border-strong: rgba(24, 22, 20, 0.16);
+  --shadow-xs: 0 1px 2px rgba(24, 22, 20, 0.05);
+  --shadow-sm: 0 2px 6px rgba(24, 22, 20, 0.06);
+
+  /* 3 vai trò màu chữ tương phản cao (>= 5:1) */
+  --text: #181614;
+  --text-secondary: #4f4a44;
+  --muted: #6b645c;
+
+  /* 1 màu nhấn duy nhất (nâu cam đất trầm, phẳng, không phát sáng) */
+  --accent: #b4471a;
+  --accent-hover: #9c3b13;
+  --accent-text: #9c3b13;
+  --accent-ink: #ffffff;
+  --accent-soft: #f6ece6;
+  --accent-border: rgba(180, 71, 26, 0.36);
+
+  /* Trạng thái ngữ nghĩa tiết chế */
+  --ok: #1f7a4c;
+  --ok-bg: #eef6f1;
+  --ok-border: rgba(31, 122, 76, 0.24);
+  --ok-text: #175938;
+  --err-bg: #faefef;
+  --err-border: rgba(166, 50, 50, 0.26);
+  --err-text: #8c2424;
+  --load-bg: #f7f1ec;
+  --load-border: rgba(180, 71, 26, 0.26);
+  --load-text: #8a3412;
+
+  /* Hệ bo góc đồng tâm trên lưới 4px */
+  --r-card: 16px;
+  --r-inner: 12px;
+  --r-ctrl: 8px;
+  --r-sm: 6px;
+
+  /* Kiểu chữ tối ưu cho tiếng Việt & thông số thẳng hàng */
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 150ms;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+/* Thanh tiêu đề phẳng, toàn chiều ngang */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top);
+}
+
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  height: 56px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .header-inner {
+    padding: 0 24px;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.brand-title {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.brand-sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.header-status {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+@media (min-width: 520px) {
+  .header-status {
+    display: inline-flex;
+  }
+}
+
+/* Focus bàn phím nhất quán */
+.btn:focus-visible,
+.hair-item:focus-visible,
+.dye-item:focus-visible,
+.pro-recent-swatch:focus-visible,
+.pro-mini-tab:focus-visible,
+.nudge-btn:focus-visible,
+.pro-copy-btn:focus-visible,
+.ai-details summary:focus-visible,
+.ai-field input:focus-visible,
+.ai-field select:focus-visible,
+.ai-compare-range:focus-visible,
+.pro-channel-num:focus-visible,
+#dyeHexInput:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#fileInput:focus-visible ~ .actions #uploadLabel {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Bố cục chính: gương chiếm trọng tâm, cột điều khiển gọn bên phải */
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) 392px;
+    gap: 20px;
+    padding: 24px 24px 40px;
+  }
+  .stage-card {
+    position: sticky;
+    top: 76px;
+  }
+}
+
+/* Khối bề mặt chính phẳng với viền mảnh */
+.stage-card,
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  padding: 16px;
+}
+
+@media (min-width: 720px) {
+  .stage-card,
+  .card {
+    padding: 20px;
+  }
+}
+
+.stage-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mirror-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mirror-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* Dấu ấn riêng: tem số ghế kiểu studio in font mono */
+.mirror-seat {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  white-space: nowrap;
+}
+
+/* Thanh chuyển xem Canvas / Kết quả AI / So sánh */
+.stage-view-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stage-view-bar.visible {
+  display: flex;
+}
+
+.stage-view-note {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Khung gương soi phẳng, trung tính để tôn chủ thể */
+.stage-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 340px;
+  max-height: 68vh;
+  background: var(--stage-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-inner);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+@media (min-width: 960px) {
+  .stage-wrap {
+    min-height: 460px;
+  }
+}
+
+.placeholder {
+  text-align: center;
+  padding: 32px 24px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 360px;
+}
+
+.placeholder-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.placeholder strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+#cameraVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  display: none;
+  background: #181614;
+}
+
+#previewCanvas {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  max-height: 68vh;
+  width: auto;
+  height: auto;
+  display: none;
+  cursor: grab;
+}
+
+#previewCanvas:active {
+  cursor: grabbing;
+}
+
+/* Lớp hiển thị kết quả AI và thanh so sánh Trước / Sau */
+.ai-result-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: var(--stage-bg);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ai-result-layer.visible {
+  display: flex;
+}
+
+.ai-result-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.ai-compare-wrap {
+  position: relative;
+  display: none;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  --split: 50%;
+  background: var(--stage-bg);
+  border-radius: var(--r-ctrl);
+}
+
+.ai-compare-wrap.visible {
+  display: block;
+}
+
+.ai-compare-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.ai-compare-before {
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+
+.ai-compare-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 2px;
+  background: #ffffff;
+  transform: translateX(-1px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ai-compare-handle {
+  position: absolute;
+  top: 50%;
+  left: var(--split);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid var(--text);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ai-compare-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 4;
+  margin: 0;
+}
+
+.ai-compare-label {
+  position: absolute;
+  top: 12px;
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  background: rgba(24, 22, 20, 0.72);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 500;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ai-compare-label.left { left: 12px; }
+.ai-compare-label.right { right: 12px; }
+
+/* Nhóm nút thao tác dưới khung gương */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  text-align: center;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    transform 100ms var(--ease);
+}
+
+.btn svg {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transition: color var(--dur) var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  border-color: rgba(24, 22, 20, 0.24);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn.primary svg {
+  color: var(--accent-ink);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+}
+
+.btn.active svg {
+  color: var(--accent-text);
+}
+
+.sr-file-input {
+  position: fixed;
+  top: -9999px;
+  left: -9999px;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.privacy-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+  background: var(--surface-subtle);
+  border-radius: var(--r-ctrl);
+  padding: 8px 12px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  flex-shrink: 0;
+}
+
+/* Cột điều khiển bên phải */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  contain: layout style;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.card h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.card-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.face-status {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.face-status strong {
+  color: var(--text);
+  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lưới 8 kiểu tóc */
+.hair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hair-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-inner);
+  padding: 4px 4px 8px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  width: 100%;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    transform 100ms var(--ease);
+}
+
+.hair-item:hover {
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
+}
+
+.hair-item:active {
+  transform: scale(0.99);
+}
+
+.hair-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.hair-item img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  border-radius: var(--r-ctrl);
+  background: var(--surface-subtle);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.hair-item span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  display: block;
+  padding: 0 4px;
+  line-height: 1.3;
+}
+
+.hair-item.active span {
+  color: var(--accent-text);
+}
+
+.hair-item small {
+  font-size: 11px;
+  color: var(--muted);
+  display: block;
+  padding: 0 4px;
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+/* Thẻ Ghép tóc bằng AI */
+.ai-selected-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  background: var(--surface-subtle);
+  border-radius: var(--r-ctrl);
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.ai-selected-label {
+  color: var(--muted);
+}
+
+.ai-selected-name {
+  color: var(--text);
+  font-weight: 500;
+  text-align: right;
+}
+
+.ai-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+
+.ai-check-row input[type="checkbox"] {
+  margin-top: 2px;
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.ai-check-row small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.ai-btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-btn-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ai-btn-row .btn {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  min-height: 36px;
+  padding: 8px;
+}
+
+.ai-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.36);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: ai-spin 700ms linear infinite;
+  display: none;
+  flex-shrink: 0;
+}
+
+.btn.is-loading .ai-spinner {
+  display: inline-block;
+}
+
+@keyframes ai-spin {
+  to { transform: rotate(360deg); }
+}
+
+.ai-status {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.ai-status.ok {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.ai-status.error {
+  border-color: var(--err-border);
+  background: var(--err-bg);
+  color: var(--err-text);
+}
+
+.ai-status.loading {
+  border-color: var(--load-border);
+  background: var(--load-bg);
+  color: var(--load-text);
+}
+
+.ai-details {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctrl);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.ai-details summary {
+  list-style: none;
+  padding: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  user-select: none;
+  transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+
+.ai-details summary:hover {
+  color: var(--text);
+  background: var(--surface-subtle);
+}
+
+.ai-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.ai-details summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.ai-details[open] summary::after {
+  content: "−";
+}
+
+.ai-details-body {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ai-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-field label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.ai-field input,
+.ai-field select {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  transition: border-color var(--dur) var(--ease);
+}
+
+.ai-field input:focus,
+.ai-field select:focus {
+  border-color: var(--accent);
+}
+
+.ai-field input[type="password"],
+.ai-field input.mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.ai-field small {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.ai-field code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.ai-field small.warn {
+  color: var(--err-text);
+}
+
+.ai-prompt-box {
+  width: 100%;
+  min-height: 120px;
+  max-height: 220px;
+  padding: 12px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-y: auto;
+}
+
+.ai-privacy-note {
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.ai-privacy-note strong {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.ai-hidden {
+  display: none;
+}
+
+/* Bộ chọn màu nhuộm — điểm nhấn giàu sắc độ bên cạnh khung trung tính */
+.dye-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dye-preview-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dye-split-pill {
+  display: inline-flex;
+  width: 44px;
+  height: 24px;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.dye-split-pill span {
+  flex: 1;
+  display: block;
+}
+
+.dye-active-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dye-active-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: #1c1b1a;
+  flex-shrink: 0;
+}
+
+.dye-meta-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dye-meta-actions .btn {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 12px;
+  border-radius: var(--r-sm);
+}
+
+.pro-picker-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* Segmented control phẳng, gọn gàng */
+.pro-mini-switch {
+  display: inline-flex;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctrl);
+  padding: 2px;
+  gap: 2px;
+}
+
+.pro-mini-tab {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.pro-mini-tab:hover {
+  color: var(--text);
+}
+
+.pro-mini-tab.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-xs);
+}
+
+.pro-picker-panel {
+  display: none;
+}
+
+.pro-picker-panel.active {
+  display: block;
+}
+
+.pro-sv-wrap {
+  position: relative;
+  width: 100%;
+  height: 176px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--border);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+  background: var(--surface);
+}
+
+#svCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 7px;
+}
+
+.pro-hue-wrap {
+  position: relative;
+  width: 100%;
+  height: 16px;
+  margin-top: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: ew-resize;
+}
+
+#hueCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 999px;
+}
+
+.pro-wheel-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 248px;
+  aspect-ratio: 1 / 1;
+  margin: 4px auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+
+#wheelCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pro-cursor {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(24, 22, 20, 0.35), 0 0 0 1px rgba(24, 22, 20, 0.28);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+  will-change: left, top;
+}
+
+.pro-hue-thumb {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 20px;
+  border-radius: 4px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(24, 22, 20, 0.32), 0 0 0 1px rgba(24, 22, 20, 0.24);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+  will-change: left;
+}
+
+.pro-hex-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pro-hex-field {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctrl);
+  padding: 0 4px 0 12px;
+  min-width: 0;
+}
+
+.pro-hex-field label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.pro-hex-field input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.pro-copy-btn {
+  height: 26px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  border-radius: 5px;
+  padding: 0 8px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.pro-copy-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.pro-copy-btn:active {
+  transform: scale(0.97);
+}
+
+.pro-channels {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--surface-subtle);
+  border-radius: var(--r-ctrl);
+}
+
+.pro-channel-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 48px;
+  gap: 8px;
+  align-items: center;
+}
+
+.pro-channel-row label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.pro-channel-row input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(24, 22, 20, 0.08);
+  outline: none;
+  cursor: pointer;
+}
+
+.pro-channel-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid rgba(24, 22, 20, 0.65);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+}
+
+.pro-channel-row input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid rgba(24, 22, 20, 0.65);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+}
+
+.pro-channel-num {
+  width: 100%;
+  height: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  padding: 0 2px;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+
+.pro-channel-num:focus {
+  border-color: var(--accent);
+}
+
+.pro-channel-num::-webkit-outer-spin-button,
+.pro-channel-num::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.pro-dye-strength {
+  margin-top: 16px;
+}
+
+.pro-sub-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin: 16px 0 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pro-sub-label span:last-child {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pro-recent-wrap {
+  display: none;
+}
+
+.pro-recent-wrap.has-items {
+  display: block;
+}
+
+.pro-recent-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pro-recent-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  cursor: pointer;
+  transition: box-shadow var(--dur) var(--ease);
+}
+
+.pro-recent-swatch:hover {
+  box-shadow: 0 0 0 2px var(--text);
+}
+
+.pro-recent-swatch.active {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* Lưới 12 màu tiệm gợi ý nhanh */
+.dye-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dye-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctrl);
+  padding: 8px 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  color: inherit;
+  width: 100%;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    transform 100ms var(--ease);
+}
+
+.dye-item:hover {
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
+}
+
+.dye-item:active {
+  transform: scale(0.98);
+}
+
+.dye-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.dye-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(24, 22, 20, 0.14);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.dye-item[data-dye="natural"] .dye-swatch::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.55);
+}
+
+.dye-item span {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.dye-item.active span {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+/* Thanh trượt phẳng chuẩn phòng kỹ thuật */
+.control-row {
+  margin-bottom: 12px;
+}
+
+.control-row:last-child {
+  margin-bottom: 0;
+}
+
+.control-row label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.control-row label span:last-child {
+  color: var(--text);
+  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.control-row input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: #dedad2;
+  outline: none;
+  cursor: pointer;
+}
+
+.control-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid var(--text);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease);
+}
+
+.control-row input[type="range"]:hover::-webkit-slider-thumb,
+.control-row input[type="range"]:focus-visible::-webkit-slider-thumb {
+  border-color: var(--accent);
+}
+
+.control-row input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid var(--text);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease);
+}
+
+.control-row input[type="range"]:hover::-moz-range-thumb,
+.control-row input[type="range"]:focus-visible::-moz-range-thumb {
+  border-color: var(--accent);
+}
+
+/* Cụm phím điều hướng dịch chuyển kiểu keycap */
+.nudge-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 140px;
+  margin: 16px auto 0;
+}
+
+.nudge-btn {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--border);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    transform 100ms var(--ease);
+}
+
+.nudge-btn:hover {
+  background: var(--surface-subtle);
+  color: var(--text);
+  border-color: rgba(24, 22, 20, 0.24);
+}
+
+.nudge-btn:active {
+  transform: scale(0.96);
+}
+
+.nudge-empty {
+  visibility: hidden;
+}
+
+.toggle-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.toggle-row .btn {
+  min-height: 36px;
+  padding: 8px 12px;
+  font-size: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+</style>
+<!-- MediaPipe Face Mesh (defer để không chặn hiển thị giao diện ban đầu) -->
+<script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@latest" crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark">
+        <img src="assets/logo.png" alt="Logo Atelier Hair" />
+      </div>
+      <div class="brand-text">
+        <div class="brand-title">Atelier Hair</div>
+        <div class="brand-sub">Phòng thử kiểu tóc &amp; màu nhuộm</div>
+      </div>
+    </div>
+    <div class="header-status">
+      <span class="dot" aria-hidden="true"></span>
+      <span>Xử lý cục bộ</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Khu vực gương thử tóc -->
+  <section class="stage-card" aria-label="Gương thử tóc trực tiếp">
+    <div class="mirror-top">
+      <span class="mirror-label">Gương soi</span>
+      <span class="mirror-seat">Ghế số 01</span>
+    </div>
+
+    <div class="stage-view-bar" id="stageViewBar" aria-label="Chế độ xem gương">
+      <div class="pro-mini-switch" role="tablist" aria-label="Chuyển đổi bản xem">
+        <button type="button" class="pro-mini-tab active" id="btnViewCanvas" role="tab" aria-selected="true">Thử nhanh</button>
+        <button type="button" class="pro-mini-tab" id="btnViewAi" role="tab" aria-selected="false">Kết quả AI</button>
+        <button type="button" class="pro-mini-tab" id="btnViewCompare" role="tab" aria-selected="false">So sánh</button>
+      </div>
+      <span class="stage-view-note" id="stageViewNote"></span>
+    </div>
+
+    <div class="stage-wrap" id="stageWrap">
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <div class="placeholder" id="placeholder">
+        <div class="placeholder-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+        </div>
+        <p>
+          Chọn ảnh chân dung chính diện hoặc <strong>bật camera</strong> để thử 8 kiểu tóc và màu nhuộm.
+          Kéo trực tiếp hoặc lăn chuột trên ảnh để căn chỉnh.
+        </p>
+      </div>
+      <canvas id="previewCanvas"></canvas>
+
+      <!-- Lớp hiển thị ảnh AI và thanh trượt so sánh Trước / Sau -->
+      <div class="ai-result-layer" id="aiResultLayer" aria-live="polite">
+        <img id="aiResultImg" class="ai-result-img" alt="Ảnh chân dung đã ghép tóc bằng AI" />
+        <div class="ai-compare-wrap" id="aiCompareWrap">
+          <img id="aiCompareAfterImg" class="ai-compare-img" alt="Ảnh sau khi ghép tóc bằng AI" />
+          <img id="aiCompareBeforeImg" class="ai-compare-img ai-compare-before" alt="Ảnh chân dung gốc" />
+          <span class="ai-compare-label left">Ảnh gốc</span>
+          <span class="ai-compare-label right">Kết quả AI</span>
+          <div class="ai-compare-divider" id="aiCompareDivider" aria-hidden="true"></div>
+          <div class="ai-compare-handle" id="aiCompareHandle" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 3 12 9 6"></polyline>
+              <polyline points="15 6 21 12 15 18"></polyline>
+            </svg>
+          </div>
+          <input type="range" id="aiCompareRange" class="ai-compare-range" min="0" max="100" value="50" aria-label="Kéo để so sánh ảnh gốc và kết quả AI" />
+        </div>
+      </div>
+    </div>
+
+    <input id="fileInput" class="sr-file-input" type="file" accept="image/*" />
+
+    <div class="actions">
+      <label for="fileInput" class="btn primary" id="uploadLabel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        Chọn ảnh từ máy
+      </label>
+      <button type="button" class="btn" id="btnCamera">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
+        Bật camera
+      </button>
+      <button type="button" class="btn" id="btnDownload">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Tải ảnh về
+      </button>
+      <button type="button" class="btn" id="btnAutoTrack">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><circle cx="12" cy="11" r="3"></circle><path d="M8 17c1-1.5 2.4-2 4-2s3 .5 4 2"></path></svg>
+        <span class="btn-label">Theo dõi mặt: Bật</span>
+      </button>
+      <button type="button" class="btn" id="btnHairRemoval">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"></path><path d="m2 17 10 5 10-5"></path><path d="m2 12 10 5 10-5"></path></svg>
+        <span class="btn-label">Che tóc thật: Tắt</span>
+      </button>
+      <button type="button" class="btn" id="btnReset">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+        Đặt lại tóc
+      </button>
+    </div>
+
+    <div class="privacy-badge">
+      <span class="dot" aria-hidden="true"></span>
+      <span>Ảnh xử lý trực tiếp trên trình duyệt, không tự tải lên máy chủ</span>
+    </div>
+  </section>
+
+  <!-- Cột điều khiển kiểu tóc, màu nhuộm & căn chỉnh -->
+  <aside class="sidebar">
+    <!-- Trạng thái khuôn mặt -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Phân tích dáng mặt</h3>
+      </div>
+      <p class="face-status" id="faceStatus">
+        Chưa có ảnh — chọn ảnh chân dung hoặc bật camera để bắt đầu
+      </p>
+    </div>
+
+    <!-- Bảng màu nhuộm -->
+    <div class="card" id="dyeCard">
+      <div class="card-head">
+        <h3>Bảng màu nhuộm</h3>
+      </div>
+
+      <div class="dye-meta">
+        <div class="dye-preview-group">
+          <div class="dye-split-pill" title="Trái: màu gốc · Phải: màu đang chọn">
+            <span id="dyePreviewOriginal" style="background:#1c1b1a;"></span>
+            <span id="dyePreviewCurrent" style="background:#1c1b1a;"></span>
+          </div>
+          <span class="dye-active-badge">
+            <span class="dye-active-dot" id="dyeActiveDot"></span>
+            <span id="dyeNameLabel">Đen gốc</span>
+          </span>
+        </div>
+        <div class="dye-meta-actions">
+          <button type="button" class="btn" id="btnDyeReset">Màu gốc</button>
+        </div>
+      </div>
+
+      <div class="pro-picker-tabs">
+        <div class="pro-mini-switch" role="tablist" aria-label="Kiểu bảng chọn màu">
+          <button type="button" class="pro-mini-tab active" id="btnPickerSquare" role="tab" aria-selected="true">Vuông SV</button>
+          <button type="button" class="pro-mini-tab" id="btnPickerWheel" role="tab" aria-selected="false">Vòng màu</button>
+        </div>
+        <span class="card-meta">HEX / HSV</span>
+      </div>
+
+      <!-- Chế độ 1: Ô vuông Saturation-Value + Thanh Hue -->
+      <div class="pro-picker-panel active" id="dyePanelSquare" role="tabpanel">
+        <div class="pro-sv-wrap" id="svWrap">
+          <canvas id="svCanvas" width="320" height="176" aria-label="Ô chọn độ bão hòa và độ sáng"></canvas>
+          <div class="pro-cursor" id="svCursor" aria-hidden="true"></div>
+        </div>
+        <div class="pro-hue-wrap" id="hueWrap">
+          <canvas id="hueCanvas" width="320" height="16" aria-label="Thanh chọn sắc độ Hue"></canvas>
+          <div class="pro-hue-thumb" id="hueThumb" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- Chế độ 2: Vòng tròn màu HSV + ô vuông SV ở tâm -->
+      <div class="pro-picker-panel" id="dyePanelWheel" role="tabpanel">
+        <div class="pro-wheel-wrap" id="wheelWrap">
+          <canvas id="wheelCanvas" width="248" height="248" aria-label="Vòng tròn chọn màu chuyên nghiệp"></canvas>
+          <div class="pro-cursor" id="wheelRingCursor" aria-hidden="true"></div>
+          <div class="pro-cursor" id="wheelSvCursor" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- Mã màu HEX & chuyển đổi kênh HSB / RGB -->
+      <div class="pro-hex-bar">
+        <div class="pro-hex-field">
+          <label for="dyeHexInput">HEX</label>
+          <input type="text" id="dyeHexInput" maxlength="7" value="#6E472B" spellcheck="false" autocomplete="off" aria-label="Mã màu Hex" />
+          <button type="button" class="pro-copy-btn" id="btnCopyHex" title="Sao chép mã màu Hex">Chép</button>
+        </div>
+        <div class="pro-mini-switch" role="group" aria-label="Hệ màu thanh trượt">
+          <button type="button" class="pro-mini-tab active" id="btnChanHSB">HSB</button>
+          <button type="button" class="pro-mini-tab" id="btnChanRGB">RGB</button>
+        </div>
+      </div>
+
+      <div class="pro-channels">
+        <div class="pro-channel-row">
+          <label for="chanRange0" id="chanLabel0">H</label>
+          <input type="range" id="chanRange0" min="0" max="360" value="25" />
+          <input type="number" class="pro-channel-num" id="chanNum0" min="0" max="360" value="25" aria-label="Giá trị kênh 1" />
+        </div>
+        <div class="pro-channel-row">
+          <label for="chanRange1" id="chanLabel1">S</label>
+          <input type="range" id="chanRange1" min="0" max="100" value="61" />
+          <input type="number" class="pro-channel-num" id="chanNum1" min="0" max="100" value="61" aria-label="Giá trị kênh 2" />
+        </div>
+        <div class="pro-channel-row">
+          <label for="chanRange2" id="chanLabel2">B</label>
+          <input type="range" id="chanRange2" min="0" max="100" value="43" />
+          <input type="number" class="pro-channel-num" id="chanNum2" min="0" max="100" value="43" aria-label="Giá trị kênh 3" />
+        </div>
+      </div>
+
+      <div class="control-row pro-dye-strength">
+        <label for="ctrlDyeStrength"><span>Độ lên màu nhuộm</span><span id="valDyeStrength">85%</span></label>
+        <input type="range" id="ctrlDyeStrength" min="0" max="100" value="85" />
+      </div>
+
+      <div class="pro-recent-wrap" id="dyeRecentWrap">
+        <div class="pro-sub-label"><span>Màu vừa dùng</span><span>Tối đa 8</span></div>
+        <div class="pro-recent-row" id="dyeRecentRow"></div>
+      </div>
+
+      <div class="pro-sub-label"><span>Gợi ý tại tiệm</span><span>12 màu</span></div>
+      <div class="dye-grid" id="dyeGrid" role="group" aria-label="Gợi ý nhanh màu nhuộm tiệm"></div>
+
+      <p class="hint">Giữ nguyên bóng sáng và thớ tóc ở chế độ Khử nền trắng</p>
+    </div>
+
+    <!-- Bộ 8 kiểu tóc -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Kiểu tóc</h3>
+        <span class="card-meta">8 mẫu</span>
+      </div>
+      <div class="hair-grid" id="hairGrid"></div>
+    </div>
+
+    <!-- Ghép tóc chân thực bằng AI -->
+    <div class="card" id="aiCard">
+      <div class="card-head">
+        <h3>Ghép tóc bằng AI</h3>
+        <span class="card-meta" id="aiCacheBadge">8 prompt</span>
+      </div>
+
+      <div class="ai-selected-row">
+        <span class="ai-selected-label">Kiểu đang chọn</span>
+        <span class="ai-selected-name" id="aiStyleName">Voluminous — Phồng, gọn</span>
+      </div>
+
+      <label class="ai-check-row" for="aiDyeToggle">
+        <input type="checkbox" id="aiDyeToggle" />
+        <span>
+          Áp dụng thêm màu nhuộm đang chọn vào prompt AI
+          <small id="aiDyeToggleNote">Tắt: giữ nguyên 100% prompt gốc (tóc đen tự nhiên)</small>
+        </span>
+      </label>
+
+      <div class="ai-btn-stack">
+        <button type="button" class="btn primary" id="btnAiGenerate">
+          <span class="ai-spinner" aria-hidden="true"></span>
+          <span id="btnAiGenerateText">Ghép tóc bằng AI</span>
+        </button>
+        <div class="ai-btn-row">
+          <button type="button" class="btn ai-hidden" id="btnAiCancel">Hủy xử lý</button>
+          <button type="button" class="btn ai-hidden" id="btnAiDownload">Tải ảnh AI</button>
+          <button type="button" class="btn ai-hidden" id="btnAiClose">Về bản thử nhanh</button>
+        </div>
+      </div>
+
+      <div class="ai-status" id="aiStatus" role="status" aria-live="polite">
+        Tải ảnh chân dung từ máy, chọn 1 trong 8 kiểu tóc ở trên rồi bấm Ghép tóc bằng AI
+      </div>
+
+      <details class="ai-details" id="aiPromptDetails">
+        <summary>Xem và sao chép prompt</summary>
+        <div class="ai-details-body">
+          <div class="ai-prompt-box" id="aiPromptPreview"></div>
+          <button type="button" class="btn" id="btnAiCopyPrompt">Sao chép prompt</button>
+        </div>
+      </details>
+
+      <details class="ai-details" id="aiSettingsDetails">
+        <summary>Cài đặt kết nối AI</summary>
+        <div class="ai-details-body">
+          <div class="ai-field">
+            <label for="aiEndpointInput">URL Endpoint worker.js (Cloudflare Workers AI)</label>
+            <input type="url" class="mono" id="aiEndpointInput" value="https://atelier-hair-worker.6a1-buiquangminh.workers.dev/" placeholder="https://ten-worker.ten-tai-khoan.workers.dev/api/hair-tryon" autocomplete="off" spellcheck="false" />
+            <small>Miễn phí 10.000 Neurons/ngày qua binding <code>AI</code> trong Cloudflare Workers, không cần API key hay thẻ thanh toán. Nếu chỉ dán URL gốc, web tự thêm <code>/api/hair-tryon</code>.</small>
+          </div>
+          <div class="ai-field">
+            <label for="aiCfModelSelect">Model Cloudflare Workers AI</label>
+            <select id="aiCfModelSelect">
+              <option value="">Mặc định của Worker (flux-2-klein-4b)</option>
+              <option value="@cf/black-forest-labs/flux-2-klein-4b">FLUX.2 [klein] 4B — ~75–79 lượt/ngày</option>
+              <option value="@cf/black-forest-labs/flux-2-klein-9b">FLUX.2 [klein] 9B — nét hơn, ~6–7 lượt/ngày</option>
+            </select>
+            <small>Model 4B nhanh và nhiều lượt miễn phí hơn; model 9B bám tham chiếu cao hơn nhưng tiêu tốn nhiều Neurons hơn.</small>
+          </div>
+        </div>
+      </details>
+
+      <p class="ai-privacy-note">
+        Lưu ý: Chỉ khi bạn bấm <strong>Ghép tóc bằng AI</strong>, ảnh chân dung mới được gửi đến địa chỉ AI bạn đã cấu hình. Mọi tính năng camera, theo dõi mặt và ghép nhanh khác vẫn xử lý hoàn toàn trên máy.
+      </p>
+    </div>
+
+    <!-- Tinh chỉnh khớp đầu khi đang dùng filter -->
+    <div class="card" id="filterAdjustCard">
+      <div class="card-head">
+        <h3>Tinh chỉnh khớp đầu</h3>
+      </div>
+
+      <div class="control-row">
+        <label for="ctrlFilterY"><span>Cao / thấp (dịch dọc)</span><span id="valFilterY">0%</span></label>
+        <input type="range" id="ctrlFilterY" min="-60" max="60" value="0" />
+      </div>
+      <div class="control-row">
+        <label for="ctrlFilterX"><span>Trái / phải (dịch ngang)</span><span id="valFilterX">0%</span></label>
+        <input type="range" id="ctrlFilterX" min="-40" max="40" value="0" />
+      </div>
+      <div class="control-row">
+        <label for="ctrlFilterScale"><span>To / nhỏ (tổng thể)</span><span id="valFilterScale">100%</span></label>
+        <input type="range" id="ctrlFilterScale" min="50" max="160" value="100" />
+      </div>
+      <div class="control-row">
+        <label for="ctrlFilterScaleX"><span>Rộng / hẹp (dãn ngang)</span><span id="valFilterScaleX">100%</span></label>
+        <input type="range" id="ctrlFilterScaleX" min="50" max="160" value="100" />
+      </div>
+      <div class="control-row">
+        <label for="ctrlFilterScaleY"><span>Dài / ngắn (dãn dọc)</span><span id="valFilterScaleY">100%</span></label>
+        <input type="range" id="ctrlFilterScaleY" min="50" max="160" value="100" />
+      </div>
+      <div class="control-row">
+        <label for="ctrlFilterRotate"><span>Xoay nghiêng bù trừ</span><span id="valFilterRotate">0°</span></label>
+        <input type="range" id="ctrlFilterRotate" min="-30" max="30" value="0" />
+      </div>
+
+      <div class="toggle-row">
+        <button type="button" class="btn" id="btnFilterReset">Đặt lại tinh chỉnh</button>
+      </div>
+      <p class="hint">Áp dụng khi bật camera và Theo dõi mặt (âm: lên/trái, dương: xuống/phải)</p>
+    </div>
+
+    <!-- Bảng căn chỉnh & kéo dãn tóc -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Căn chỉnh &amp; kéo dãn tóc</h3>
+      </div>
+
+      <div class="control-row">
+        <label for="ctrlScale"><span>Kích thước tổng</span><span id="valScale">100%</span></label>
+        <input type="range" id="ctrlScale" min="30" max="240" value="100" />
+      </div>
+      <div class="control-row">
+        <label for="ctrlScaleX"><span>Kéo dãn ngang (rộng/hẹp)</span><span id="valScaleX">100%</span></label>
+        <input type="range" id="ctrlScaleX" min="50" max="160" value="100" />
+      </div>
+      <div class="control-row">
+        <label for="ctrlScaleY"><span>Kéo dãn dọc (cao/thấp)</span><span id="valScaleY">100%</span></label>
+        <input type="range" id="ctrlScaleY" min="50" max="160" value="100" />
+      </div>
+      <div class="control-row">
+        <label for="ctrlRotate"><span>Xoay góc</span><span id="valRotate">0°</span></label>
+        <input type="range" id="ctrlRotate" min="-45" max="45" value="0" />
+      </div>
+
+      <div class="toggle-row">
+        <button type="button" class="btn" id="btnFlip">Lật ngang</button>
+        <button type="button" class="btn" id="btnCenter">Căn giữa</button>
+      </div>
+
+      <div class="nudge-pad" aria-label="Dịch chuyển tinh vi">
+        <span class="nudge-empty">.</span>
+        <button type="button" class="nudge-btn" id="nudgeUp" aria-label="Dịch lên">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+        </button>
+        <span class="nudge-empty">.</span>
+        <button type="button" class="nudge-btn" id="nudgeLeft" aria-label="Dịch trái">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button type="button" class="nudge-btn" id="nudgeDown" aria-label="Dịch xuống">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <button type="button" class="nudge-btn" id="nudgeRight" aria-label="Dịch phải">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+      <p class="hint">Bật Theo dõi mặt để khớp theo đầu, bật Che tóc thật để che tóc gốc</p>
+    </div>
+
+    <!-- Hòa trộn & khử nền trắng -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Hòa trộn &amp; khử nền trắng</h3>
+      </div>
+      <div class="control-row">
+        <label for="ctrlOpacity"><span>Độ mờ (Opacity)</span><span id="valOpacity">100%</span></label>
+        <input type="range" id="ctrlOpacity" min="30" max="100" value="100" />
+      </div>
+      <div class="control-row">
+        <label for="ctrlThreshold"><span>Ngưỡng khử nền trắng</span><span id="valThreshold">205</span></label>
+        <input type="range" id="ctrlThreshold" min="180" max="254" value="205" />
+      </div>
+      <div class="toggle-row">
+        <button type="button" class="btn" id="btnBlend">Hòa trộn: Khử nền trắng</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  Atelier Hair · Chạy cục bộ trên trình duyệt
+</footer>
+
+<script>
+const HAIRSTYLES = [
+{ id: "voluminous", name: "Voluminous", desc: "Phồng, gọn", src: "assets/voluminous.jpg" },
+{ id: "two-block", name: "Two Block", desc: "Trẻ trung", src: "assets/two-block.jpg" },
+{ id: "swept-back", name: "Swept Back", desc: "Vuốt ngược", src: "assets/swept-back.jpg" },
+{ id: "layer", name: "Layer", desc: "Dài vừa, tự nhiên", src: "assets/layer.jpg" },
+{ id: "crew-cut", name: "Crew Cut", desc: "Ngắn gọn", src: "assets/crew-cut.jpg" },
+{ id: "classic-sidepart", name: "Classic Side Part", desc: "Lịch lãm", src: "assets/classic-sidepart.jpg" },
+{ id: "textured", name: "Textured Crop", desc: "Bụi bặm", src: "assets/textured.jpg" },
+{ id: "side-part", name: "Side Part", desc: "Cân đối", src: "assets/side-part.jpg" }
+];
+
+// 8 prompt ghép tóc chân thực giữ nguyên nguyên văn
+const AI_HAIR_PROMPTS = {
+"voluminous": `Edit the uploaded portrait by replacing ONLY the person's existing hairstyle with a realistic Voluminous hairstyle.
+
+HAIRSTYLE DESCRIPTION:
+Create a modern, thick, voluminous men's hairstyle with naturally lifted roots, a full rounded silhouette, and abundant layered hair volume. The hair should have a soft, elegant upward lift at the front, flowing backward and slightly outward on both sides. Create natural curved strands with subtle separation and realistic layering. The sides should be moderately full but neatly shaped, while the top remains thick and noticeably voluminous.
+
+The hairstyle should look like professionally styled natural black hair, with realistic strand definition, subtle shine, soft shadows, and natural hair density.
+
+IDENTITY PRESERVATION:
+Preserve the original person's exact facial identity. Do NOT change the face, facial structure, forehead, eyebrows, eyes, nose, lips, ears, skin tone, expression, age, or head proportions.
+
+REALISTIC INTEGRATION:
+Adapt the hairstyle to the original head shape, hairline, camera angle, perspective, and lighting. Ensure natural hairline transitions and realistic shadows where the hair meets the forehead and temples.
+
+STRICT RULES:
+Only modify the hair. Keep the original background, clothing, pose, face, and image composition completely unchanged.
+
+The final result must look like a real photograph of the same person naturally wearing this hairstyle, not an AI-generated face or a pasted hair overlay.`,
+
+"two-block": `Edit the uploaded portrait by replacing ONLY the person's existing hairstyle with a realistic Korean Two Block men's haircut.
+
+HAIRSTYLE DESCRIPTION:
+Create a fashionable Korean Two Block hairstyle with a distinct contrast between the longer top section and shorter sides. The top hair should be thick, textured, and slightly messy, with natural layered strands falling forward toward the forehead. Add soft, irregular fringe pieces that partially frame the forehead without completely covering the eyebrows.
+
+The sides should be noticeably shorter and neatly tapered, while maintaining a natural transition between the top and side sections. The overall appearance should be youthful, stylish, slightly tousled, and inspired by modern Korean men's hairstyles.
+
+Use natural black hair with realistic individual strands, subtle highlights, and soft natural volume. Avoid perfectly symmetrical or artificial-looking hair.
+
+IDENTITY PRESERVATION:
+Preserve the exact original person's identity and facial features. Do NOT modify the face, forehead, eyebrows, eyes, nose, lips, ears, skin texture, expression, or head shape.
+
+REALISTIC INTEGRATION:
+Fit the Two Block hairstyle naturally to the original skull shape and hairline. Respect the original camera angle, perspective, lighting, and shadows. Make every strand appear physically connected to the scalp.
+
+STRICT RULES:
+Only replace the hairstyle. Do not modify any other part of the photograph.
+
+The final image must look like a realistic professional portrait of the same person with a Korean Two Block haircut.`,
+
+"swept-back": `Edit the uploaded portrait by replacing ONLY the person's existing hairstyle with a realistic Swept Back men's hairstyle.
+
+HAIRSTYLE DESCRIPTION:
+Create a sophisticated Swept Back hairstyle with thick, medium-length hair smoothly brushed backward from the forehead. The front section should have noticeable natural lift and volume, creating a clean, elegant swept-back silhouette.
+
+All major hair strands should flow backward from the front hairline toward the crown, following the natural direction of hair growth. Add subtle curved strand patterns, realistic layering, and gentle separation between individual locks.
+
+The sides should be neatly styled backward and slightly closer to the head, while the top remains fuller and more elevated. The overall haircut should look polished, masculine, and naturally styled rather than excessively slick or wet.
+
+Use deep natural black hair with realistic strand texture, subtle reflections, and natural volume.
+
+IDENTITY PRESERVATION:
+Keep the original person's face and identity completely unchanged. Do NOT alter facial proportions, forehead, eyebrows, eyes, nose, lips, ears, skin tone, facial expression, or head shape.
+
+REALISTIC INTEGRATION:
+Match the original head geometry, hairline, camera perspective, and lighting. Ensure the front hairline blends naturally into the forehead without creating an artificial edge.
+
+STRICT RULES:
+Modify hair only. Preserve the original photograph, background, clothing, face, and composition.
+
+The final result must resemble a real photograph of the same person with naturally swept-back hair.`,
+
+"layer": `Edit the uploaded portrait by replacing ONLY the person's existing hairstyle with a realistic Layered men's hairstyle.
+
+HAIRSTYLE DESCRIPTION:
+Create a medium-length layered men's haircut with soft, flowing layers and naturally textured volume. The hair should have a relaxed center-parted or slightly off-center-parted appearance, with longer front sections gently falling toward both sides of the forehead.
+
+The top should have moderate natural volume, while the sides should feature multiple flowing layers that frame the temples and upper sides of the face. The ends should have soft, slightly feathered and irregular shapes rather than blunt, straight edges.
+
+Create natural separation between hair sections, with a slightly wavy texture and subtle movement. The overall hairstyle should feel effortlessly natural, soft, youthful, and slightly Korean-inspired.
+
+Use realistic dark black hair with visible individual strands, delicate highlights, natural shadows, and believable hair density.
+
+IDENTITY PRESERVATION:
+Preserve the person's exact original facial identity. Do NOT change the forehead, eyebrows, eyes, nose, lips, ears, facial structure, skin, expression, or head proportions.
+
+REALISTIC INTEGRATION:
+Adapt the hairstyle to the original head shape and camera perspective. Ensure the hair naturally follows the scalp and frames the face without covering facial features unnaturally.
+
+STRICT RULES:
+Only modify the hairstyle. Keep all other elements of the original portrait unchanged.
+
+The result must look like a genuine photograph of the same person with naturally layered medium-length hair.`,
+
+"crew-cut": `Edit the uploaded portrait by replacing ONLY the person's existing hairstyle with a realistic Crew Cut men's haircut.
+
+HAIRSTYLE DESCRIPTION:
+Create a clean, short, masculine Crew Cut hairstyle. The hair should be very short on the sides and back, with a slightly longer top section that follows the natural shape of the head.
+
+The top should have short, dense, evenly textured hair with a subtle upward direction and a neat, slightly rounded silhouette. The front hairline should be clean and natural, with a short, subtle fringe or minimal forward texture.
+
+The sides should feature a smooth, realistic low taper fade, gradually transitioning from slightly longer hair near the top to shorter hair around the temples and above the ears.
+
+The haircut should look fresh, simple, practical, and professionally barbered. Avoid making the hair completely shaved or unnaturally flat.
+
+Use natural dark black hair with realistic short hair strands and authentic scalp coverage.
+
+IDENTITY PRESERVATION:
+Preserve the exact original person's face and identity. Do NOT modify facial structure, forehead, eyebrows, eyes, nose, lips, ears, skin texture, expression, or head shape.
+
+REALISTIC INTEGRATION:
+Respect the original skull proportions, natural hairline, camera angle, and lighting. Ensure the short haircut fits the actual head rather than changing its shape.
+
+STRICT RULES:
+Only change the hair. Keep the face, body, clothing, background, and original photograph completely unchanged.
+
+The final image must look like a real photograph of the same person after getting a professional Crew Cut.`,
+
+"classic-sidepart": `Edit the uploaded portrait by replacing ONLY the person's existing hairstyle with a realistic Classic Side Part men's haircut.
+
+HAIRSTYLE DESCRIPTION:
+Create a timeless, elegant Classic Side Part hairstyle with a clearly defined but natural side part. The hair should be combed neatly to one side, with the front section gently lifted and swept diagonally backward.
+
+The top should have medium length and moderate volume, creating a smooth, refined silhouette. Hair on the larger side of the part should flow naturally across the top, while the opposite side should be neatly combed and slightly closer to the scalp.
+
+The sides should be shorter than the top, with a clean and subtle taper around the temples. The side part should look naturally formed by the hair direction rather than an excessively sharp shaved line.
+
+Use realistic dark black hair with fine combing details, subtle individual strands, natural shine, and soft volume.
+
+IDENTITY PRESERVATION:
+Maintain the exact original face and identity. Do NOT modify facial features, forehead, eyebrows, eyes, nose, lips, ears, skin tone, facial expression, or head proportions.
+
+REALISTIC INTEGRATION:
+Fit the hairstyle to the person's actual skull shape and natural hairline. Match the original lighting, shadows, perspective, and camera angle.
+
+STRICT RULES:
+Only replace the hairstyle. Do not modify any other part of the image.
+
+The result must look like a realistic professional portrait of the same person with a classic, sophisticated Side Part haircut.`,
+
+"textured": `Edit the uploaded portrait by replacing ONLY the person's existing hairstyle with a realistic Textured Crop men's haircut.
+
+HAIRSTYLE DESCRIPTION:
+Create a modern Textured Crop haircut with a short, thick, heavily textured top and naturally irregular forward-facing fringe.
+
+The top should feature multiple short, separated hair strands with a messy, piecey texture. The fringe should fall slightly forward toward the forehead in small, uneven sections, creating a rugged and fashionable appearance.
+
+The sides and back should be shorter, with a clean low-to-mid taper fade that gradually blends into the textured top.
+
+The top should have moderate volume, with visible separation between individual hair clumps. Avoid smooth, flat, perfectly combed hair. The hairstyle should look deliberately textured but still natural and wearable.
+
+Use deep black hair with realistic strand definition, subtle highlights, natural shadows, and authentic hair density.
+
+IDENTITY PRESERVATION:
+Keep the original person's facial identity exactly the same. Do NOT alter facial structure, forehead, eyebrows, eyes, nose, lips, ears, skin, expression, or head shape.
+
+REALISTIC INTEGRATION:
+Adapt the crop to the original head shape, hairline, camera angle, and lighting. Ensure the fringe naturally interacts with the forehead without obscuring or changing facial features.
+
+STRICT RULES:
+Modify the hair only. Preserve the original face, background, clothing, pose, and composition.
+
+The final result must look like an authentic photograph of the same person with a professionally styled Textured Crop haircut.`,
+
+"side-part": `Edit the uploaded portrait by replacing ONLY the person's existing hairstyle with a realistic modern Side Part men's hairstyle.
+
+HAIRSTYLE DESCRIPTION:
+Create a stylish, natural Side Part haircut with a soft, clearly visible side-swept direction. The hair should be parted slightly off-center, with the front section flowing diagonally across the forehead and naturally sweeping toward one side.
+
+The top should have medium length, smooth layered texture, and moderate volume. The hair should create a clean curved silhouette, with individual strands flowing naturally from the parting point toward the sides.
+
+The front should have a gentle side-swept fringe that partially covers one side of the forehead. The sides should remain neatly shaped and moderately short, blending naturally into the fuller top section.
+
+The hairstyle should look balanced, elegant, youthful, and effortlessly styled. Avoid excessive slickness, exaggerated volume, or overly sharp parting lines.
+
+Use natural dark black hair with realistic individual strands, subtle highlights, soft shadows, and natural shine.
+
+IDENTITY PRESERVATION:
+Preserve the exact original person's facial identity. Do NOT change the face, facial proportions, forehead, eyebrows, eyes, nose, lips, ears, skin tone, expression, or head shape.
+
+REALISTIC INTEGRATION:
+Follow the original hairline, skull geometry, camera angle, and lighting. Ensure realistic scalp coverage, natural strand overlap, and seamless transitions around the temples and forehead.
+
+STRICT RULES:
+Only modify the hairstyle. Keep the original face, body, clothing, background, pose, and image composition completely unchanged.
+
+The final result must look like a real photograph of the same person naturally wearing a modern Side Part haircut.`
+};
+
+// Gợi ý nhanh 12 màu nhuộm phổ biến tại tiệm cắt tóc / salon
+const DYE_COLORS = [
+{ id: "natural", name: "Đen gốc", hex: null, swatch: "#1c1b1a" },
+{ id: "chestnut", name: "Nâu hạt dẻ", hex: "#6e472b", swatch: "#6e472b" },
+{ id: "chocolate", name: "Nâu socola", hex: "#4e3123", swatch: "#4e3123" },
+{ id: "cold-brown", name: "Nâu lạnh", hex: "#5f4d3f", swatch: "#5f4d3f" },
+{ id: "milk-tea", name: "Nâu trà sữa", hex: "#a38160", swatch: "#a38160" },
+{ id: "honey-gold", name: "Vàng mật", hex: "#b3803b", swatch: "#b3803b" },
+{ id: "ash-brown", name: "Nâu tây khói", hex: "#7b6a5d", swatch: "#7b6a5d" },
+{ id: "ash-grey", name: "Xám khói", hex: "#858d99", swatch: "#858d99" },
+{ id: "platinum", name: "Bạch kim", hex: "#ddd6c7", swatch: "#ddd6c7" },
+{ id: "blue-black", name: "Xanh đen", hex: "#214275", swatch: "#214275" },
+{ id: "moss-green", name: "Rêu khói", hex: "#4f6d4c", swatch: "#4f6d4c" },
+{ id: "burgundy", name: "Đỏ rượu", hex: "#822332", swatch: "#822332" }
+];
+
+const RECENT_DYE_KEY = "atelier-hair-recent-dyes";
+const AI_CONFIG_KEY = "atelier-hair-ai-config";
+const DEFAULT_AI_ENDPOINT = "https://atelier-hair-worker.6a1-buiquangminh.workers.dev/";
+const SAFE_IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/webp"]);
+
+const state = {
+userImg: null,
+hairImg: null,
+hairBaseImageData: null,
+hairWorkImageData: null,
+processedHairCanvas: null,
+processedHairCtx: null,
+selectedId: HAIRSTYLES[0].id,
+dyeId: "natural",
+dyeColor: null,
+dyeName: "Đen gốc",
+dyeStrength: 0.85,
+// Trạng thái HSV giữ làm nguồn sự thật để Hue không bị nhảy khi kéo về đen/trắng
+dyeHsv: { h: 25, s: 0.61, v: 0.43 },
+pickerView: "square", // "square" | "wheel"
+channelMode: "hsb", // "hsb" | "rgb"
+recentDyes: [],
+x: 0.5,
+y: 0.28,
+scale: 1.0,
+scaleX: 1.0,
+scaleY: 1.0,
+rotate: 0,
+opacity: 1.0,
+flip: false,
+whiteThreshold: 205,
+blendMode: "white-keyout",
+dragging: false,
+lastX: 0,
+lastY: 0,
+cameraActive: false,
+autoTrack: true,
+hairRemoval: false,
+faceMesh: null,
+faceMeshLandmarks: null,
+needsRender: false,
+filterOffsetX: 0,
+filterOffsetY: 0,
+filterScaleMul: 1.0,
+filterScaleX: 1.0,
+filterScaleY: 1.0,
+filterRotate: 0,
+// Trạng thái riêng cho tính năng ghép tóc bằng AI
+aiGenerating: false,
+aiAbortController: null,
+aiViewMode: "canvas", // "canvas" | "ai" | "compare"
+aiResultsByStyle: new Map(), // key: `${styleId}|${dyeKey}` -> { dataUrl, mimeType, styleId, styleName, dyeLabel }
+aiOriginalPreviewUrl: null
+};
+
+const canvas = document.getElementById("previewCanvas");
+const ctx = canvas.getContext("2d");
+const fileInput = document.getElementById("fileInput");
+const uploadLabel = document.getElementById("uploadLabel");
+const placeholder = document.getElementById("placeholder");
+const faceStatus = document.getElementById("faceStatus");
+const hairGrid = document.getElementById("hairGrid");
+const dyeGrid = document.getElementById("dyeGrid");
+const dyeNameLabel = document.getElementById("dyeNameLabel");
+const dyeActiveDot = document.getElementById("dyeActiveDot");
+const dyePreviewCurrent = document.getElementById("dyePreviewCurrent");
+const dyeHexInput = document.getElementById("dyeHexInput");
+const dyeRecentWrap = document.getElementById("dyeRecentWrap");
+const dyeRecentRow = document.getElementById("dyeRecentRow");
+const video = document.getElementById("cameraVideo");
+
+// Dựng danh sách 8 kiểu tóc
+const hairFrag = document.createDocumentFragment();
+HAIRSTYLES.forEach((style) => {
+const item = document.createElement("button");
+item.type = "button";
+item.className = "hair-item" + (style.id === state.selectedId ? " active" : "");
+item.dataset.id = style.id;
+item.innerHTML = `
+<img src="${style.src}" alt="${style.name}" loading="lazy" />
+<span>${style.name}</span>
+<small>${style.desc}</small>
+`;
+item.addEventListener("click", () => selectHair(style));
+hairFrag.appendChild(item);
+});
+hairGrid.appendChild(hairFrag);
+
+// Dựng bảng 12 màu tiệm gợi ý nhanh
+const dyeFrag = document.createDocumentFragment();
+DYE_COLORS.forEach((color) => {
+const item = document.createElement("button");
+item.type = "button";
+item.className = "dye-item" + (color.id === state.dyeId ? " active" : "");
+item.dataset.dye = color.id;
+item.title = color.name;
+item.innerHTML = `
+<span class="dye-swatch" style="background:${color.swatch};"></span>
+<span>${color.name}</span>
+`;
+item.addEventListener("click", () => selectDye(color));
+dyeFrag.appendChild(item);
+});
+dyeGrid.appendChild(dyeFrag);
+
+const hairButtons = Array.from(hairGrid.querySelectorAll(".hair-item"));
+const dyeButtons = Array.from(dyeGrid.querySelectorAll(".dye-item"));
+
+// ==================== TIỆN ÍCH CHUYỂN ĐỔI HỆ MÀU ====================
+function hexToRgb(hex) {
+const clean = hex.replace("#", "");
+const num = parseInt(clean, 16);
+return {
+r: (num >> 16) & 255,
+g: (num >> 8) & 255,
+b: num & 255
+};
+}
+
+function rgbToHex(r, g, b) {
+const clamp = (n) => Math.max(0, Math.min(255, Math.round(n)));
+return "#" + [clamp(r), clamp(g), clamp(b)]
+.map((x) => x.toString(16).padStart(2, "0"))
+.join("");
+}
+
+function normalizeHex(str) {
+const clean = str.trim().replace(/^#/, "");
+if (/^[0-9a-fA-F]{3}$/.test(clean)) {
+return "#" + clean.split("").map((ch) => ch + ch).join("").toLowerCase();
+}
+if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+return "#" + clean.toLowerCase();
+}
+return null;
+}
+
+function hsvToRgb(h, s, v) {
+const hh = ((h % 360) + 360) % 360;
+const c = v * s;
+const x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
+const m = v - c;
+let r1 = 0, g1 = 0, b1 = 0;
+if (hh < 60) { r1 = c; g1 = x; b1 = 0; }
+else if (hh < 120) { r1 = x; g1 = c; b1 = 0; }
+else if (hh < 180) { r1 = 0; g1 = c; b1 = x; }
+else if (hh < 240) { r1 = 0; g1 = x; b1 = c; }
+else if (hh < 300) { r1 = x; g1 = 0; b1 = c; }
+else { r1 = c; g1 = 0; b1 = x; }
+return {
+r: Math.round((r1 + m) * 255),
+g: Math.round((g1 + m) * 255),
+b: Math.round((b1 + m) * 255)
+};
+}
+
+function rgbToHsv(r, g, b) {
+const rn = r / 255;
+const gn = g / 255;
+const bn = b / 255;
+const max = Math.max(rn, gn, bn);
+const min = Math.min(rn, gn, bn);
+const d = max - min;
+let h = 0;
+if (d !== 0) {
+if (max === rn) h = 60 * (((gn - bn) / d) % 6);
+else if (max === gn) h = 60 * ((bn - rn) / d + 2);
+else h = 60 * ((rn - gn) / d + 4);
+}
+if (h < 0) h += 360;
+return {
+h,
+s: max === 0 ? 0 : d / max,
+v: max
+};
+}
+
+// ==================== BỘ CHỌN MÀU CHUYÊN NGHIỆP ====================
+const svWrap = document.getElementById("svWrap");
+const svCanvas = document.getElementById("svCanvas");
+const svCtx = svCanvas.getContext("2d");
+const svCursor = document.getElementById("svCursor");
+
+const hueWrap = document.getElementById("hueWrap");
+const hueCanvas = document.getElementById("hueCanvas");
+const hueCtx = hueCanvas.getContext("2d");
+const hueThumb = document.getElementById("hueThumb");
+
+const wheelWrap = document.getElementById("wheelWrap");
+const wheelCanvas = document.getElementById("wheelCanvas");
+const wheelCtx = wheelCanvas.getContext("2d");
+const wheelRingCursor = document.getElementById("wheelRingCursor");
+const wheelSvCursor = document.getElementById("wheelSvCursor");
+
+const chanLabels = [
+document.getElementById("chanLabel0"),
+document.getElementById("chanLabel1"),
+document.getElementById("chanLabel2")
+];
+const chanRanges = [
+document.getElementById("chanRange0"),
+document.getElementById("chanRange1"),
+document.getElementById("chanRange2")
+];
+const chanNums = [
+document.getElementById("chanNum0"),
+document.getElementById("chanNum1"),
+document.getElementById("chanNum2")
+];
+
+const WHEEL_SIZE = 248;
+const WHEEL_CX = WHEEL_SIZE / 2;
+const WHEEL_CY = WHEEL_SIZE / 2;
+const WHEEL_OUTER_R = 118;
+const WHEEL_INNER_R = 90;
+const WHEEL_MID_R = (WHEEL_OUTER_R + WHEEL_INNER_R) / 2;
+const WHEEL_SQ_SIZE = Math.floor((WHEEL_INNER_R - 10) * Math.SQRT2);
+const WHEEL_SQ_X = Math.round(WHEEL_CX - WHEEL_SQ_SIZE / 2);
+const WHEEL_SQ_Y = Math.round(WHEEL_CY - WHEEL_SQ_SIZE / 2);
+
+// Tạo vòng Hue chống răng cưa một lần duy nhất
+const wheelRingCanvas = document.createElement("canvas");
+wheelRingCanvas.width = WHEEL_SIZE;
+wheelRingCanvas.height = WHEEL_SIZE;
+(function buildWheelRing() {
+const rctx = wheelRingCanvas.getContext("2d");
+const imgData = rctx.createImageData(WHEEL_SIZE, WHEEL_SIZE);
+const d = imgData.data;
+for (let y = 0; y < WHEEL_SIZE; y++) {
+for (let x = 0; x < WHEEL_SIZE; x++) {
+const dx = x + 0.5 - WHEEL_CX;
+const dy = y + 0.5 - WHEEL_CY;
+const dist = Math.hypot(dx, dy);
+if (dist < WHEEL_INNER_R || dist > WHEEL_OUTER_R) continue;
+let alpha = 1;
+if (dist > WHEEL_OUTER_R - 1) alpha = Math.max(0, WHEEL_OUTER_R - dist);
+else if (dist < WHEEL_INNER_R + 1) alpha = Math.max(0, dist - WHEEL_INNER_R);
+const deg = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+const rgb = hsvToRgb(deg, 1, 1);
+const i = (y * WHEEL_SIZE + x) * 4;
+d[i] = rgb.r;
+d[i + 1] = rgb.g;
+d[i + 2] = rgb.b;
+d[i + 3] = Math.round(alpha * 255);
+}
+}
+rctx.putImageData(imgData, 0, 0);
+})();
+
+// Vẽ thanh phổ Hue ngang
+(function buildHueBar() {
+const grad = hueCtx.createLinearGradient(0, 0, hueCanvas.width, 0);
+grad.addColorStop(0, "#ff0000");
+grad.addColorStop(1 / 6, "#ffff00");
+grad.addColorStop(2 / 6, "#00ff00");
+grad.addColorStop(3 / 6, "#00ffff");
+grad.addColorStop(4 / 6, "#0000ff");
+grad.addColorStop(5 / 6, "#ff00ff");
+grad.addColorStop(1, "#ff0000");
+hueCtx.fillStyle = grad;
+hueCtx.fillRect(0, 0, hueCanvas.width, hueCanvas.height);
+})();
+
+function fillSvRect(targetCtx, x, y, w, h, hue) {
+const pure = hsvToRgb(hue, 1, 1);
+targetCtx.fillStyle = `rgb(${pure.r}, ${pure.g}, ${pure.b})`;
+targetCtx.fillRect(x, y, w, h);
+
+const whiteGrad = targetCtx.createLinearGradient(x, y, x + w, y);
+whiteGrad.addColorStop(0, "rgba(255, 255, 255, 1)");
+whiteGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+targetCtx.fillStyle = whiteGrad;
+targetCtx.fillRect(x, y, w, h);
+
+const blackGrad = targetCtx.createLinearGradient(x, y, x, y + h);
+blackGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
+blackGrad.addColorStop(1, "rgba(0, 0, 0, 1)");
+targetCtx.fillStyle = blackGrad;
+targetCtx.fillRect(x, y, w, h);
+}
+
+let lastSvCanvasHue = -1;
+let lastWheelCanvasHue = -1;
+let lastChannelMode = null;
+
+function renderProPickers() {
+const { h, s, v } = state.dyeHsv;
+const curRgb = hsvToRgb(h, s, v);
+const curHex = rgbToHex(curRgb.r, curRgb.g, curRgb.b);
+const hueRgb = hsvToRgb(h, 1, 1);
+const hueCss = `rgb(${hueRgb.r}, ${hueRgb.g}, ${hueRgb.b})`;
+
+if (state.pickerView === "square") {
+if (lastSvCanvasHue !== h) {
+fillSvRect(svCtx, 0, 0, svCanvas.width, svCanvas.height, h);
+lastSvCanvasHue = h;
+}
+svCursor.style.left = (s * 100) + "%";
+svCursor.style.top = ((1 - v) * 100) + "%";
+svCursor.style.background = curHex;
+
+hueThumb.style.left = ((Math.min(360, Math.max(0, h)) / 360) * 100) + "%";
+hueThumb.style.background = hueCss;
+} else {
+if (lastWheelCanvasHue !== h) {
+wheelCtx.clearRect(0, 0, WHEEL_SIZE, WHEEL_SIZE);
+wheelCtx.drawImage(wheelRingCanvas, 0, 0);
+fillSvRect(wheelCtx, WHEEL_SQ_X, WHEEL_SQ_Y, WHEEL_SQ_SIZE, WHEEL_SQ_SIZE, h);
+lastWheelCanvasHue = h;
+}
+
+const rad = (h * Math.PI) / 180;
+wheelRingCursor.style.left = ((WHEEL_CX + Math.cos(rad) * WHEEL_MID_R) / WHEEL_SIZE * 100) + "%";
+wheelRingCursor.style.top = ((WHEEL_CY + Math.sin(rad) * WHEEL_MID_R) / WHEEL_SIZE * 100) + "%";
+wheelRingCursor.style.background = hueCss;
+
+wheelSvCursor.style.left = ((WHEEL_SQ_X + s * WHEEL_SQ_SIZE) / WHEEL_SIZE * 100) + "%";
+wheelSvCursor.style.top = ((WHEEL_SQ_Y + (1 - v) * WHEEL_SQ_SIZE) / WHEEL_SIZE * 100) + "%";
+wheelSvCursor.style.background = curHex;
+}
+
+if (document.activeElement !== dyeHexInput) {
+dyeHexInput.value = curHex.toUpperCase();
+}
+
+if (state.channelMode === "hsb") {
+const satStart = hsvToRgb(h, 0, v);
+const satEnd = hsvToRgb(h, 1, v);
+const valEnd = hsvToRgb(h, s, 1);
+
+if (lastChannelMode !== "hsb") {
+chanLabels[0].textContent = "H";
+chanLabels[1].textContent = "S";
+chanLabels[2].textContent = "B";
+
+chanRanges[0].max = 360; chanNums[0].max = 360;
+chanRanges[1].max = 100; chanNums[1].max = 100;
+chanRanges[2].max = 100; chanNums[2].max = 100;
+chanRanges[0].style.background = "linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)";
+lastChannelMode = "hsb";
+}
+
+const hv = Math.round(h);
+const sv = Math.round(s * 100);
+const vv = Math.round(v * 100);
+
+chanRanges[0].value = hv;
+chanRanges[1].value = sv;
+chanRanges[2].value = vv;
+if (document.activeElement !== chanNums[0]) chanNums[0].value = hv;
+if (document.activeElement !== chanNums[1]) chanNums[1].value = sv;
+if (document.activeElement !== chanNums[2]) chanNums[2].value = vv;
+
+chanRanges[1].style.background = `linear-gradient(to right, rgb(${satStart.r},${satStart.g},${satStart.b}), rgb(${satEnd.r},${satEnd.g},${satEnd.b}))`;
+chanRanges[2].style.background = `linear-gradient(to right, #000000, rgb(${valEnd.r},${valEnd.g},${valEnd.b}))`;
+} else {
+if (lastChannelMode !== "rgb") {
+chanLabels[0].textContent = "R";
+chanLabels[1].textContent = "G";
+chanLabels[2].textContent = "B";
+
+chanRanges[0].max = 255; chanNums[0].max = 255;
+chanRanges[1].max = 255; chanNums[1].max = 255;
+chanRanges[2].max = 255; chanNums[2].max = 255;
+lastChannelMode = "rgb";
+}
+
+chanRanges[0].value = curRgb.r;
+chanRanges[1].value = curRgb.g;
+chanRanges[2].value = curRgb.b;
+if (document.activeElement !== chanNums[0]) chanNums[0].value = curRgb.r;
+if (document.activeElement !== chanNums[1]) chanNums[1].value = curRgb.g;
+if (document.activeElement !== chanNums[2]) chanNums[2].value = curRgb.b;
+
+chanRanges[0].style.background = `linear-gradient(to right, rgb(0,${curRgb.g},${curRgb.b}), rgb(255,${curRgb.g},${curRgb.b}))`;
+chanRanges[1].style.background = `linear-gradient(to right, rgb(${curRgb.r},0,${curRgb.b}), rgb(${curRgb.r},255,${curRgb.b}))`;
+chanRanges[2].style.background = `linear-gradient(to right, rgb(${curRgb.r},${curRgb.g},0), rgb(${curRgb.r},${curRgb.g},255))`;
+}
+}
+
+function loadRecentDyes() {
+try {
+const raw = localStorage.getItem(RECENT_DYE_KEY);
+if (!raw) return;
+const arr = JSON.parse(raw);
+if (Array.isArray(arr)) {
+state.recentDyes = arr.filter((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8);
+}
+} catch (e) {}
+}
+
+function saveRecentDyes() {
+try {
+localStorage.setItem(RECENT_DYE_KEY, JSON.stringify(state.recentDyes));
+} catch (e) {}
+}
+
+function pushRecentDye(hex) {
+if (!hex) return;
+const norm = normalizeHex(hex);
+if (!norm) return;
+state.recentDyes = [norm, ...state.recentDyes.filter((c) => c !== norm)].slice(0, 8);
+saveRecentDyes();
+renderRecentDyes();
+}
+
+function renderRecentDyes() {
+dyeRecentRow.innerHTML = "";
+dyeRecentWrap.classList.toggle("has-items", state.recentDyes.length > 0);
+const activeNorm = state.dyeColor ? state.dyeColor.toLowerCase() : null;
+const frag = document.createDocumentFragment();
+state.recentDyes.forEach((hex) => {
+const btn = document.createElement("button");
+btn.type = "button";
+btn.className = "pro-recent-swatch" + (activeNorm === hex ? " active" : "");
+btn.dataset.hex = hex;
+btn.style.background = hex;
+btn.title = hex.toUpperCase();
+btn.setAttribute("aria-label", "Chọn màu vừa dùng " + hex.toUpperCase());
+btn.addEventListener("click", () => {
+applyHexColor(hex, "custom", hex.toUpperCase(), false);
+pushRecentDye(hex);
+});
+frag.appendChild(btn);
+});
+dyeRecentRow.appendChild(frag);
+}
+
+function updateRecentDyeActive() {
+const activeNorm = state.dyeColor ? state.dyeColor.toLowerCase() : null;
+const children = dyeRecentRow.children;
+for (let i = 0; i < children.length; i++) {
+children[i].classList.toggle("active", children[i].dataset.hex === activeNorm);
+}
+}
+
+let dyeUpdatePending = false;
+function scheduleDyeUpdate() {
+if (dyeUpdatePending) return;
+dyeUpdatePending = true;
+requestAnimationFrame(() => {
+dyeUpdatePending = false;
+processHairAlpha();
+if (state.cameraActive) state.needsRender = true;
+else render();
+});
+}
+
+const valDyeStrengthEl = document.getElementById("valDyeStrength");
+function syncDyeUI() {
+for (let i = 0; i < dyeButtons.length; i++) {
+dyeButtons[i].classList.toggle("active", dyeButtons[i].dataset.dye === state.dyeId);
+}
+dyeNameLabel.textContent = state.dyeName;
+const shownColor = state.dyeColor || "#1c1b1a";
+dyeActiveDot.style.background = shownColor;
+dyePreviewCurrent.style.background = shownColor;
+valDyeStrengthEl.textContent = Math.round(state.dyeStrength * 100) + "%";
+renderProPickers();
+updateRecentDyeActive();
+if (typeof syncAiCardState === "function") syncAiCardState();
+}
+
+function applyHsvColor(commitRecent) {
+const rgb = hsvToRgb(state.dyeHsv.h, state.dyeHsv.s, state.dyeHsv.v);
+const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+const matched = DYE_COLORS.find((c) => c.hex && c.hex.toLowerCase() === hex);
+state.dyeId = matched ? matched.id : "custom";
+state.dyeColor = hex;
+state.dyeName = matched ? matched.name : hex.toUpperCase();
+syncDyeUI();
+if (commitRecent) pushRecentDye(hex);
+scheduleDyeUpdate();
+}
+
+function applyHexColor(hex, forceId, forceName, preserveHueOnGray) {
+const norm = normalizeHex(hex);
+if (!norm) return;
+const rgb = hexToRgb(norm);
+const nextHsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
+if (preserveHueOnGray && nextHsv.s === 0) {
+nextHsv.h = state.dyeHsv.h;
+}
+state.dyeHsv = nextHsv;
+const matched = forceId ? null : DYE_COLORS.find((c) => c.hex && c.hex.toLowerCase() === norm);
+state.dyeId = forceId || (matched ? matched.id : "custom");
+state.dyeColor = norm;
+state.dyeName = forceName || (matched ? matched.name : norm.toUpperCase());
+syncDyeUI();
+scheduleDyeUpdate();
+}
+
+function selectDye(color) {
+if (!color.hex) {
+state.dyeId = "natural";
+state.dyeColor = null;
+state.dyeName = color.name;
+syncDyeUI();
+processHairAlpha();
+render();
+return;
+}
+applyHexColor(color.hex, color.id, color.name, false);
+pushRecentDye(color.hex);
+}
+
+// Chuyển tab Vuông SV / Vòng màu
+const btnPickerSquare = document.getElementById("btnPickerSquare");
+const btnPickerWheel = document.getElementById("btnPickerWheel");
+const dyePanelSquare = document.getElementById("dyePanelSquare");
+const dyePanelWheel = document.getElementById("dyePanelWheel");
+
+function setPickerView(mode) {
+state.pickerView = mode;
+const isSq = mode === "square";
+btnPickerSquare.classList.toggle("active", isSq);
+btnPickerSquare.setAttribute("aria-selected", String(isSq));
+btnPickerWheel.classList.toggle("active", !isSq);
+btnPickerWheel.setAttribute("aria-selected", String(!isSq));
+dyePanelSquare.classList.toggle("active", isSq);
+dyePanelWheel.classList.toggle("active", !isSq);
+renderProPickers();
+}
+btnPickerSquare.addEventListener("click", () => setPickerView("square"));
+btnPickerWheel.addEventListener("click", () => setPickerView("wheel"));
+
+// Chuyển hệ số thanh trượt HSB / RGB
+const btnChanHSB = document.getElementById("btnChanHSB");
+const btnChanRGB = document.getElementById("btnChanRGB");
+btnChanHSB.addEventListener("click", () => {
+state.channelMode = "hsb";
+btnChanHSB.classList.add("active");
+btnChanRGB.classList.remove("active");
+renderProPickers();
+});
+btnChanRGB.addEventListener("click", () => {
+state.channelMode = "rgb";
+btnChanRGB.classList.add("active");
+btnChanHSB.classList.remove("active");
+renderProPickers();
+});
+
+// Tương tác kéo trên ô SV
+let svDragging = false;
+let svRect = null;
+function updateSvFromPointer(e) {
+const rect = svRect || svCanvas.getBoundingClientRect();
+const s = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+const v = Math.min(1, Math.max(0, 1 - (e.clientY - rect.top) / rect.height));
+state.dyeHsv.s = s;
+state.dyeHsv.v = v;
+applyHsvColor(false);
+}
+svWrap.addEventListener("pointerdown", (e) => {
+e.preventDefault();
+svDragging = true;
+svRect = svCanvas.getBoundingClientRect();
+svWrap.setPointerCapture(e.pointerId);
+updateSvFromPointer(e);
+});
+svWrap.addEventListener("pointermove", (e) => {
+if (!svDragging) return;
+updateSvFromPointer(e);
+});
+function endSvDrag() {
+if (!svDragging) return;
+svDragging = false;
+svRect = null;
+pushRecentDye(state.dyeColor);
+}
+svWrap.addEventListener("pointerup", endSvDrag);
+svWrap.addEventListener("pointercancel", endSvDrag);
+
+// Tương tác kéo trên thanh Hue
+let hueDragging = false;
+let hueRect = null;
+function updateHueFromPointer(e) {
+const rect = hueRect || hueCanvas.getBoundingClientRect();
+const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+state.dyeHsv.h = ratio >= 1 ? 359.99 : ratio * 360;
+applyHsvColor(false);
+}
+hueWrap.addEventListener("pointerdown", (e) => {
+e.preventDefault();
+hueDragging = true;
+hueRect = hueCanvas.getBoundingClientRect();
+hueWrap.setPointerCapture(e.pointerId);
+updateHueFromPointer(e);
+});
+hueWrap.addEventListener("pointermove", (e) => {
+if (!hueDragging) return;
+updateHueFromPointer(e);
+});
+function endHueDrag() {
+if (!hueDragging) return;
+hueDragging = false;
+hueRect = null;
+pushRecentDye(state.dyeColor);
+}
+hueWrap.addEventListener("pointerup", endHueDrag);
+hueWrap.addEventListener("pointercancel", endHueDrag);
+
+// Tương tác kéo trên Vòng tròn màu
+let wheelDragTarget = null;
+let wheelRect = null;
+function getWheelCoords(e) {
+const rect = wheelRect || wheelCanvas.getBoundingClientRect();
+return {
+x: ((e.clientX - rect.left) / rect.width) * WHEEL_SIZE,
+y: ((e.clientY - rect.top) / rect.height) * WHEEL_SIZE
+};
+}
+function updateWheelFromPointer(e) {
+const { x, y } = getWheelCoords(e);
+if (wheelDragTarget === "ring") {
+const deg = (Math.atan2(y - WHEEL_CY, x - WHEEL_CX) * 180 / Math.PI + 360) % 360;
+state.dyeHsv.h = deg;
+applyHsvColor(false);
+} else if (wheelDragTarget === "square") {
+const s = Math.min(1, Math.max(0, (x - WHEEL_SQ_X) / WHEEL_SQ_SIZE));
+const v = Math.min(1, Math.max(0, 1 - (y - WHEEL_SQ_Y) / WHEEL_SQ_SIZE));
+state.dyeHsv.s = s;
+state.dyeHsv.v = v;
+applyHsvColor(false);
+}
+}
+wheelWrap.addEventListener("pointerdown", (e) => {
+wheelRect = wheelCanvas.getBoundingClientRect();
+const { x, y } = getWheelCoords(e);
+const inSquare =
+x >= WHEEL_SQ_X - 2 && x <= WHEEL_SQ_X + WHEEL_SQ_SIZE + 2 &&
+y >= WHEEL_SQ_Y - 2 && y <= WHEEL_SQ_Y + WHEEL_SQ_SIZE + 2;
+const dist = Math.hypot(x - WHEEL_CX, y - WHEEL_CY);
+const inRing = dist >= WHEEL_INNER_R - 5 && dist <= WHEEL_OUTER_R + 10;
+
+if (inSquare) wheelDragTarget = "square";
+else if (inRing) wheelDragTarget = "ring";
+else {
+wheelRect = null;
+return;
+}
+
+e.preventDefault();
+wheelWrap.setPointerCapture(e.pointerId);
+updateWheelFromPointer(e);
+});
+wheelWrap.addEventListener("pointermove", (e) => {
+if (!wheelDragTarget) return;
+updateWheelFromPointer(e);
+});
+function endWheelDrag() {
+if (!wheelDragTarget) return;
+wheelDragTarget = null;
+wheelRect = null;
+pushRecentDye(state.dyeColor);
+}
+wheelWrap.addEventListener("pointerup", endWheelDrag);
+wheelWrap.addEventListener("pointercancel", endWheelDrag);
+
+// Nhập HEX & Copy
+dyeHexInput.addEventListener("input", () => {
+const norm = normalizeHex(dyeHexInput.value);
+if (!norm) return;
+applyHexColor(norm, null, null, true);
+});
+dyeHexInput.addEventListener("change", () => {
+const norm = normalizeHex(dyeHexInput.value);
+if (norm) {
+dyeHexInput.value = norm.toUpperCase();
+applyHexColor(norm, null, null, true);
+pushRecentDye(norm);
+} else {
+const rgb = hsvToRgb(state.dyeHsv.h, state.dyeHsv.s, state.dyeHsv.v);
+dyeHexInput.value = rgbToHex(rgb.r, rgb.g, rgb.b).toUpperCase();
+}
+});
+
+const btnCopyHex = document.getElementById("btnCopyHex");
+btnCopyHex.addEventListener("click", async () => {
+const rgb = hsvToRgb(state.dyeHsv.h, state.dyeHsv.s, state.dyeHsv.v);
+const hex = (state.dyeColor || rgbToHex(rgb.r, rgb.g, rgb.b)).toUpperCase();
+try {
+await navigator.clipboard.writeText(hex);
+btnCopyHex.textContent = "Đã chép";
+} catch (err) {
+dyeHexInput.focus();
+dyeHexInput.select();
+btnCopyHex.textContent = "Đã chọn";
+}
+setTimeout(() => { btnCopyHex.textContent = "Chép"; }, 1200);
+});
+
+// Kéo / nhập số cho 3 kênh HSB hoặc RGB
+function handleChannelUpdate(index, rawValue, commitRecent) {
+const parsed = Number(rawValue);
+if (Number.isNaN(parsed)) return;
+if (state.channelMode === "hsb") {
+if (index === 0) state.dyeHsv.h = Math.min(360, Math.max(0, parsed));
+if (index === 1) state.dyeHsv.s = Math.min(100, Math.max(0, parsed)) / 100;
+if (index === 2) state.dyeHsv.v = Math.min(100, Math.max(0, parsed)) / 100;
+applyHsvColor(commitRecent);
+} else {
+const cur = hsvToRgb(state.dyeHsv.h, state.dyeHsv.s, state.dyeHsv.v);
+const next = {
+r: index === 0 ? Math.min(255, Math.max(0, parsed)) : cur.r,
+g: index === 1 ? Math.min(255, Math.max(0, parsed)) : cur.g,
+b: index === 2 ? Math.min(255, Math.max(0, parsed)) : cur.b
+};
+const hex = rgbToHex(next.r, next.g, next.b);
+applyHexColor(hex, null, null, true);
+if (commitRecent) pushRecentDye(hex);
+}
+}
+
+[0, 1, 2].forEach((i) => {
+chanRanges[i].addEventListener("input", () => handleChannelUpdate(i, chanRanges[i].value, false));
+chanRanges[i].addEventListener("change", () => pushRecentDye(state.dyeColor));
+chanNums[i].addEventListener("input", () => handleChannelUpdate(i, chanNums[i].value, false));
+chanNums[i].addEventListener("change", () => {
+handleChannelUpdate(i, chanNums[i].value, true);
+renderProPickers();
+});
+});
+
+// Cache kiểu tóc đã tải
+const hairCache = new Map();
+
+function selectHair(style) {
+state.selectedId = style.id;
+for (let i = 0; i < hairButtons.length; i++) {
+hairButtons[i].classList.toggle("active", hairButtons[i].dataset.id === style.id);
+}
+loadHairImage(style.src);
+if (typeof onHairStyleChangedForAi === "function") onHairStyleChangedForAi();
+}
+
+function loadHairImage(src) {
+const cached = hairCache.get(src);
+if (cached) {
+state.hairImg = cached.img;
+state.hairBaseImageData = cached.baseImageData;
+processHairAlpha();
+render();
+return;
+}
+
+const img = new Image();
+img.onload = () => {
+let baseImageData = null;
+try {
+const base = document.createElement("canvas");
+base.width = img.naturalWidth;
+base.height = img.naturalHeight;
+const bctx = base.getContext("2d", { willReadFrequently: true });
+bctx.drawImage(img, 0, 0);
+baseImageData = bctx.getImageData(0, 0, base.width, base.height);
+} catch (err) {
+baseImageData = null;
+}
+hairCache.set(src, { img, baseImageData });
+state.hairImg = img;
+state.hairBaseImageData = baseImageData;
+processHairAlpha();
+render();
+};
+img.onerror = () => {
+console.error("Không tải được ảnh tóc:", src);
+};
+img.src = src;
+}
+
+// Bảng tra cứu tính sẵn 1 lần để loại bỏ Math.pow khỏi vòng lặp pixel
+const LEVEL_LUT = new Float32Array(256);
+const SHEEN_LUT = new Float32Array(256);
+for (let i = 0; i < 256; i++) {
+const n = Math.min(1, i / 185);
+LEVEL_LUT[i] = 0.28 + Math.pow(n, 0.85) * 1.1;
+SHEEN_LUT[i] = Math.pow(n, 2.4) * 0.24;
+}
+const drLut = new Uint8Array(256);
+const dgLut = new Uint8Array(256);
+const dbLut = new Uint8Array(256);
+const alphaLut = new Float32Array(256);
+
+function applyHairPixelEffects(d, needKeyout, needDye) {
+const t = state.whiteThreshold;
+const feather = Math.max(0, t - 35);
+const strength = state.dyeStrength;
+
+if (needKeyout) {
+const span = Math.max(1, t - feather);
+for (let k = 0; k < 256; k++) {
+alphaLut[k] = k >= t ? 0 : (k > feather ? (t - k) / span : 1);
+}
+}
+
+if (needDye) {
+const target = hexToRgb(state.dyeColor);
+const invR = 255 - target.r;
+const invG = 255 - target.g;
+const invB = 255 - target.b;
+for (let k = 0; k < 256; k++) {
+const level = LEVEL_LUT[k];
+const sheen = SHEEN_LUT[k];
+drLut[k] = Math.min(255, Math.round(target.r * level + invR * sheen));
+dgLut[k] = Math.min(255, Math.round(target.g * level + invG * sheen));
+dbLut[k] = Math.min(255, Math.round(target.b * level + invB * sheen));
+}
+}
+
+for (let i = 0; i < d.length; i += 4) {
+const a = d[i + 3];
+if (a === 0) continue;
+
+const r = d[i];
+const g = d[i + 1];
+const b = d[i + 2];
+const minChannel = r < g ? (r < b ? r : b) : (g < b ? g : b);
+
+if (needKeyout) {
+if (minChannel >= t) {
+d[i + 3] = 0;
+continue;
+}
+if (minChannel > feather) {
+d[i + 3] = (a * alphaLut[minChannel] + 0.5) | 0;
+}
+}
+
+if (needDye) {
+let dyeWeight = strength;
+if (!needKeyout) {
+if (minChannel >= 245) continue;
+if (minChannel > 215) {
+dyeWeight *= (245 - minChannel) / 30;
+}
+}
+
+const lum = (r * 77 + g * 150 + b * 29) >> 8;
+d[i] = (r + (drLut[lum] - r) * dyeWeight + 0.5) | 0;
+d[i + 1] = (g + (dgLut[lum] - g) * dyeWeight + 0.5) | 0;
+d[i + 2] = (b + (dbLut[lum] - b) * dyeWeight + 0.5) | 0;
+}
+}
+}
+
+function processHairAlpha() {
+if (!state.hairImg) return;
+const w = state.hairImg.naturalWidth;
+const h = state.hairImg.naturalHeight;
+let off = state.processedHairCanvas;
+if (!off || off.width !== w || off.height !== h) {
+off = document.createElement("canvas");
+off.width = w;
+off.height = h;
+state.processedHairCanvas = off;
+state.processedHairCtx = off.getContext("2d", { willReadFrequently: true });
+}
+const octx = state.processedHairCtx;
+
+const needKeyout = state.blendMode === "white-keyout";
+const needDye = Boolean(state.dyeColor) && state.dyeStrength > 0;
+
+if (!state.hairBaseImageData) {
+octx.clearRect(0, 0, w, h);
+octx.drawImage(state.hairImg, 0, 0);
+if (needKeyout || needDye) {
+try {
+const imgData = octx.getImageData(0, 0, w, h);
+applyHairPixelEffects(imgData.data, needKeyout, needDye);
+octx.putImageData(imgData, 0, 0);
+} catch (err) {
+console.warn("Chuyển sang chế độ multiply an toàn:", err);
+}
+}
+return;
+}
+
+if (!needKeyout && !needDye) {
+octx.putImageData(state.hairBaseImageData, 0, 0);
+return;
+}
+
+if (!state.hairWorkImageData || state.hairWorkImageData.width !== w || state.hairWorkImageData.height !== h) {
+state.hairWorkImageData = new ImageData(w, h);
+}
+state.hairWorkImageData.data.set(state.hairBaseImageData.data);
+applyHairPixelEffects(state.hairWorkImageData.data, needKeyout, needDye);
+octx.putImageData(state.hairWorkImageData, 0, 0);
+}
+
+// ==================== CAMERA & AI FACE MESH ====================
+let stream = null;
+let rafId = null;
+let isSendingFrame = false;
+let lastVideoTime = -1;
+let lastFaceStatusText = "";
+
+function setFaceStatus(html) {
+if (html === lastFaceStatusText) return;
+lastFaceStatusText = html;
+faceStatus.innerHTML = html;
+}
+
+function setAutoTrackLabel() {
+const btn = document.getElementById("btnAutoTrack");
+const label = btn.querySelector(".btn-label");
+const text = state.autoTrack ? "Theo dõi mặt: Bật" : "Theo dõi mặt: Tắt";
+if (label) label.textContent = text;
+else btn.textContent = text;
+btn.classList.toggle("active", state.autoTrack);
+}
+
+function setHairRemovalLabel() {
+const btn = document.getElementById("btnHairRemoval");
+const label = btn.querySelector(".btn-label");
+const text = state.hairRemoval ? "Che tóc thật: Bật" : "Che tóc thật: Tắt";
+if (label) label.textContent = text;
+else btn.textContent = text;
+btn.classList.toggle("active", state.hairRemoval);
+}
+
+const valScaleEl = document.getElementById("valScale");
+const valScaleXEl = document.getElementById("valScaleX");
+const valScaleYEl = document.getElementById("valScaleY");
+const valRotateEl = document.getElementById("valRotate");
+const valOpacityEl = document.getElementById("valOpacity");
+
+let lastSliderCache = { s: "", sx: "", sy: "", r: "", o: "" };
+function syncSliders() {
+const s = String(Math.round(state.scale * 100));
+const sx = String(Math.round(state.scaleX * 100));
+const sy = String(Math.round(state.scaleY * 100));
+const r = String(state.rotate);
+const o = String(Math.round(state.opacity * 100));
+
+if (lastSliderCache.s !== s) {
+lastSliderCache.s = s;
+ctrlScale.value = s;
+valScaleEl.textContent = s + "%";
+}
+if (lastSliderCache.sx !== sx) {
+lastSliderCache.sx = sx;
+ctrlScaleX.value = sx;
+valScaleXEl.textContent = sx + "%";
+}
+if (lastSliderCache.sy !== sy) {
+lastSliderCache.sy = sy;
+ctrlScaleY.value = sy;
+valScaleYEl.textContent = sy + "%";
+}
+if (lastSliderCache.r !== r) {
+lastSliderCache.r = r;
+ctrlRotate.value = r;
+valRotateEl.textContent = r + "°";
+}
+if (lastSliderCache.o !== o) {
+lastSliderCache.o = o;
+ctrlOpacity.value = o;
+valOpacityEl.textContent = o + "%";
+}
+}
+
+function syncFilterSliders() {
+const fY = Math.round(state.filterOffsetY * 100);
+const fX = Math.round(state.filterOffsetX * 100);
+const fS = Math.round(state.filterScaleMul * 100);
+const fSX = Math.round(state.filterScaleX * 100);
+const fSY = Math.round(state.filterScaleY * 100);
+const fR = Math.round(state.filterRotate);
+
+ctrlFilterY.value = fY;
+ctrlFilterX.value = fX;
+ctrlFilterScale.value = fS;
+ctrlFilterScaleX.value = fSX;
+ctrlFilterScaleY.value = fSY;
+ctrlFilterRotate.value = fR;
+
+document.getElementById("valFilterY").textContent = (fY > 0 ? "+" : "") + fY + "%";
+document.getElementById("valFilterX").textContent = (fX > 0 ? "+" : "") + fX + "%";
+document.getElementById("valFilterScale").textContent = fS + "%";
+document.getElementById("valFilterScaleX").textContent = fSX + "%";
+document.getElementById("valFilterScaleY").textContent = fSY + "%";
+document.getElementById("valFilterRotate").textContent = (fR > 0 ? "+" : "") + fR + "°";
+}
+
+function applyFaceMeshTracking() {
+if (!state.autoTrack || !state.faceMeshLandmarks) {
+if (state.cameraActive) {
+setFaceStatus(state.faceMeshLandmarks
+? "Đã nhận diện khuôn mặt — tóc hiện theo mặt"
+: "Đang quét khuôn mặt… nhìn vào camera");
+}
+return;
+}
+
+const pts = state.faceMeshLandmarks;
+const foreheadTop = pts[10];
+const leftTemple = pts[234];
+const rightTemple = pts[454];
+
+if (!foreheadTop || !leftTemple || !rightTemple) return;
+
+const faceWidth = Math.hypot(
+rightTemple.x - leftTemple.x,
+rightTemple.y - leftTemple.y
+);
+const angleRad = Math.atan2(
+rightTemple.y - leftTemple.y,
+rightTemple.x - leftTemple.x
+);
+
+const baseX = (leftTemple.x + rightTemple.x) / 2;
+const baseY = foreheadTop.y + faceWidth * 0.02;
+const cosA = Math.cos(angleRad);
+const sinA = Math.sin(angleRad);
+const dx = state.filterOffsetX * faceWidth;
+const dy = state.filterOffsetY * faceWidth;
+const finalCx = baseX + dx * cosA - dy * sinA;
+const finalCy = baseY + dx * sinA + dy * cosA;
+
+state.x = Math.min(0.98, Math.max(0.02, state.flip ? 1 - finalCx : finalCx));
+state.y = Math.min(0.98, Math.max(0.02, finalCy));
+
+let s = ((faceWidth * 1.48) / 0.62) * state.filterScaleMul;
+state.scale = Math.min(2.4, Math.max(0.3, s));
+state.scaleX = state.filterScaleX;
+state.scaleY = state.filterScaleY;
+
+state.rotate = Math.round((((angleRad * 180) / Math.PI) + state.filterRotate) * (state.flip ? -1 : 1));
+
+syncSliders();
+setFaceStatus("Đã nhận diện khuôn mặt — tóc hiện theo mặt");
+}
+
+async function startCamera() {
+try {
+try {
+stream = await navigator.mediaDevices.getUserMedia({
+video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+audio: false
+});
+} catch (err) {
+stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+}
+} catch (err) {
+alert("Không thể mở camera: " + err.message);
+return;
+}
+
+video.srcObject = stream;
+
+await new Promise((resolve) => {
+if (video.readyState >= 1) return resolve();
+video.onloadedmetadata = resolve;
+});
+
+try {
+await video.play();
+} catch (err) {
+console.warn("Không thể tự động play video:", err);
+}
+
+canvas.width = video.videoWidth || 1280;
+canvas.height = video.videoHeight || 720;
+
+video.style.display = "block";
+placeholder.style.display = "none";
+canvas.style.display = "block";
+
+// Trở về khung gương trực tiếp khi bật camera để không bị ảnh AI che
+if (typeof setAiViewMode === "function") setAiViewMode("canvas");
+
+try {
+await initFaceMesh();
+} catch (err) {
+console.warn("Face Mesh không tải được:", err);
+alert("Tải thư viện nhận diện mặt thất bại. Camera vẫn bật nhưng tóc sẽ không tự động căn theo mặt.");
+}
+
+lastVideoTime = -1;
+state.cameraActive = true;
+state.needsRender = true;
+setFaceStatus("Camera đang chạy — đang nhận diện khuôn mặt");
+
+const btnCamera = document.getElementById("btnCamera");
+btnCamera.innerHTML = `
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+Tắt camera
+`;
+btnCamera.classList.add("active");
+
+animate();
+}
+
+async function initFaceMesh() {
+if (typeof FaceMesh === "undefined") {
+throw new Error("Thư viện Face Mesh chưa sẵn sàng");
+}
+
+const mesh = new FaceMesh({
+locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@latest/${file}`
+});
+mesh.setOptions({
+maxNumFaces: 1,
+refineLandmarks: false,
+minDetectionConfidence: 0.5,
+minTrackingConfidence: 0.5
+});
+mesh.onResults((results) => {
+state.faceMeshLandmarks =
+results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0
+? results.multiFaceLandmarks[0]
+: null;
+if (state.cameraActive) {
+applyFaceMeshTracking();
+state.needsRender = true;
+}
+});
+state.faceMesh = mesh;
+}
+
+function stopCamera() {
+cancelAnimationFrame(rafId);
+rafId = null;
+isSendingFrame = false;
+lastVideoTime = -1;
+if (state.faceMesh) {
+try { state.faceMesh.close(); } catch (e) {}
+state.faceMesh = null;
+}
+state.faceMeshLandmarks = null;
+if (stream) {
+stream.getTracks().forEach((track) => track.stop());
+stream = null;
+}
+video.srcObject = null;
+video.style.display = "none";
+state.cameraActive = false;
+
+const btnCamera = document.getElementById("btnCamera");
+btnCamera.innerHTML = `
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
+Bật camera
+`;
+btnCamera.classList.remove("active");
+
+if (state.userImg) {
+canvas.width = state.userImg.naturalWidth;
+canvas.height = state.userImg.naturalHeight;
+setFaceStatus(`Đã nạp ảnh (<strong>${state.userImg.naturalWidth} × ${state.userImg.naturalHeight}px</strong>) — kéo tóc hoặc dùng thanh chỉnh để căn vừa đầu`);
+} else {
+placeholder.style.display = "block";
+canvas.style.display = "none";
+setFaceStatus("Chưa có ảnh — chọn ảnh chân dung hoặc bật camera để bắt đầu");
+}
+render();
+}
+
+function animate() {
+if (!state.cameraActive) return;
+const hasNewFrame = video.readyState >= 2 && video.currentTime !== lastVideoTime;
+if (hasNewFrame) {
+lastVideoTime = video.currentTime;
+if (state.faceMesh && !isSendingFrame) {
+isSendingFrame = true;
+state.faceMesh.send({ image: video })
+.catch(() => {})
+.finally(() => { isSendingFrame = false; });
+}
+applyFaceMeshTracking();
+state.needsRender = false;
+render();
+} else if (state.needsRender) {
+state.needsRender = false;
+render();
+}
+rafId = requestAnimationFrame(animate);
+}
+// ================================================================
+
+uploadLabel.addEventListener("click", () => {
+fileInput.value = "";
+});
+
+fileInput.addEventListener("change", (e) => {
+const file = e.target.files && e.target.files[0];
+if (!file) return;
+
+if (state.cameraActive) {
+stopCamera();
+}
+
+const reader = new FileReader();
+reader.onload = (ev) => {
+const img = new Image();
+img.onload = () => {
+state.userImg = img;
+canvas.width = img.naturalWidth;
+canvas.height = img.naturalHeight;
+placeholder.style.display = "none";
+canvas.style.display = "block";
+setFaceStatus(`Đã nạp ảnh (<strong>${img.naturalWidth} × ${img.naturalHeight}px</strong>) — kéo tóc hoặc dùng thanh chỉnh để căn vừa đầu`);
+if (typeof resetAiResultsForNewPhoto === "function") resetAiResultsForNewPhoto(ev.target.result);
+render();
+};
+img.src = ev.target.result;
+};
+reader.readAsDataURL(file);
+});
+
+function render() {
+if (!state.cameraActive && !state.userImg) return;
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+if (state.cameraActive && video.readyState >= 2) {
+ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+} else if (state.userImg) {
+ctx.drawImage(state.userImg, 0, 0, canvas.width, canvas.height);
+}
+
+if (state.hairRemoval && state.faceMeshLandmarks) {
+const pts = state.faceMeshLandmarks;
+const foreheadTop = pts[10];
+const leftTemple = pts[234];
+const rightTemple = pts[454];
+
+if (foreheadTop && leftTemple && rightTemple) {
+const w = canvas.width;
+const h = canvas.height;
+const lx = leftTemple.x * w;
+const ly = leftTemple.y * h;
+const rx = rightTemple.x * w;
+const ry = rightTemple.y * h;
+const fy = foreheadTop.y * h;
+const faceHeight = Math.abs(fy - Math.max(ly, ry)) || 100;
+
+ctx.save();
+ctx.fillStyle = "rgba(234, 195, 173, 0.75)";
+ctx.beginPath();
+ctx.moveTo(lx, ly);
+ctx.lineTo((lx + rx) / 2, Math.max(0, fy - faceHeight * 0.30));
+ctx.lineTo(rx, ry);
+ctx.lineTo(rx, Math.min(h, ry + faceHeight * 0.25));
+ctx.lineTo(lx, Math.min(h, ly + faceHeight * 0.25));
+ctx.closePath();
+ctx.fill();
+ctx.restore();
+}
+}
+
+if (state.processedHairCanvas) {
+const baseWidth = canvas.width * 0.62 * state.scale;
+const aspect = state.processedHairCanvas.height / state.processedHairCanvas.width;
+const drawW = baseWidth * state.scaleX;
+const drawH = baseWidth * aspect * state.scaleY;
+
+ctx.save();
+ctx.globalAlpha = state.opacity;
+if (state.blendMode === "multiply") {
+ctx.globalCompositeOperation = "multiply";
+}
+ctx.translate(state.x * canvas.width, state.y * canvas.height);
+ctx.rotate((state.rotate * Math.PI) / 180);
+if (state.flip) ctx.scale(-1, 1);
+ctx.drawImage(state.processedHairCanvas, -drawW / 2, -drawH / 2, drawW, drawH);
+ctx.restore();
+}
+}
+
+let canvasRect = null;
+function getPointerPos(e) {
+const rect = canvasRect || canvas.getBoundingClientRect();
+return {
+x: (e.clientX - rect.left) / rect.width,
+y: (e.clientY - rect.top) / rect.height
+};
+}
+
+canvas.addEventListener("pointerdown", (e) => {
+if (!state.userImg && !state.cameraActive) return;
+state.dragging = true;
+canvasRect = canvas.getBoundingClientRect();
+canvas.setPointerCapture(e.pointerId);
+const pos = getPointerPos(e);
+state.lastX = pos.x;
+state.lastY = pos.y;
+});
+
+canvas.addEventListener("pointermove", (e) => {
+if (!state.dragging) return;
+const pos = getPointerPos(e);
+const dxScreen = pos.x - state.lastX;
+const dyScreen = pos.y - state.lastY;
+
+if (state.cameraActive && state.autoTrack && state.faceMeshLandmarks) {
+const pts = state.faceMeshLandmarks;
+const leftTemple = pts[234];
+const rightTemple = pts[454];
+if (leftTemple && rightTemple) {
+const fw = Math.hypot(rightTemple.x - leftTemple.x, rightTemple.y - leftTemple.y) || 0.3;
+const angleRad = Math.atan2(rightTemple.y - leftTemple.y, rightTemple.x - leftTemple.x);
+const cosA = Math.cos(angleRad);
+const sinA = Math.sin(angleRad);
+const effectiveDx = state.flip ? -dxScreen : dxScreen;
+const localDx = effectiveDx * cosA + dyScreen * sinA;
+const localDy = -effectiveDx * sinA + dyScreen * cosA;
+state.filterOffsetX = Math.min(0.4, Math.max(-0.4, state.filterOffsetX + localDx / fw));
+state.filterOffsetY = Math.min(0.6, Math.max(-0.6, state.filterOffsetY + localDy / fw));
+syncFilterSliders();
+applyFaceMeshTracking();
+}
+} else {
+state.x += dxScreen;
+state.y += dyScreen;
+}
+
+state.lastX = pos.x;
+state.lastY = pos.y;
+render();
+});
+
+function endCanvasDrag() {
+state.dragging = false;
+canvasRect = null;
+}
+canvas.addEventListener("pointerup", endCanvasDrag);
+canvas.addEventListener("pointercancel", endCanvasDrag);
+
+const ctrlDyeStrength = document.getElementById("ctrlDyeStrength");
+ctrlDyeStrength.addEventListener("input", () => {
+state.dyeStrength = Number(ctrlDyeStrength.value) / 100;
+valDyeStrengthEl.textContent = ctrlDyeStrength.value + "%";
+if (state.dyeColor) {
+scheduleDyeUpdate();
+}
+});
+
+document.getElementById("btnDyeReset").addEventListener("click", () => {
+selectDye(DYE_COLORS[0]);
+});
+
+const ctrlFilterY = document.getElementById("ctrlFilterY");
+const ctrlFilterX = document.getElementById("ctrlFilterX");
+const ctrlFilterScale = document.getElementById("ctrlFilterScale");
+const ctrlFilterScaleX = document.getElementById("ctrlFilterScaleX");
+const ctrlFilterScaleY = document.getElementById("ctrlFilterScaleY");
+const ctrlFilterRotate = document.getElementById("ctrlFilterRotate");
+
+ctrlFilterY.addEventListener("input", () => {
+state.filterOffsetY = Number(ctrlFilterY.value) / 100;
+syncFilterSliders();
+if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
+render();
+});
+ctrlFilterX.addEventListener("input", () => {
+state.filterOffsetX = Number(ctrlFilterX.value) / 100;
+syncFilterSliders();
+if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
+render();
+});
+ctrlFilterScale.addEventListener("input", () => {
+state.filterScaleMul = Number(ctrlFilterScale.value) / 100;
+syncFilterSliders();
+if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
+render();
+});
+ctrlFilterScaleX.addEventListener("input", () => {
+state.filterScaleX = Number(ctrlFilterScaleX.value) / 100;
+syncFilterSliders();
+if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
+render();
+});
+ctrlFilterScaleY.addEventListener("input", () => {
+state.filterScaleY = Number(ctrlFilterScaleY.value) / 100;
+syncFilterSliders();
+if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
+render();
+});
+ctrlFilterRotate.addEventListener("input", () => {
+state.filterRotate = Number(ctrlFilterRotate.value);
+syncFilterSliders();
+if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
+render();
+});
+
+document.getElementById("btnFilterReset").addEventListener("click", () => {
+state.filterOffsetX = 0;
+state.filterOffsetY = 0;
+state.filterScaleMul = 1.0;
+state.filterScaleX = 1.0;
+state.filterScaleY = 1.0;
+state.filterRotate = 0;
+syncFilterSliders();
+if (state.cameraActive && state.autoTrack) applyFaceMeshTracking();
+render();
+});
+
+const ctrlScale = document.getElementById("ctrlScale");
+const ctrlScaleX = document.getElementById("ctrlScaleX");
+const ctrlScaleY = document.getElementById("ctrlScaleY");
+const ctrlRotate = document.getElementById("ctrlRotate");
+const ctrlOpacity = document.getElementById("ctrlOpacity");
+const ctrlThreshold = document.getElementById("ctrlThreshold");
+
+canvas.addEventListener("wheel", (e) => {
+if (!state.userImg && !state.cameraActive) return;
+e.preventDefault();
+const delta = e.deltaY < 0 ? 5 : -5;
+if (state.cameraActive && state.autoTrack) {
+const next = Math.min(160, Math.max(50, Math.round(state.filterScaleMul * 100) + delta));
+state.filterScaleMul = next / 100;
+syncFilterSliders();
+applyFaceMeshTracking();
+} else {
+const next = Math.min(240, Math.max(30, Number(ctrlScale.value) + delta));
+ctrlScale.value = next;
+state.scale = next / 100;
+lastSliderCache.s = String(next);
+valScaleEl.textContent = next + "%";
+}
+render();
+}, { passive: false });
+
+ctrlScale.addEventListener("input", () => {
+if (state.cameraActive && state.autoTrack && state.faceMeshLandmarks) {
+const leftTemple = state.faceMeshLandmarks[234];
+const rightTemple = state.faceMeshLandmarks[454];
+if (leftTemple && rightTemple) {
+const fw = Math.hypot(rightTemple.x - leftTemple.x, rightTemple.y - leftTemple.y) || 0.3;
+const baseScale = (fw * 1.48) / 0.62;
+state.filterScaleMul = Math.min(1.6, Math.max(0.5, (ctrlScale.value / 100) / baseScale));
+syncFilterSliders();
+applyFaceMeshTracking();
+render();
+return;
+}
+}
+state.scale = ctrlScale.value / 100;
+lastSliderCache.s = ctrlScale.value;
+valScaleEl.textContent = ctrlScale.value + "%";
+render();
+});
+ctrlScaleX.addEventListener("input", () => {
+if (state.cameraActive && state.autoTrack) {
+state.filterScaleX = ctrlScaleX.value / 100;
+syncFilterSliders();
+applyFaceMeshTracking();
+render();
+return;
+}
+state.scaleX = ctrlScaleX.value / 100;
+lastSliderCache.sx = ctrlScaleX.value;
+valScaleXEl.textContent = ctrlScaleX.value + "%";
+render();
+});
+ctrlScaleY.addEventListener("input", () => {
+if (state.cameraActive && state.autoTrack) {
+state.filterScaleY = ctrlScaleY.value / 100;
+syncFilterSliders();
+applyFaceMeshTracking();
+render();
+return;
+}
+state.scaleY = ctrlScaleY.value / 100;
+lastSliderCache.sy = ctrlScaleY.value;
+valScaleYEl.textContent = ctrlScaleY.value + "%";
+render();
+});
+ctrlRotate.addEventListener("input", () => {
+if (state.cameraActive && state.autoTrack && state.faceMeshLandmarks) {
+const leftTemple = state.faceMeshLandmarks[234];
+const rightTemple = state.faceMeshLandmarks[454];
+if (leftTemple && rightTemple) {
+const baseAngleDeg = (Math.atan2(rightTemple.y - leftTemple.y, rightTemple.x - leftTemple.x) * 180) / Math.PI;
+state.filterRotate = Math.min(30, Math.max(-30, Math.round(Number(ctrlRotate.value) * (state.flip ? -1 : 1) - baseAngleDeg)));
+syncFilterSliders();
+applyFaceMeshTracking();
+render();
+return;
+}
+}
+state.rotate = Number(ctrlRotate.value);
+lastSliderCache.r = ctrlRotate.value;
+valRotateEl.textContent = ctrlRotate.value + "°";
+render();
+});
+ctrlOpacity.addEventListener("input", () => {
+state.opacity = ctrlOpacity.value / 100;
+lastSliderCache.o = ctrlOpacity.value;
+valOpacityEl.textContent = ctrlOpacity.value + "%";
+render();
+});
+let thresholdPending = false;
+ctrlThreshold.addEventListener("input", () => {
+state.whiteThreshold = Number(ctrlThreshold.value);
+document.getElementById("valThreshold").textContent = ctrlThreshold.value;
+if (thresholdPending) return;
+thresholdPending = true;
+requestAnimationFrame(() => {
+thresholdPending = false;
+processHairAlpha();
+render();
+});
+});
+
+const step = 0.005;
+const filterStep = 0.02;
+document.getElementById("nudgeUp").addEventListener("click", () => {
+if (state.cameraActive && state.autoTrack) {
+state.filterOffsetY = Math.max(-0.6, state.filterOffsetY - filterStep);
+syncFilterSliders();
+applyFaceMeshTracking();
+} else {
+state.y -= step;
+}
+render();
+});
+document.getElementById("nudgeDown").addEventListener("click", () => {
+if (state.cameraActive && state.autoTrack) {
+state.filterOffsetY = Math.min(0.6, state.filterOffsetY + filterStep);
+syncFilterSliders();
+applyFaceMeshTracking();
+} else {
+state.y += step;
+}
+render();
+});
+document.getElementById("nudgeLeft").addEventListener("click", () => {
+if (state.cameraActive && state.autoTrack) {
+const delta = state.flip ? filterStep : -filterStep;
+state.filterOffsetX = Math.min(0.4, Math.max(-0.4, state.filterOffsetX + delta));
+syncFilterSliders();
+applyFaceMeshTracking();
+} else {
+state.x -= step;
+}
+render();
+});
+document.getElementById("nudgeRight").addEventListener("click", () => {
+if (state.cameraActive && state.autoTrack) {
+const delta = state.flip ? -filterStep : filterStep;
+state.filterOffsetX = Math.min(0.4, Math.max(-0.4, state.filterOffsetX + delta));
+syncFilterSliders();
+applyFaceMeshTracking();
+} else {
+state.x += step;
+}
+render();
+});
+
+document.getElementById("btnFlip").addEventListener("click", () => {
+state.flip = !state.flip;
+render();
+});
+
+document.getElementById("btnCenter").addEventListener("click", () => {
+if (state.cameraActive && state.autoTrack) {
+state.filterOffsetX = 0;
+syncFilterSliders();
+applyFaceMeshTracking();
+} else {
+state.x = 0.5;
+}
+render();
+});
+
+const btnBlend = document.getElementById("btnBlend");
+btnBlend.addEventListener("click", () => {
+state.blendMode = state.blendMode === "white-keyout" ? "multiply" : "white-keyout";
+btnBlend.textContent = state.blendMode === "white-keyout"
+? "Hòa trộn: Khử nền trắng"
+: "Hòa trộn: Multiply";
+processHairAlpha();
+render();
+});
+
+document.getElementById("btnReset").addEventListener("click", () => {
+state.x = 0.5;
+state.y = 0.28;
+state.scale = 1.0;
+state.scaleX = 1.0;
+state.scaleY = 1.0;
+state.rotate = 0;
+state.opacity = 1.0;
+state.flip = false;
+syncSliders();
+render();
+});
+
+document.getElementById("btnDownload").addEventListener("click", () => {
+if (!state.userImg && !state.cameraActive) return;
+const dyeSuffix = state.dyeId && state.dyeId !== "natural"
+? `-${state.dyeId === "custom" ? state.dyeColor.replace("#", "") : state.dyeId}`
+: "";
+const link = document.createElement("a");
+link.download = `atelier-hair-${state.selectedId}${dyeSuffix}.png`;
+link.href = canvas.toDataURL("image/png");
+link.click();
+});
+
+document.getElementById("btnCamera").addEventListener("click", async () => {
+if (state.cameraActive) {
+stopCamera();
+return;
+}
+await startCamera();
+});
+
+document.getElementById("btnAutoTrack").addEventListener("click", () => {
+state.autoTrack = !state.autoTrack;
+setAutoTrackLabel();
+});
+
+document.getElementById("btnHairRemoval").addEventListener("click", () => {
+state.hairRemoval = !state.hairRemoval;
+setHairRemovalLabel();
+render();
+});
+
+// ==================== TÍNH NĂNG GHÉP TÓC BẰNG AI ====================
+const stageWrap = document.getElementById("stageWrap");
+const stageViewBar = document.getElementById("stageViewBar");
+const stageViewNote = document.getElementById("stageViewNote");
+const btnViewCanvas = document.getElementById("btnViewCanvas");
+const btnViewAi = document.getElementById("btnViewAi");
+const btnViewCompare = document.getElementById("btnViewCompare");
+
+const aiResultLayer = document.getElementById("aiResultLayer");
+const aiResultImg = document.getElementById("aiResultImg");
+const aiCompareWrap = document.getElementById("aiCompareWrap");
+const aiCompareAfterImg = document.getElementById("aiCompareAfterImg");
+const aiCompareBeforeImg = document.getElementById("aiCompareBeforeImg");
+const aiCompareRange = document.getElementById("aiCompareRange");
+
+const aiStyleName = document.getElementById("aiStyleName");
+const aiCacheBadge = document.getElementById("aiCacheBadge");
+const aiDyeToggle = document.getElementById("aiDyeToggle");
+const aiDyeToggleNote = document.getElementById("aiDyeToggleNote");
+const btnAiGenerate = document.getElementById("btnAiGenerate");
+const btnAiGenerateText = document.getElementById("btnAiGenerateText");
+const btnAiCancel = document.getElementById("btnAiCancel");
+const btnAiDownload = document.getElementById("btnAiDownload");
+const btnAiClose = document.getElementById("btnAiClose");
+const aiStatus = document.getElementById("aiStatus");
+const aiPromptPreview = document.getElementById("aiPromptPreview");
+const btnAiCopyPrompt = document.getElementById("btnAiCopyPrompt");
+const aiSettingsDetails = document.getElementById("aiSettingsDetails");
+const aiEndpointInput = document.getElementById("aiEndpointInput");
+const aiCfModelSelect = document.getElementById("aiCfModelSelect");
+
+function getCurrentStyleObj() {
+return HAIRSTYLES.find((s) => s.id === state.selectedId) || HAIRSTYLES[0];
+}
+
+function getAiDyeKey() {
+return (aiDyeToggle.checked && state.dyeColor) ? state.dyeColor.toLowerCase() : "natural";
+}
+
+function getAiCacheKey(styleId = state.selectedId) {
+return `${styleId}|${getAiDyeKey()}`;
+}
+
+function getFinalAiPrompt(styleId = state.selectedId) {
+const basePrompt = AI_HAIR_PROMPTS[styleId] || "";
+if (aiDyeToggle.checked && state.dyeColor) {
+return `${basePrompt}
+
+HAIR COLOR OVERRIDE:
+Instead of natural black hair, render the hairstyle in realistic ${state.dyeName} hair color matching hex ${state.dyeColor.toUpperCase()}, keeping natural roots, subtle strand variation, highlights, and shadows consistent with the original portrait's lighting.`;
+}
+return basePrompt;
+}
+
+function normalizeProxyEndpoint(raw) {
+const trimmed = (raw || "").trim();
+if (!trimmed) return "";
+try {
+const parsed = new URL(trimmed);
+if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+return trimmed;
+}
+if (parsed.pathname === "/" || parsed.pathname === "") {
+parsed.pathname = "/api/hair-tryon";
+return parsed.toString();
+}
+return parsed.toString();
+} catch (err) {
+return trimmed;
+}
+}
+
+function isValidHttpUrl(raw) {
+try {
+const parsed = new URL(raw);
+return parsed.protocol === "https:" || parsed.protocol === "http:";
+} catch (err) {
+return false;
+}
+}
+
+function setAiStatus(message, tone = "neutral") {
+aiStatus.className = "ai-status" + (tone !== "neutral" ? ` ${tone}` : "");
+aiStatus.textContent = message;
+}
+
+function loadAiConfig() {
+aiEndpointInput.value = DEFAULT_AI_ENDPOINT;
+try {
+const raw = localStorage.getItem(AI_CONFIG_KEY);
+if (raw) {
+const cfg = JSON.parse(raw);
+if (typeof cfg.endpoint === "string" && cfg.endpoint.trim()) {
+aiEndpointInput.value = cfg.endpoint.trim();
+}
+if (typeof cfg.cfModel === "string") {
+aiCfModelSelect.value = cfg.cfModel;
+}
+}
+} catch (e) {}
+
+// Xóa khóa Gemini tạm cũ nếu trình duyệt từng lưu trước đó
+try {
+sessionStorage.removeItem("atelier-hair-ai-session-key");
+} catch (e) {}
+}
+
+function saveAiConfig() {
+const normalized = normalizeProxyEndpoint(aiEndpointInput.value);
+if (normalized && isValidHttpUrl(normalized)) {
+aiEndpointInput.value = normalized;
+}
+try {
+localStorage.setItem(AI_CONFIG_KEY, JSON.stringify({
+endpoint: aiEndpointInput.value.trim(),
+cfModel: aiCfModelSelect.value
+}));
+} catch (e) {}
+}
+
+function layoutAiCompareWrap() {
+if (state.aiViewMode !== "compare" || !state.userImg) return;
+const wrapW = stageWrap.clientWidth || 1;
+const wrapH = stageWrap.clientHeight || 1;
+const imgW = state.userImg.naturalWidth || 1;
+const imgH = state.userImg.naturalHeight || 1;
+const scale = Math.min(wrapW / imgW, wrapH / imgH);
+aiCompareWrap.style.width = `${Math.max(1, Math.floor(imgW * scale))}px`;
+aiCompareWrap.style.height = `${Math.max(1, Math.floor(imgH * scale))}px`;
+}
+
+function setAiViewMode(mode) {
+const cached = state.aiResultsByStyle.get(getAiCacheKey());
+const effectiveMode = (mode === "canvas" || !cached) ? "canvas" : mode;
+state.aiViewMode = effectiveMode;
+
+const showBar = Boolean(cached);
+stageViewBar.classList.toggle("visible", showBar);
+stageViewNote.textContent = cached ? `${cached.styleName} · ${cached.dyeLabel}` : "";
+
+const isCanvas = effectiveMode === "canvas";
+const isAi = effectiveMode === "ai";
+const isCompare = effectiveMode === "compare";
+
+btnViewCanvas.classList.toggle("active", isCanvas);
+btnViewCanvas.setAttribute("aria-selected", String(isCanvas));
+btnViewAi.classList.toggle("active", isAi);
+btnViewAi.setAttribute("aria-selected", String(isAi));
+btnViewCompare.classList.toggle("active", isCompare);
+btnViewCompare.setAttribute("aria-selected", String(isCompare));
+
+aiResultLayer.classList.toggle("visible", !isCanvas);
+aiResultImg.style.display = isAi ? "block" : "none";
+aiCompareWrap.classList.toggle("visible", isCompare);
+
+if (cached && !isCanvas) {
+aiResultImg.src = cached.dataUrl;
+aiCompareAfterImg.src = cached.dataUrl;
+aiCompareBeforeImg.src = state.aiOriginalPreviewUrl || "";
+aiCompareWrap.style.setProperty("--split", `${aiCompareRange.value}%`);
+if (isCompare) {
+requestAnimationFrame(layoutAiCompareWrap);
+}
+}
+
+btnAiDownload.classList.toggle("ai-hidden", !cached);
+btnAiClose.classList.toggle("ai-hidden", isCanvas);
+}
+
+function syncAiCardState() {
+const style = getCurrentStyleObj();
+aiStyleName.textContent = `${style.name} — ${style.desc}`;
+aiPromptPreview.textContent = getFinalAiPrompt(style.id);
+
+if (aiDyeToggle.checked && state.dyeColor) {
+aiDyeToggleNote.textContent = `Đang thêm màu: ${state.dyeName} (${state.dyeColor.toUpperCase()})`;
+} else if (aiDyeToggle.checked) {
+aiDyeToggleNote.textContent = "Đang ở Đen gốc — prompt giữ nguyên màu tóc đen tự nhiên";
+} else {
+aiDyeToggleNote.textContent = "Tắt: giữ nguyên 100% prompt gốc (tóc đen tự nhiên)";
+}
+
+const cached = state.aiResultsByStyle.get(getAiCacheKey());
+aiCacheBadge.textContent = cached ? "Đã có bản AI" : "8 prompt";
+
+if (!state.aiGenerating) {
+btnAiGenerateText.textContent = cached ? "Tạo lại bằng AI" : "Ghép tóc bằng AI";
+}
+
+btnAiDownload.classList.toggle("ai-hidden", !cached);
+stageViewBar.classList.toggle("visible", Boolean(cached));
+if (cached) {
+stageViewNote.textContent = `${cached.styleName} · ${cached.dyeLabel}`;
+}
+}
+
+function onHairStyleChangedForAi() {
+const cached = state.aiResultsByStyle.get(getAiCacheKey());
+if (state.aiViewMode !== "canvas") {
+setAiViewMode(cached ? state.aiViewMode : "canvas");
+}
+syncAiCardState();
+if (cached) {
+setAiStatus(`Đang có sẵn bản AI cho kiểu ${cached.styleName}. Bấm "Kết quả AI" hoặc "So sánh" để xem lại.`, "ok");
+}
+}
+
+function resetAiResultsForNewPhoto(originalDataUrl) {
+if (state.aiAbortController) {
+state.aiAbortController.abort();
+state.aiAbortController = null;
+}
+state.aiResultsByStyle.clear();
+state.aiOriginalPreviewUrl = originalDataUrl || null;
+aiCompareRange.value = "50";
+setAiViewMode("canvas");
+syncAiCardState();
+setAiStatus("Đã nhận ảnh chân dung mới. Chọn 1 trong 8 kiểu tóc rồi bấm Ghép tóc bằng AI.");
+}
+
+// Thu nhỏ ảnh gốc trước khi gửi AI (giữ nguyên tỉ lệ, không lấy lớp tóc 2D dán chồng)
+function preparePortraitForAi(img, maxDim = 1280) {
+const nw = img.naturalWidth;
+const nh = img.naturalHeight;
+let w = nw;
+let h = nh;
+const largest = Math.max(nw, nh);
+if (largest > maxDim) {
+const ratio = maxDim / largest;
+w = Math.round(nw * ratio);
+h = Math.round(nh * ratio);
+}
+const off = document.createElement("canvas");
+off.width = w;
+off.height = h;
+const octx = off.getContext("2d");
+octx.drawImage(img, 0, 0, w, h);
+const dataUrl = off.toDataURL("image/jpeg", 0.9);
+return {
+mimeType: "image/jpeg",
+base64: dataUrl.split(",")[1]
+};
+}
+
+function isValidImageDataUrl(url) {
+return typeof url === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(url);
+}
+
+async function requestAiViaProxy(payload, endpoint, signal) {
+let res;
+try {
+res = await fetch(endpoint, {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify(payload),
+signal
+});
+} catch (err) {
+if (err && err.name === "AbortError") throw err;
+throw new Error("Không kết nối được tới worker.js. Kiểm tra lại URL Endpoint, biến ALLOWED_ORIGIN (CORS) trên Cloudflare và kết nối mạng.");
+}
+
+let data = null;
+try {
+data = await res.json();
+} catch (err) {
+data = null;
+}
+
+if (!res.ok) {
+const detail = data && typeof data.error === "string" ? data.error : `Mã lỗi HTTP ${res.status}`;
+throw new Error(`Máy chủ proxy trả lỗi: ${detail}`);
+}
+
+if (data && typeof data.imageUrl === "string" && isValidImageDataUrl(data.imageUrl)) {
+const mimeMatch = data.imageUrl.match(/^data:(image\/(?:png|jpeg|webp));base64,/);
+return { dataUrl: data.imageUrl, mimeType: mimeMatch ? mimeMatch[1] : "image/png" };
+}
+
+if (data && typeof data.imageBase64 === "string" && data.imageBase64.length > 0) {
+const mime = SAFE_IMAGE_MIMES.has(data.mimeType) ? data.mimeType : "image/png";
+const dataUrl = `data:${mime};base64,${data.imageBase64.replace(/\s+/g, "")}`;
+if (!isValidImageDataUrl(dataUrl)) {
+throw new Error("Dữ liệu ảnh base64 từ proxy không hợp lệ.");
+}
+return { dataUrl, mimeType: mime };
+}
+
+throw new Error("Proxy không trả về dữ liệu ảnh hợp lệ (cần imageBase64 + mimeType).");
+}
+
+async function generateAiHairstyle() {
+if (state.aiGenerating) return;
+
+if (!state.userImg) {
+setAiStatus("Vui lòng bấm \"Chọn ảnh từ máy\" để tải ảnh chân dung trước khi ghép tóc bằng AI.", "error");
+return;
+}
+
+saveAiConfig();
+const endpoint = normalizeProxyEndpoint(aiEndpointInput.value);
+const cfModel = aiCfModelSelect.value.trim();
+
+if (!endpoint) {
+aiSettingsDetails.open = true;
+aiEndpointInput.focus();
+setAiStatus("Chưa có URL Endpoint worker.js. Mở \"Cài đặt kết nối AI\" bên dưới và dán địa chỉ https://<ten-worker>.workers.dev/api/hair-tryon đã deploy trên Cloudflare (hoặc bấm \"Sao chép prompt\" để dùng thủ công).", "error");
+return;
+}
+if (!isValidHttpUrl(endpoint)) {
+aiSettingsDetails.open = true;
+aiEndpointInput.focus();
+setAiStatus("URL Endpoint worker.js chưa đúng định dạng (phải bắt đầu bằng https:// hoặc http://).", "error");
+return;
+}
+
+const style = getCurrentStyleObj();
+const dyeKey = getAiDyeKey();
+const dyeLabel = (aiDyeToggle.checked && state.dyeColor) ? state.dyeName : "Đen tự nhiên";
+const prompt = getFinalAiPrompt(style.id);
+const prepared = preparePortraitForAi(state.userImg, 1280);
+
+const payload = {
+imageBase64: prepared.base64,
+mimeType: prepared.mimeType,
+styleId: style.id,
+prompt,
+dyeColor: (aiDyeToggle.checked && state.dyeColor) ? state.dyeColor : null
+};
+if (cfModel) {
+payload.model = cfModel;
+}
+
+const controller = new AbortController();
+state.aiAbortController = controller;
+state.aiGenerating = true;
+btnAiGenerate.disabled = true;
+btnAiGenerate.classList.add("is-loading");
+btnAiGenerateText.textContent = `Đang ghép ${style.name}...`;
+btnAiCancel.classList.remove("ai-hidden");
+setAiStatus(
+`Đang gửi ảnh gốc và prompt ${style.name} tới Cloudflare Workers AI (${dyeLabel}). Quá trình thường mất khoảng 7–15 giây...`,
+"loading"
+);
+
+try {
+const result = await requestAiViaProxy(payload, endpoint, controller.signal);
+
+const cacheKey = `${style.id}|${dyeKey}`;
+state.aiResultsByStyle.set(cacheKey, {
+dataUrl: result.dataUrl,
+mimeType: result.mimeType,
+styleId: style.id,
+styleName: style.name,
+dyeLabel
+});
+
+setAiViewMode("ai");
+setAiStatus(`Hoàn tất kiểu ${style.name} (${dyeLabel}). Chuyển sang mục "So sánh" trên gương để kéo đối chiếu với ảnh gốc.`, "ok");
+} catch (err) {
+if (err.name === "AbortError") {
+setAiStatus("Đã hủy yêu cầu ghép tóc AI.", "neutral");
+} else {
+setAiStatus(err.message || "Có lỗi khi gọi AI ghép tóc. Vui lòng thử lại.", "error");
+}
+} finally {
+state.aiGenerating = false;
+state.aiAbortController = null;
+btnAiGenerate.disabled = false;
+btnAiGenerate.classList.remove("is-loading");
+btnAiCancel.classList.add("ai-hidden");
+syncAiCardState();
+}
+}
+
+btnAiGenerate.addEventListener("click", generateAiHairstyle);
+
+btnAiCancel.addEventListener("click", () => {
+if (state.aiAbortController) {
+state.aiAbortController.abort();
+}
+});
+
+btnAiDownload.addEventListener("click", () => {
+const cached = state.aiResultsByStyle.get(getAiCacheKey());
+if (!cached) return;
+const ext = cached.mimeType === "image/jpeg" ? "jpg" : (cached.mimeType === "image/webp" ? "webp" : "png");
+const dyeSuffix = getAiDyeKey() !== "natural" ? `-${getAiDyeKey().replace("#", "")}` : "";
+const link = document.createElement("a");
+link.download = `atelier-hair-ai-${cached.styleId}${dyeSuffix}.${ext}`;
+link.href = cached.dataUrl;
+link.click();
+});
+
+btnAiClose.addEventListener("click", () => setAiViewMode("canvas"));
+btnViewCanvas.addEventListener("click", () => setAiViewMode("canvas"));
+btnViewAi.addEventListener("click", () => setAiViewMode("ai"));
+btnViewCompare.addEventListener("click", () => setAiViewMode("compare"));
+
+aiCompareRange.addEventListener("input", () => {
+aiCompareWrap.style.setProperty("--split", `${aiCompareRange.value}%`);
+});
+
+window.addEventListener("resize", () => {
+if (state.aiViewMode === "compare") layoutAiCompareWrap();
+});
+
+aiDyeToggle.addEventListener("change", () => {
+const cached = state.aiResultsByStyle.get(getAiCacheKey());
+if (state.aiViewMode !== "canvas") {
+setAiViewMode(cached ? state.aiViewMode : "canvas");
+}
+syncAiCardState();
+});
+
+aiEndpointInput.addEventListener("change", saveAiConfig);
+aiCfModelSelect.addEventListener("change", saveAiConfig);
+
+btnAiCopyPrompt.addEventListener("click", async () => {
+const text = getFinalAiPrompt(state.selectedId);
+try {
+await navigator.clipboard.writeText(text);
+btnAiCopyPrompt.textContent = "Đã sao chép prompt";
+} catch (err) {
+const range = document.createRange();
+range.selectNodeContents(aiPromptPreview);
+const sel = window.getSelection();
+sel.removeAllRanges();
+sel.addRange(range);
+btnAiCopyPrompt.textContent = "Đã bôi đen prompt";
+}
+setTimeout(() => { btnAiCopyPrompt.textContent = "Sao chép prompt"; }, 1400);
+});
+// ================================================================
+
+window.addEventListener("beforeunload", stopCamera);
+
+loadAiConfig();
+loadRecentDyes();
+renderRecentDyes();
+setAutoTrackLabel();
+setHairRemovalLabel();
+syncFilterSliders();
+syncDyeUI();
+syncAiCardState();
+loadHairImage(HAIRSTYLES[0].src);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./auth/config.js"></script>
+<script src="./auth/studio-bridge.js"></script>
+</body>
+</html>
